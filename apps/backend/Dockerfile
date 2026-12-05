@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22-alpine3.21
 # postgresql16-client: pg_dump para los respaldos del administrador
 RUN apk add --no-cache openssl postgresql16-client && corepack enable
 WORKDIR /app
