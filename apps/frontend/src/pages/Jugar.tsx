@@ -69,7 +69,10 @@ export function Jugar() {
       </Tarjeta>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Tarjeta className="space-y-4">
-          <BarraProgreso valor={Math.round((obligatorios / PASOS.length) * 100)} etiqueta={`Paso ${Math.min(obligatorios + 1, PASOS.length)} de ${PASOS.length}`} />
+          <BarraProgreso
+            valor={Math.round((obligatorios / PASOS.length) * 100)}
+            etiqueta={`Paso ${Math.min(obligatorios + 1, PASOS.length)} de ${PASOS.length}`}
+          />
           <HuertoJuego parcelas={[parcelaPractica(planta.id, planta.nombre, hechos)]} onResultado={alUsar} />
         </Tarjeta>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
@@ -78,7 +81,8 @@ export function Jugar() {
               <Award aria-hidden="true" className="mx-auto size-12 text-primary-700" />
               <h2 className="text-2xl">Ciclo completo</h2>
               <p>
-                {planta.nombre} quedó seca, etiquetada y lista para compartir. Hiciste <strong>{aLaPrimera} de 13</strong> pasos a la primera.
+                {planta.nombre} quedó seca, etiquetada y lista para compartir. Hiciste <strong>{aLaPrimera} de 13</strong> pasos a la
+                primera.
               </p>
               <div className="flex flex-col gap-2">
                 <Boton onClick={() => reiniciar()}>

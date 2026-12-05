@@ -109,8 +109,8 @@ export function Solicitar() {
         <CheckCircle2 aria-hidden="true" className="mx-auto size-16 text-primary-600" />
         <h1 className="text-3xl">Solicitud enviada</h1>
         <p className="text-lg">
-          Un técnico del Ministerio de Salud Pública te contactará al celular o correo que registraste. Si se aprueba, recibirás por correo tu usuario y una
-          contraseña temporal.
+          Un técnico del Ministerio de Salud Pública te contactará al celular o correo que registraste. Si se aprueba, recibirás por correo
+          tu usuario y una contraseña temporal.
         </p>
         <p className="text-luna-600">Mientras tanto, aprende los pasos del huerto medicinal.</p>
         <div className="flex flex-wrap justify-center gap-3">
@@ -132,7 +132,13 @@ export function Solicitar() {
         <ResumenErrores errores={resumen} />
         <Tarjeta className="space-y-4">
           <h2 className="text-xl">El huerto</h2>
-          <Campo etiqueta="Nombre del huerto" value={d.nombreHuerto} error={errores.nombreHuerto} onChange={cambiar('nombreHuerto')} maxLength={120} />
+          <Campo
+            etiqueta="Nombre del huerto"
+            value={d.nombreHuerto}
+            error={errores.nombreHuerto}
+            onChange={cambiar('nombreHuerto')}
+            maxLength={120}
+          />
           <Selector
             etiqueta="Tipo de huerto"
             opciones={NOMBRE_DISENO}
@@ -184,7 +190,9 @@ export function Solicitar() {
           <Campo etiqueta="Dirección o referencia (opcional)" value={d.direccion} onChange={cambiar('direccion')} maxLength={200} />
           <div className="space-y-2">
             <p className="font-bold">Marca el huerto en el mapa</p>
-            <p className="text-sm text-luna-600">Toca el lugar exacto. También puedes usar el GPS de tu teléfono o escribir las coordenadas.</p>
+            <p className="text-sm text-luna-600">
+              Toca el lugar exacto. También puedes usar el GPS de tu teléfono o escribir las coordenadas.
+            </p>
             <SelectorUbicacion
               lat={d.latitud ? Number(d.latitud) : undefined}
               lng={d.longitud ? Number(d.longitud) : undefined}
@@ -213,9 +221,22 @@ export function Solicitar() {
 
         <Tarjeta className="space-y-4">
           <h2 className="text-xl">Persona responsable</h2>
-          <Campo etiqueta="Nombre completo" autoComplete="name" value={d.nombreResponsable} error={errores.nombreResponsable} onChange={cambiar('nombreResponsable')} />
+          <Campo
+            etiqueta="Nombre completo"
+            autoComplete="name"
+            value={d.nombreResponsable}
+            error={errores.nombreResponsable}
+            onChange={cambiar('nombreResponsable')}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo etiqueta="Cédula" inputMode="numeric" maxLength={10} value={d.cedula} error={errores.cedula} onChange={cambiar('cedula')} />
+            <Campo
+              etiqueta="Cédula"
+              inputMode="numeric"
+              maxLength={10}
+              value={d.cedula}
+              error={errores.cedula}
+              onChange={cambiar('cedula')}
+            />
             <Campo
               etiqueta="Celular"
               type="tel"

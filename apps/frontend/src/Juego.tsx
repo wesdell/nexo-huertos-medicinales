@@ -16,7 +16,17 @@ import {
   Wind,
   type LucideIcon,
 } from 'lucide-react';
-import { ETAPAS, NOMBRE_FASE, PASO_POR_TIPO, PASOS, estadoPasos, huertoVirtual, type Etapa, type Paso, type TipoActividad } from '@nexo/shared';
+import {
+  ETAPAS,
+  NOMBRE_FASE,
+  PASO_POR_TIPO,
+  PASOS,
+  estadoPasos,
+  huertoVirtual,
+  type Etapa,
+  type Paso,
+  type TipoActividad,
+} from '@nexo/shared';
 
 type Efecto = 'tierra' | 'agua' | 'semilla' | 'brillo' | 'hoja' | 'aire' | 'caja';
 
@@ -48,7 +58,17 @@ export interface ParcelaJuego {
 export type Resultado = { tipo: 'bien'; paso: Paso; parcela: ParcelaJuego } | { tipo: 'aun-no'; paso: Paso | null; parcela: ParcelaJuego };
 
 /** Parcela dibujada: la planta en su etapa y la animación de la última herramienta usada. */
-function Parcela({ p, elegida, efecto, onElegir }: { p: ParcelaJuego; elegida: boolean; efecto: { clave: number; tipo: TipoActividad } | null; onElegir: () => void }) {
+function Parcela({
+  p,
+  elegida,
+  efecto,
+  onElegir,
+}: {
+  p: ParcelaJuego;
+  elegida: boolean;
+  efecto: { clave: number; tipo: TipoActividad } | null;
+  onElegir: () => void;
+}) {
   const H = efecto ? HERRAMIENTAS[efecto.tipo] : null;
   return (
     <button
@@ -64,7 +84,9 @@ function Parcela({ p, elegida, efecto, onElegir }: { p: ParcelaJuego; elegida: b
         <span key={efecto!.clave} aria-hidden="true" className={`efecto efecto-${H.efecto}`}>
           <H.Icono className="size-12" />
           {H.efecto === 'agua' &&
-            Array.from({ length: 6 }, (_, i) => <span key={i} className="gota" style={{ left: `${20 + i * 12}%`, animationDelay: `${i * 70}ms` }} />)}
+            Array.from({ length: 6 }, (_, i) => (
+              <span key={i} className="gota" style={{ left: `${20 + i * 12}%`, animationDelay: `${i * 70}ms` }} />
+            ))}
         </span>
       )}
       <span className="mt-2 font-display text-lg font-extrabold">{p.nombre}</span>
@@ -119,10 +141,18 @@ export function HuertoJuego({
 
   return (
     <div className="space-y-4">
-      <ul className={`grid gap-3 ${parcelas.length > 1 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'mx-auto max-w-xs'}`} aria-label="Parcelas del huerto">
+      <ul
+        className={`grid gap-3 ${parcelas.length > 1 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'mx-auto max-w-xs'}`}
+        aria-label="Parcelas del huerto"
+      >
         {parcelas.map((p) => (
           <li key={p.id}>
-            <Parcela p={p} elegida={p.id === parcela.id && parcelas.length > 1} efecto={efecto?.parcela === p.id ? efecto : null} onElegir={() => setElegida(p.id)} />
+            <Parcela
+              p={p}
+              elegida={p.id === parcela.id && parcelas.length > 1}
+              efecto={efecto?.parcela === p.id ? efecto : null}
+              onElegir={() => setElegida(p.id)}
+            />
           </li>
         ))}
       </ul>
@@ -180,6 +210,10 @@ export function PistaPaso({ paso }: { paso: Paso }) {
 /** Parcela de práctica a partir de los pasos ya hechos (sin datos del servidor). */
 export function parcelaPractica(id: string, nombre: string, hechos: TipoActividad[]): ParcelaJuego {
   const e = estadoPasos(hechos);
-  const etapa = huertoVirtual([id], hechos.map((tipo) => ({ tipo, plantaId: id }))).plantas[0]?.etapa ?? ETAPAS[0];
+  const etapa =
+    huertoVirtual(
+      [id],
+      hechos.map((tipo) => ({ tipo, plantaId: id })),
+    ).plantas[0]?.etapa ?? ETAPAS[0];
   return { id, nombre, etapa, siguiente: e.siguiente?.tipo ?? null, repetibles: e.repetibles.map((p) => p.tipo) };
 }

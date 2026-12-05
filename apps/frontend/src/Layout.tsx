@@ -27,6 +27,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { NOMBRE_ROL, type Rol } from '@nexo/shared';
+import { SelectorIdioma } from './idioma';
 import { useSesion } from './sesion';
 import { EnlaceBoton } from './ui';
 
@@ -89,14 +90,16 @@ function SaltarContenido() {
   );
 }
 
-const claseEnlace = (accion?: boolean) => ({ isActive }: { isActive: boolean }) =>
-  `presionable flex min-h-12 items-center gap-3 rounded-2xl px-4 font-bold ${
-    accion
-      ? 'mb-2 bg-primary-600 text-white hover:bg-primary-700'
-      : isActive
-        ? 'bg-primary-50 text-primary-700'
-        : 'text-luna-600 hover:bg-tierra-100 hover:text-luna-800'
-  }`;
+const claseEnlace =
+  (accion?: boolean) =>
+  ({ isActive }: { isActive: boolean }) =>
+    `presionable flex min-h-12 items-center gap-3 rounded-2xl px-4 font-bold ${
+      accion
+        ? 'mb-2 bg-primary-600 text-white hover:bg-primary-700'
+        : isActive
+          ? 'bg-primary-50 text-primary-700'
+          : 'text-luna-600 hover:bg-tierra-100 hover:text-luna-800'
+    }`;
 
 /** Panel privado. Móvil: barra inferior y menú completo; escritorio: menú lateral. */
 export function Layout() {
@@ -133,6 +136,7 @@ export function Layout() {
           </select>
         </label>
       )}
+      <SelectorIdioma className="mt-3" />
       <button onClick={cerrar} className="presionable mt-3 flex min-h-11 items-center gap-2 font-bold text-primary-700">
         <LogOut aria-hidden="true" className="size-4" />
         Cerrar sesión
@@ -270,6 +274,7 @@ export function LayoutPublico() {
             {enlaces}
           </nav>
           <div className="hidden shrink-0 items-center gap-2 xl:flex">
+            <SelectorIdioma />
             {cuenta}
             <EnlaceBoton to="/solicitar">Solicitar huerto</EnlaceBoton>
           </div>
@@ -292,6 +297,7 @@ export function LayoutPublico() {
               <EnlaceBoton to="/solicitar">Solicitar huerto</EnlaceBoton>
               {cuenta}
             </div>
+            <SelectorIdioma className="mt-3" />
           </div>
         )}
       </header>

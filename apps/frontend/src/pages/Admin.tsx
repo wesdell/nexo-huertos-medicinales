@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { NOMBRE_ROL, type Rol } from '@nexo/shared';
 import { Database, Download, HardDrive, Mail, Server, UserPlus } from 'lucide-react';
 import { api, ApiError, token } from '../api';
-import { fechaCorta, numero, useDatos } from '../datos';
+import { fechaCorta, formato, numero, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { useSesion } from '../sesion';
 import { Banner, Boton, Campo, Cargando, Chip, Cifra, Dialogo, Encabezado, ResumenErrores, Tarjeta, useToast } from '../ui';
@@ -14,7 +14,7 @@ interface EstadoSistema {
   memoriaMb: number;
   activoDesde: string;
 }
-const mb = (b: number) => `${(b / 1048576).toLocaleString('es-EC', { maximumFractionDigits: 1 })} MB`;
+const mb = (b: number) => `${(b / 1048576).toLocaleString(formato(), { maximumFractionDigits: 1 })} MB`;
 
 /** Administrador técnico del sistema: respaldos, base de datos y soporte (distinto del técnico del MSP). */
 export function PanelAdmin() {
@@ -64,8 +64,8 @@ export function PanelAdmin() {
       <Tarjeta className="space-y-3">
         <h2 className="text-2xl">Respaldo</h2>
         <p>
-          Descarga un respaldo completo de la base de datos (SQL de PostgreSQL) y guárdalo fuera del servidor. Las fotos y videos se respaldan copiando el
-          volumen de archivos.
+          Descarga un respaldo completo de la base de datos (SQL de PostgreSQL) y guárdalo fuera del servidor. Las fotos y videos se
+          respaldan copiando el volumen de archivos.
         </p>
         <Boton onClick={() => void respaldo()} cargando={descargando} textoCargando="Generando respaldo…">
           <Download aria-hidden="true" className="size-5" />
@@ -159,7 +159,13 @@ export function Usuarios() {
           <ResumenErrores errores={resumen} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Nombre" value={d.nombre} error={errores.nombre} onChange={(e) => setD({ ...d, nombre: e.target.value })} />
-            <Campo etiqueta="Correo" type="email" value={d.email} error={errores.email} onChange={(e) => setD({ ...d, email: e.target.value })} />
+            <Campo
+              etiqueta="Correo"
+              type="email"
+              value={d.email}
+              error={errores.email}
+              onChange={(e) => setD({ ...d, email: e.target.value })}
+            />
           </div>
           <Boton type="submit" cargando={enviando}>
             <UserPlus aria-hidden="true" className="size-5" />

@@ -46,10 +46,12 @@ export function Portada() {
     <div className="space-y-14">
       <section className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-5">
-          <h1 className="text-4xl leading-tight sm:text-5xl">Huertos medicinales comunitarios para cuidar la salud con los saberes ancestrales</h1>
+          <h1 className="text-4xl leading-tight sm:text-5xl">
+            Huertos medicinales comunitarios para cuidar la salud con los saberes ancestrales
+          </h1>
           <p className="max-w-prose text-lg text-luna-600">
-            Con el Ministerio de Salud Pública, las comunidades crean huertos de plantas medicinales, aprenden cada paso según el calendario lunar y
-            entregan plantas secas a la población. Cada hora de trabajo cuenta.
+            Con el Ministerio de Salud Pública, las comunidades crean huertos de plantas medicinales, aprenden cada paso según el calendario
+            lunar y entregan plantas secas a la población. Cada hora de trabajo cuenta.
           </p>
           <div className="flex flex-wrap gap-3">
             <EnlaceBoton to="/solicitar">Solicitar mi huerto</EnlaceBoton>
@@ -129,7 +131,10 @@ export function PaginaMapa() {
   const { datos, cargando, error } = useDatos<(PinHuerto & { parroquia: { nombre: string }; plantas: number })[]>('/publico/huertos');
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Mapa de huertos" texto="La ubicación es aproximada (unos 1 km) para cuidar la privacidad de quienes siembran en casa." />
+      <Encabezado
+        titulo="Mapa de huertos"
+        texto="La ubicación es aproximada (unos 1 km) para cuidar la privacidad de quienes siembran en casa."
+      />
       {error && <Banner tipo="error">{error}</Banner>}
       {cargando || !datos ? (
         <Cargando />
@@ -148,7 +153,10 @@ export function PaginaMapa() {
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {datos.map((h) => (
               <li key={h.id}>
-                <Link to={`/huertos/${h.id}`} className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50">
+                <Link
+                  to={`/huertos/${h.id}`}
+                  className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50"
+                >
                   <p className="font-display text-lg font-extrabold">{h.nombre}</p>
                   <p className="text-luna-600">
                     {h.parroquia.nombre}, {h.provincia.nombre}
@@ -215,7 +223,11 @@ export function Espejo({ espejo, brota }: { espejo: EspejoDatos; brota?: string 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {espejo.plantas.map((p) => (
           <li key={p.cicloId} className="flex flex-col items-center rounded-tarjeta bg-tierra-50 p-3 text-center">
-            <img src={`/etapas/${p.etapa.recurso}`} alt="" className={`aspect-square w-full max-w-32 ${brota === p.cicloId ? 'brotar' : ''}`} />
+            <img
+              src={`/etapas/${p.etapa.recurso}`}
+              alt=""
+              className={`aspect-square w-full max-w-32 ${brota === p.cicloId ? 'brotar' : ''}`}
+            />
             <p className="mt-2 font-bold">{p.planta.nombreComun}</p>
             <p className="text-sm text-luna-600">
               Etapa {p.etapa.nivel}: {p.etapa.nombre}
@@ -240,7 +252,11 @@ export function FichaHuerto() {
         texto={`${h.parroquia.nombre}, ${h.provincia.nombre} · ${NOMBRE_DISENO[h.tipo]} (${h.subtipos.map((s) => NOMBRE_VARIANTE[s]).join(', ')}) · ${numero(h.altitud)} m`}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Cifra valor={h.posicion ? `${h.posicion}.º de ${h.totalRanking}` : '—'} etiqueta={`Ranking ${NOMBRE_DISENO[h.tipo].toLowerCase()}`} Icono={Trophy} />
+        <Cifra
+          valor={h.posicion ? `${h.posicion}.º de ${h.totalRanking}` : '—'}
+          etiqueta={`Ranking ${NOMBRE_DISENO[h.tipo].toLowerCase()}`}
+          Icono={Trophy}
+        />
         <Cifra valor={h.voluntarios} etiqueta="Voluntarios activos" Icono={Users} />
         <Cifra valor={numero(h.puntosTotales)} etiqueta="Puntos" Icono={Award} />
         <Cifra valor={numero(h.paquetes)} etiqueta="Paquetes entregados" Icono={Package} />
@@ -304,7 +320,12 @@ export function FichaHuerto() {
             {h.historia.map((f) => (
               <li key={f.id}>
                 <figure>
-                  <img src={f.url} alt={`${NOMBRE_ACTIVIDAD[f.actividad.tipo]} de ${f.actividad.ciclo.planta.nombreComun}`} className="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+                  <img
+                    src={f.url}
+                    alt={`${NOMBRE_ACTIVIDAD[f.actividad.tipo]} de ${f.actividad.ciclo.planta.nombreComun}`}
+                    className="aspect-[4/3] w-full rounded-xl object-cover"
+                    loading="lazy"
+                  />
                   <figcaption className="mt-1 text-sm text-luna-600">
                     {NOMBRE_ACTIVIDAD[f.actividad.tipo]} · {fechaCorta(f.actividad.fecha)}
                   </figcaption>
@@ -351,8 +372,8 @@ export function Ranking() {
         titulo="Ranking de huertos"
         texto={
           <>
-            Un ranking por tipo de huerto. El índice divide los puntos de los últimos 12 meses entre la raíz de los voluntarios activos más uno, para que
-            huertos grandes y pequeños compitan en igualdad.{' '}
+            Un ranking por tipo de huerto. El índice divide los puntos de los últimos 12 meses entre la raíz de los voluntarios activos más
+            uno, para que huertos grandes y pequeños compitan en igualdad.{' '}
             <Link to="/puntos" className="font-bold text-primary-700 underline">
               Cómo se calcula
             </Link>
@@ -394,7 +415,9 @@ export function Ranking() {
               {r.datos.map((f) => (
                 <tr key={f.id} className="border-b border-tierra-100 last:border-0">
                   <td className="px-5 py-3 font-black tabular-nums">
-                    {f.posicion <= 3 ? <Trophy aria-hidden="true" className={`mr-1 inline size-5 ${f.posicion === 1 ? 'text-oro' : 'text-luna-600'}`} /> : null}
+                    {f.posicion <= 3 ? (
+                      <Trophy aria-hidden="true" className={`mr-1 inline size-5 ${f.posicion === 1 ? 'text-oro' : 'text-luna-600'}`} />
+                    ) : null}
                     {f.posicion}
                   </td>
                   <td className="px-3 py-3">
@@ -414,7 +437,9 @@ export function Ranking() {
       </Tarjeta>
       <section className="space-y-3">
         <h2 className="text-2xl">Producción del año</h2>
-        <p className="text-luna-600">Paquetes de plantas secas entregados con evidencia validada. El financiamiento futuro del MSP se basa en este histórico.</p>
+        <p className="text-luna-600">
+          Paquetes de plantas secas entregados con evidencia validada. El financiamiento futuro del MSP se basa en este histórico.
+        </p>
         {p.datos?.length ? (
           <ol className="grid gap-2 sm:grid-cols-2">
             {p.datos.map((f) => (
@@ -489,10 +514,19 @@ export function Estadisticas() {
         <Barras titulo="Huertos por provincia" filas={conHuertos.map((p) => ({ etiqueta: p.nombre, valor: p.huertos }))} />
         <div className="space-y-6">
           <Barras titulo="Huertos por tipo" filas={s.porTipo.map((t) => ({ etiqueta: NOMBRE_DISENO[t.tipo], valor: t.huertos }))} />
-          <Barras titulo="Voluntarios por nivel" filas={s.porNivel.map((n) => ({ etiqueta: NOMBRE_NIVEL[n.nivel], valor: n.voluntarios }))} />
+          <Barras
+            titulo="Voluntarios por nivel"
+            filas={s.porNivel.map((n) => ({ etiqueta: NOMBRE_NIVEL[n.nivel], valor: n.voluntarios }))}
+          />
         </div>
-        <Barras titulo="Plantas más cultivadas (huertos)" filas={s.plantasMasCultivadas.map((p) => ({ etiqueta: p.planta, valor: p.huertos }))} />
-        <Barras titulo="Paquetes entregados por año" filas={s.produccionPorAnio.map((p) => ({ etiqueta: String(p.anio), valor: p.paquetes }))} />
+        <Barras
+          titulo="Plantas más cultivadas (huertos)"
+          filas={s.plantasMasCultivadas.map((p) => ({ etiqueta: p.planta, valor: p.huertos }))}
+        />
+        <Barras
+          titulo="Paquetes entregados por año"
+          filas={s.produccionPorAnio.map((p) => ({ etiqueta: String(p.anio), valor: p.paquetes }))}
+        />
       </div>
       {sin.length > 0 && (
         <Banner tipo="info">
@@ -522,8 +556,9 @@ export function ComoPuntos() {
             Si la actividad siguió el calendario lunar y los horarios de los saberes, suma un <strong>{BONO_SABER * 100} % extra</strong>.
           </li>
           <li>
-            Los puntos llegan cuando el <strong>técnico del MSP valida la evidencia</strong> (fotos o videos reales del huerto). Si la evidencia no es válida, hay
-            una segunda oportunidad que vale el {FACTOR_INTENTO[1] * 100} %. Si vuelve a fallar no hay puntos, pero el huerto sigue.
+            Los puntos llegan cuando el <strong>técnico del MSP valida la evidencia</strong> (fotos o videos reales del huerto). Si la
+            evidencia no es válida, hay una segunda oportunidad que vale el {FACTOR_INTENTO[1] * 100} %. Si vuelve a fallar no hay puntos,
+            pero el huerto sigue.
           </li>
           <li>Un paso que no se hizo queda como «no cumplido» y no suma. Nadie es expulsado ni penalizado.</li>
           <li>Nadie puede sumar más de {MAX_HORAS_DIA} horas en un día. El responsable es el primer filtro; el MSP, el segundo.</li>
@@ -531,17 +566,21 @@ export function ComoPuntos() {
       </Tarjeta>
       <Tarjeta className="space-y-3">
         <h2 className="text-2xl">Niveles</h2>
-        <p>El nivel sube solo y nunca baja. Quien tiene experiencia puede entrar como Oficial o Maestro si el MSP aprueba la justificación del responsable.</p>
+        <p>
+          El nivel sube solo y nunca baja. Quien tiene experiencia puede entrar como Oficial o Maestro si el MSP aprueba la justificación
+          del responsable.
+        </p>
         <ul className="space-y-2">
           <li>
             <Chip>Aprendiz</Chip> al empezar.
           </li>
           <li>
-            <Chip tono="info">Oficial</Chip> con {REQUISITOS_NIVEL.OFICIAL.horas} horas validadas en al menos {REQUISITOS_NIVEL.OFICIAL.tipos} tipos de actividad.
+            <Chip tono="info">Oficial</Chip> con {REQUISITOS_NIVEL.OFICIAL.horas} horas validadas en al menos{' '}
+            {REQUISITOS_NIVEL.OFICIAL.tipos} tipos de actividad.
           </li>
           <li>
-            <Chip tono="exito">Maestro</Chip> con {REQUISITOS_NIVEL.MAESTRO.horas} horas, {REQUISITOS_NIVEL.MAESTRO.tipos} tipos de actividad y al menos un ciclo
-            completo hasta el empaquetado.
+            <Chip tono="exito">Maestro</Chip> con {REQUISITOS_NIVEL.MAESTRO.horas} horas, {REQUISITOS_NIVEL.MAESTRO.tipos} tipos de
+            actividad y al menos un ciclo completo hasta el empaquetado.
           </li>
         </ul>
       </Tarjeta>
@@ -573,12 +612,12 @@ export function ComoPuntos() {
       <Tarjeta className="space-y-3">
         <h2 className="text-2xl">Rankings</h2>
         <p>
-          Hay un ranking por tipo de huerto (en tierra, vertical, colgante y en piso). El índice es <strong>puntos de los últimos 12 meses ÷ √(voluntarios activos + 1)</strong>
-          : la raíz evita que un huerto de una sola persona gane solo por dividir entre uno y no castiga a los grupos grandes. Además se publica la producción del año
-          (paquetes entregados), base del financiamiento.
+          Hay un ranking por tipo de huerto (en tierra, vertical, colgante y en piso). El índice es{' '}
+          <strong>puntos de los últimos 12 meses ÷ √(voluntarios activos + 1)</strong>: la raíz evita que un huerto de una sola persona gane
+          solo por dividir entre uno y no castiga a los grupos grandes. Además se publica la producción del año (paquetes entregados), base
+          del financiamiento.
         </p>
       </Tarjeta>
     </div>
   );
 }
-

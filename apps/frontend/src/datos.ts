@@ -33,11 +33,14 @@ export const hoyLocal = () => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 
+/** Formato de fechas y números según el idioma elegido (el kichwa usa el formato de Ecuador). */
+export const formato = () => (document.documentElement.lang === 'en' ? 'en' : 'es-EC');
+
 /** 2026-11-09 → 9 nov 2026 */
 export const fechaCorta = (iso: string) =>
-  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' });
+  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(formato(), { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const numero = (n: number) => n.toLocaleString('es-EC');
+export const numero = (n: number) => n.toLocaleString(formato());
 
 export interface PlantaCatalogo {
   id: string;

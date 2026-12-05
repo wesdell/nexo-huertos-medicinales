@@ -59,11 +59,17 @@ export function ResumenMsp() {
   ];
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Panel del MSP" texto="Lo que espera tu revisión. Las evidencias aprobadas otorgan los puntos a los voluntarios." />
+      <Encabezado
+        titulo="Panel del MSP"
+        texto="Lo que espera tu revisión. Las evidencias aprobadas otorgan los puntos a los voluntarios."
+      />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {tareas.map(({ a, n, t, Icono }) => (
           <li key={a}>
-            <Link to={a} className={`presionable flex h-full items-center gap-4 rounded-tarjeta p-5 shadow-tarjeta ${n ? 'bg-white hover:bg-tierra-50' : 'bg-tierra-100'}`}>
+            <Link
+              to={a}
+              className={`presionable flex h-full items-center gap-4 rounded-tarjeta p-5 shadow-tarjeta ${n ? 'bg-white hover:bg-tierra-50' : 'bg-tierra-100'}`}
+            >
               <Icono aria-hidden="true" className={`size-8 shrink-0 ${n ? 'text-primary-700' : 'text-luna-600'}`} />
               <span>
                 <span className="block font-display text-3xl font-black tabular-nums">{n}</span>
@@ -114,7 +120,11 @@ export function Solicitudes() {
     setError('');
     try {
       const r = await api<{ cuentaNueva: boolean }>(`/msp/solicitudes/${s.id}/aprobar`, { method: 'POST' });
-      toast(r.cuentaNueva ? `Huerto aprobado. Se envió usuario y contraseña temporal a ${s.email}.` : `Huerto aprobado y asignado a la cuenta de ${s.email}.`);
+      toast(
+        r.cuentaNueva
+          ? `Huerto aprobado. Se envió usuario y contraseña temporal a ${s.email}.`
+          : `Huerto aprobado y asignado a la cuenta de ${s.email}.`,
+      );
       void recargar();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo aprobar.');
@@ -148,7 +158,8 @@ export function Solicitudes() {
                   <div>
                     <h2 className="text-xl">{s.nombreHuerto}</h2>
                     <p className="text-luna-600">
-                      {s.parroquia.nombre}, {s.provincia.nombre} · {NOMBRE_DISENO[s.tipo]} ({s.subtipos.map((v) => NOMBRE_VARIANTE[v]).join(', ')}) · {numero(s.altitud)} m
+                      {s.parroquia.nombre}, {s.provincia.nombre} · {NOMBRE_DISENO[s.tipo]} (
+                      {s.subtipos.map((v) => NOMBRE_VARIANTE[v]).join(', ')}) · {numero(s.altitud)} m
                     </p>
                   </div>
                   <Estado estado={s.estado} />
@@ -276,7 +287,10 @@ export function Evidencias() {
 
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Evidencias" texto="Revisa que las fotos o videos sean reales, del huerto correcto y de la actividad registrada." />
+      <Encabezado
+        titulo="Evidencias"
+        texto="Revisa que las fotos o videos sean reales, del huerto correcto y de la actividad registrada."
+      />
       <Filtros
         etiqueta="Estado"
         opciones={[
@@ -289,7 +303,10 @@ export function Evidencias() {
       {cargando && !datos ? (
         <Cargando />
       ) : !datos?.length ? (
-        <EstadoVacio titulo="Nada por aquí" texto="Cuando los responsables registren actividades, sus evidencias aparecerán para validar." />
+        <EstadoVacio
+          titulo="Nada por aquí"
+          texto="Cuando los responsables registren actividades, sus evidencias aparecerán para validar."
+        />
       ) : (
         <ul className="space-y-4">
           {datos.map((e) => {
@@ -327,7 +344,12 @@ export function Evidencias() {
                         ) : (
                           // Videos grabados por la comunidad como evidencia: no tienen subtítulos que agregar.
                           // eslint-disable-next-line jsx-a11y/media-has-caption
-                          <video src={a.url} controls className="aspect-[4/3] w-full rounded-xl bg-luna-800" aria-label={`Video ${a.nombre}`} />
+                          <video
+                            src={a.url}
+                            controls
+                            className="aspect-[4/3] w-full rounded-xl bg-luna-800"
+                            aria-label={`Video ${a.nombre}`}
+                          />
                         )}
                       </li>
                     ))}
@@ -377,7 +399,12 @@ export function Evidencias() {
   );
 }
 
-type PlantaMsp = PlantaCatalogo & { estado: string; motivo: string | null; propuestaPor: { nombre: string } | null; _count: { huertos: number } };
+type PlantaMsp = PlantaCatalogo & {
+  estado: string;
+  motivo: string | null;
+  propuestaPor: { nombre: string } | null;
+  _count: { huertos: number };
+};
 const FORM_PLANTA = {
   nombreComun: '',
   nombreCientifico: '',
@@ -400,7 +427,9 @@ function FormPlanta({ inicial, onListo, onCancelar }: { inicial?: PlantaMsp; onL
     inicial
       ? {
           ...FORM_PLANTA,
-          ...Object.fromEntries(Object.entries(inicial).map(([k, v]) => [k, v === null ? '' : Array.isArray(v) ? v.join(', ') : String(v)])),
+          ...Object.fromEntries(
+            Object.entries(inicial).map(([k, v]) => [k, v === null ? '' : Array.isArray(v) ? v.join(', ') : String(v)]),
+          ),
         }
       : FORM_PLANTA,
   );
@@ -415,7 +444,11 @@ function FormPlanta({ inicial, onListo, onCancelar }: { inicial?: PlantaMsp; onL
     if (!d.cualidad) f.cualidad = 'Elige si es caliente o fría.';
     if (!d.usosMedicinales.trim()) f.usosMedicinales = 'Los usos medicinales son obligatorios.';
     if (Object.keys(f).length) return setErrores(f);
-    const lista = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
+    const lista = (s: string) =>
+      s
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean);
     const vacio = (s: string) => s.trim() || undefined;
     const body = {
       nombreComun: d.nombreComun,
@@ -434,7 +467,10 @@ function FormPlanta({ inicial, onListo, onCancelar }: { inicial?: PlantaMsp; onL
       esMedicinal: true,
     };
     await enviar(async () => {
-      const r = await api<{ id: string }>(inicial ? `/msp/plantas/${inicial.id}` : '/msp/plantas', { method: inicial ? 'PATCH' : 'POST', body });
+      const r = await api<{ id: string }>(inicial ? `/msp/plantas/${inicial.id}` : '/msp/plantas', {
+        method: inicial ? 'PATCH' : 'POST',
+        body,
+      });
       if (foto) {
         const form = new FormData();
         form.append('foto', foto);
@@ -454,11 +490,23 @@ function FormPlanta({ inicial, onListo, onCancelar }: { inicial?: PlantaMsp; onL
         <Campo etiqueta="Altitud mínima (m)" inputMode="numeric" value={d.altitudMin} onChange={c('altitudMin')} />
         <Campo etiqueta="Altitud máxima (m)" inputMode="numeric" value={d.altitudMax} onChange={c('altitudMax')} />
         <Selector etiqueta="Ciclo" opciones={NOMBRE_CICLO} value={d.ciclo} error={errores.ciclo} onChange={c('ciclo')} />
-        <Selector etiqueta="Caliente o fría" opciones={NOMBRE_CUALIDAD} value={d.cualidad} error={errores.cualidad} onChange={c('cualidad')} />
+        <Selector
+          etiqueta="Caliente o fría"
+          opciones={NOMBRE_CUALIDAD}
+          value={d.cualidad}
+          error={errores.cualidad}
+          onChange={c('cualidad')}
+        />
         <Campo etiqueta="Provincias (separadas por coma)" value={d.provincias} onChange={c('provincias')} />
         <Campo etiqueta="Parte que se usa" value={d.parteUsada} onChange={c('parteUsada')} />
       </div>
-      <AreaTexto etiqueta="Usos medicinales" rows={2} value={d.usosMedicinales} error={errores.usosMedicinales} onChange={c('usosMedicinales')} />
+      <AreaTexto
+        etiqueta="Usos medicinales"
+        rows={2}
+        value={d.usosMedicinales}
+        error={errores.usosMedicinales}
+        onChange={c('usosMedicinales')}
+      />
       <AreaTexto etiqueta="Dosificación" rows={2} value={d.dosificacion} onChange={c('dosificacion')} />
       <AreaTexto etiqueta="Contraindicaciones" rows={2} value={d.contraindicaciones} onChange={c('contraindicaciones')} />
       <label className="block font-bold">
@@ -484,7 +532,11 @@ export function Catalogo() {
   const toast = useToast();
   const [form, setForm] = useState<PlantaMsp | 'nueva' | null>(null);
   const [csv, setCsv] = useState(false);
-  const [resultado, setResultado] = useState<{ creadas: number; actualizadas: number; errores: { linea: number; mensaje: string }[] } | null>(null);
+  const [resultado, setResultado] = useState<{
+    creadas: number;
+    actualizadas: number;
+    errores: { linea: number; mensaje: string }[];
+  } | null>(null);
   const [rechazar, setRechazar] = useState<PlantaMsp | null>(null);
 
   async function importar(archivo: File | undefined) {
@@ -522,10 +574,18 @@ export function Catalogo() {
           <h2 className="text-xl">Carga masiva</h2>
           <p className="text-sm">
             Archivo CSV separado por punto y coma, con encabezado:{' '}
-            <code className="rounded bg-tierra-100 px-1">nombreComun;nombreCientifico;familiaBotanica;altitudMin;altitudMax;ciclo;cualidad;usosMedicinales;provincias</code>. El
-            ciclo es CORTO o LARGO, la cualidad CALIENTE o FRIA y las provincias se separan con «|». Si el nombre científico ya existe, se actualiza.
+            <code className="rounded bg-tierra-100 px-1">
+              nombreComun;nombreCientifico;familiaBotanica;altitudMin;altitudMax;ciclo;cualidad;usosMedicinales;provincias
+            </code>
+            . El ciclo es CORTO o LARGO, la cualidad CALIENTE o FRIA y las provincias se separan con «|». Si el nombre científico ya existe,
+            se actualiza.
           </p>
-          <input type="file" accept=".csv,text/csv" aria-label="Archivo CSV del catálogo" onChange={(e) => void importar(e.target.files?.[0])} />
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Archivo CSV del catálogo"
+            onChange={(e) => void importar(e.target.files?.[0])}
+          />
           {resultado && (
             <Banner tipo={resultado.errores.length ? 'aviso' : 'exito'}>
               {resultado.creadas} plantas nuevas, {resultado.actualizadas} actualizadas.
@@ -657,7 +717,10 @@ export function Niveles() {
   const [rechazar, setRechazar] = useState<SolNivel | null>(null);
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Niveles por experiencia" texto="El responsable pide que una persona con experiencia entre como Oficial o Maestro, con su justificación." />
+      <Encabezado
+        titulo="Niveles por experiencia"
+        texto="El responsable pide que una persona con experiencia entre como Oficial o Maestro, con su justificación."
+      />
       {cargando && !datos ? (
         <Cargando />
       ) : !datos?.length ? (
@@ -765,7 +828,9 @@ export function Registro() {
     void recargar();
   }
 
-  const lista = (datos ?? []).filter((h) => `${h.nombre} ${h.responsable.nombre} ${h.provincia.nombre}`.toLowerCase().includes(q.toLowerCase()));
+  const lista = (datos ?? []).filter((h) =>
+    `${h.nombre} ${h.responsable.nombre} ${h.provincia.nombre}`.toLowerCase().includes(q.toLowerCase()),
+  );
   return (
     <div className="space-y-6">
       <Encabezado
@@ -794,16 +859,20 @@ export function Registro() {
                       </Link>
                     </h2>
                     <p className="text-luna-600">
-                      {h.parroquia.nombre}, {h.provincia.nombre} · {NOMBRE_DISENO[h.tipo]} · {numero(h.puntosTotales)} puntos · {h._count.plantas} plantas
+                      {h.parroquia.nombre}, {h.provincia.nombre} · {NOMBRE_DISENO[h.tipo]} · {numero(h.puntosTotales)} puntos ·{' '}
+                      {h._count.plantas} plantas
                     </p>
                   </div>
                   {!h.activo && <Chip tono="error">Inactivo</Chip>}
                 </div>
                 <p className="text-sm">
-                  <strong>Responsable:</strong> {h.responsable.nombre} · {h.responsable.cedula} · {h.responsable.email} · {h.responsable.celular}
+                  <strong>Responsable:</strong> {h.responsable.nombre} · {h.responsable.cedula} · {h.responsable.email} ·{' '}
+                  {h.responsable.celular}
                 </p>
                 <details>
-                  <summary className="min-h-11 cursor-pointer py-2 font-bold text-primary-700">{h.voluntarios.length} voluntarios activos</summary>
+                  <summary className="min-h-11 cursor-pointer py-2 font-bold text-primary-700">
+                    {h.voluntarios.length} voluntarios activos
+                  </summary>
                   <ul className="flex flex-wrap gap-1.5">
                     {h.voluntarios.map((v) => (
                       <li key={v.id}>
@@ -854,13 +923,33 @@ export function Registro() {
           </>
         }
       >
-        <p className="text-sm">Un huerto tiene un solo responsable a la vez. Si la persona no tiene cuenta, recibirá su usuario y contraseña temporal por correo.</p>
+        <p className="text-sm">
+          Un huerto tiene un solo responsable a la vez. Si la persona no tiene cuenta, recibirá su usuario y contraseña temporal por correo.
+        </p>
         <ResumenErrores errores={resumen} />
         <Campo etiqueta="Nombre" value={r.nombre} error={errores.nombre} onChange={(e) => setR({ ...r, nombre: e.target.value })} />
-        <Campo etiqueta="Correo" type="email" value={r.email} error={errores.email} onChange={(e) => setR({ ...r, email: e.target.value })} />
+        <Campo
+          etiqueta="Correo"
+          type="email"
+          value={r.email}
+          error={errores.email}
+          onChange={(e) => setR({ ...r, email: e.target.value })}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo etiqueta="Cédula" inputMode="numeric" value={r.cedula} error={errores.cedula} onChange={(e) => setR({ ...r, cedula: e.target.value })} />
-          <Campo etiqueta="Celular" inputMode="numeric" value={r.celular} error={errores.celular} onChange={(e) => setR({ ...r, celular: e.target.value })} />
+          <Campo
+            etiqueta="Cédula"
+            inputMode="numeric"
+            value={r.cedula}
+            error={errores.cedula}
+            onChange={(e) => setR({ ...r, cedula: e.target.value })}
+          />
+          <Campo
+            etiqueta="Celular"
+            inputMode="numeric"
+            value={r.celular}
+            error={errores.celular}
+            onChange={(e) => setR({ ...r, celular: e.target.value })}
+          />
         </div>
         <Campo etiqueta="Motivo (opcional)" value={r.motivo} onChange={(e) => setR({ ...r, motivo: e.target.value })} />
       </Dialogo>
@@ -949,4 +1038,3 @@ export function Moderacion() {
     </div>
   );
 }
-

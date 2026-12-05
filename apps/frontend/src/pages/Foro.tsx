@@ -6,7 +6,24 @@ import { api } from '../api';
 import { fechaCorta, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { useSesion } from '../sesion';
-import { AreaTexto, Banner, Boton, BotonConfirmar, Campo, Cargando, Casilla, Chip, Dialogo, DialogoMotivo, EnlaceBoton, Encabezado, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import {
+  AreaTexto,
+  Banner,
+  Boton,
+  BotonConfirmar,
+  Campo,
+  Cargando,
+  Casilla,
+  Chip,
+  Dialogo,
+  DialogoMotivo,
+  EnlaceBoton,
+  Encabezado,
+  ResumenErrores,
+  Selector,
+  Tarjeta,
+  useToast,
+} from '../ui';
 
 interface Aporte {
   id: string;
@@ -41,7 +58,8 @@ function Autor({ a }: { a: Aporte }) {
 }
 
 function Cuerpo({ a }: { a: Aporte }) {
-  if (a.retirado) return <p className="italic text-luna-600">Aporte retirado por moderación{a.motivoRetiro ? `: ${a.motivoRetiro}` : '.'}</p>;
+  if (a.retirado)
+    return <p className="italic text-luna-600">Aporte retirado por moderación{a.motivoRetiro ? `: ${a.motivoRetiro}` : '.'}</p>;
   return <p className="whitespace-pre-line">{a.contenido}</p>;
 }
 
@@ -80,8 +98,20 @@ function Publicar({ padreId, onListo }: { padreId?: string; onListo: () => void 
       <ResumenErrores errores={resumen} />
       {!padreId && (
         <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
-          <Selector etiqueta="Categoría" opciones={NOMBRE_CATEGORIA} value={d.categoria} error={errores.categoria} onChange={(e) => setD({ ...d, categoria: e.target.value })} />
-          <Campo etiqueta="Título" value={d.titulo} error={errores.titulo} maxLength={140} onChange={(e) => setD({ ...d, titulo: e.target.value })} />
+          <Selector
+            etiqueta="Categoría"
+            opciones={NOMBRE_CATEGORIA}
+            value={d.categoria}
+            error={errores.categoria}
+            onChange={(e) => setD({ ...d, categoria: e.target.value })}
+          />
+          <Campo
+            etiqueta="Título"
+            value={d.titulo}
+            error={errores.titulo}
+            maxLength={140}
+            onChange={(e) => setD({ ...d, titulo: e.target.value })}
+          />
         </div>
       )}
       <AreaTexto
@@ -310,8 +340,23 @@ export function Hilo() {
         }
       >
         <ResumenErrores errores={edicion.resumen} />
-        {editar?.titulo !== null && <Campo etiqueta="Título" value={ed.titulo} error={edicion.errores.titulo} maxLength={140} onChange={(e) => setEd({ ...ed, titulo: e.target.value })} />}
-        <AreaTexto etiqueta="Contenido" value={ed.contenido} error={edicion.errores.contenido} rows={6} maxLength={4000} onChange={(e) => setEd({ ...ed, contenido: e.target.value })} />
+        {editar?.titulo !== null && (
+          <Campo
+            etiqueta="Título"
+            value={ed.titulo}
+            error={edicion.errores.titulo}
+            maxLength={140}
+            onChange={(e) => setEd({ ...ed, titulo: e.target.value })}
+          />
+        )}
+        <AreaTexto
+          etiqueta="Contenido"
+          value={ed.contenido}
+          error={edicion.errores.contenido}
+          rows={6}
+          maxLength={4000}
+          onChange={(e) => setEd({ ...ed, contenido: e.target.value })}
+        />
       </Dialogo>
       <DialogoMotivo
         abierto={!!retirar}
@@ -329,4 +374,3 @@ export function Hilo() {
     </div>
   );
 }
-

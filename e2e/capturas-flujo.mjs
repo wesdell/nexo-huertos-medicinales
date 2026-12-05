@@ -79,8 +79,14 @@ await page.getByText(/correo/i).first().waitFor();
 await foto('msp-solicitud-aprobada');
 
 // 4. Llega el correo con la contraseña temporal (Mailpit)
-const busqueda = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${correo}`)}`).then((r) => r.json());
-const id = busqueda.messages[0].ID;
+// El correo puede tardar unos segundos en llegar a Mailpit.
+let id;
+for (let i = 0; i < 20 && !id; i++) {
+  const busqueda = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${correo}`)}`).then((r) => r.json());
+  id = busqueda.messages?.[0]?.ID;
+  if (!id) await new Promise((r) => setTimeout(r, 500));
+}
+if (!id) throw new Error(`No llegó el correo a ${correo}`);
 const mensaje = await fetch(`${MAILPIT}/api/v1/message/${id}`).then((r) => r.json());
 const temporal = mensaje.Text.match(/Contraseña temporal:\s*(\S+)/)[1];
 await page.goto(`${MAILPIT}/view/${id}`);

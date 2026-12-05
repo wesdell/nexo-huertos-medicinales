@@ -5,7 +5,23 @@ import { Camera, CircleSlash, CloudHail, Plus, Trash2, Undo2, Upload } from 'luc
 import { api, ApiError } from '../api';
 import { fechaCorta, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
-import { AreaTexto, Banner, Boton, BotonConfirmar, Cargando, Chip, Dialogo, EnlaceBoton, Encabezado, Estado, EstadoVacio, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import {
+  AreaTexto,
+  Banner,
+  Boton,
+  BotonConfirmar,
+  Cargando,
+  Chip,
+  Dialogo,
+  EnlaceBoton,
+  Encabezado,
+  Estado,
+  EstadoVacio,
+  ResumenErrores,
+  Selector,
+  Tarjeta,
+  useToast,
+} from '../ui';
 import { useHuerto, type HuertoDetalle } from './Panel';
 
 export interface ActividadCiclo {
@@ -61,7 +77,17 @@ function Reenviar({ a, onListo }: { a: ActividadCiclo; onListo: () => void }) {
   }
   return (
     <div className="space-y-1">
-      <input ref={ref} type="file" accept="image/*,video/*" multiple className="sr-only" tabIndex={-1} aria-label="Nueva evidencia" id={`reenviar-${a.id}`} onChange={(e) => void subir(e.target.files)} />
+      <input
+        ref={ref}
+        type="file"
+        accept="image/*,video/*"
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Nueva evidencia"
+        id={`reenviar-${a.id}`}
+        onChange={(e) => void subir(e.target.files)}
+      />
       <Boton variante="secundario" cargando={enviando} textoCargando="Subiendo…" onClick={() => ref.current?.click()}>
         <Upload aria-hidden="true" className="size-5" />
         Subir nueva evidencia (vale el 50 %)
@@ -76,7 +102,10 @@ function LineaActividad({ a, onCambio, anulable }: { a: ActividadCiclo; onCambio
   const toast = useToast();
   return (
     <li className="relative border-l-4 border-tierra-300 pb-5 pl-5 last:pb-0">
-      <span className={`absolute -left-[0.6rem] top-1 size-4 rounded-full ${a.cumplida ? 'bg-primary-600' : 'bg-tierra-300'}`} aria-hidden="true" />
+      <span
+        className={`absolute -left-[0.6rem] top-1 size-4 rounded-full ${a.cumplida ? 'bg-primary-600' : 'bg-tierra-300'}`}
+        aria-hidden="true"
+      />
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="font-bold">{NOMBRE_ACTIVIDAD[a.tipo]}</h4>
         <Estado estado={a.estadoEvidencia} />
@@ -222,7 +251,9 @@ function TarjetaCiclo({ c, onCambio }: { c: Ciclo; onCambio: () => void }) {
               key={a.id}
               a={a}
               onCambio={onCambio}
-              anulable={c.estado !== 'FALLIDO' && i === c.actividades.length - 1 && ['PENDIENTE', 'SIN_EVIDENCIA'].includes(a.estadoEvidencia)}
+              anulable={
+                c.estado !== 'FALLIDO' && i === c.actividades.length - 1 && ['PENDIENTE', 'SIN_EVIDENCIA'].includes(a.estadoEvidencia)
+              }
             />
           ))}
         </ol>
@@ -263,7 +294,13 @@ function TarjetaCiclo({ c, onCambio }: { c: Ciclo; onCambio: () => void }) {
       >
         <p>Nadie es penalizado: el ciclo se cierra, deja de ganar los puntos restantes y puedes empezar otro.</p>
         <ResumenErrores errores={resumen} />
-        <Selector etiqueta="Causa" opciones={NOMBRE_CAUSA} value={f.causa} error={errores.causa} onChange={(e) => setF({ ...f, causa: e.target.value })} />
+        <Selector
+          etiqueta="Causa"
+          opciones={NOMBRE_CAUSA}
+          value={f.causa}
+          error={errores.causa}
+          onChange={(e) => setF({ ...f, causa: e.target.value })}
+        />
         <AreaTexto
           etiqueta="Justificación"
           value={f.justificacion}
@@ -285,7 +322,9 @@ export function Ciclos() {
   const [planta, setPlanta] = useState('');
   const [errorPlanta, setErrorPlanta] = useState('');
   const activas = new Set(datos?.filter((c) => c.estado === 'ACTIVO').map((c) => c.planta.id));
-  const disponibles = Object.fromEntries((huerto.datos?.plantas ?? []).filter((p) => !activas.has(p.plantaId)).map((p) => [p.plantaId, p.planta.nombreComun]));
+  const disponibles = Object.fromEntries(
+    (huerto.datos?.plantas ?? []).filter((p) => !activas.has(p.plantaId)).map((p) => [p.plantaId, p.planta.nombreComun]),
+  );
 
   async function iniciar(e: FormEvent) {
     e.preventDefault();
@@ -361,7 +400,8 @@ export function Ciclos() {
         </section>
       )}
       <p className="flex items-center gap-2 text-sm text-luna-600">
-        <Camera aria-hidden="true" className="size-4" /> Solo fotos y videos reales del huerto, sin inteligencia artificial: el MSP las revisa.
+        <Camera aria-hidden="true" className="size-4" /> Solo fotos y videos reales del huerto, sin inteligencia artificial: el MSP las
+        revisa.
       </p>
     </div>
   );

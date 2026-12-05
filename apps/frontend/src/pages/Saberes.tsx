@@ -1,13 +1,29 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { calendarioLunar, citaFuente, FUENTES, NOMBRE_CICLO, NOMBRE_CUALIDAD, NOMBRE_FASE, PASOS, RECOMENDACION_POR_FASE, SABERES, type FaseLunar } from '@nexo/shared';
+import {
+  calendarioLunar,
+  citaFuente,
+  FUENTES,
+  NOMBRE_CICLO,
+  NOMBRE_CUALIDAD,
+  NOMBRE_FASE,
+  PASOS,
+  RECOMENDACION_POR_FASE,
+  SABERES,
+  type FaseLunar,
+} from '@nexo/shared';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { useDatos, type PlantaCatalogo } from '../datos';
+import { formato, useDatos, type PlantaCatalogo } from '../datos';
 import { Luna } from '../Luna';
 import { Banner, Boton, Campo, Cargando, Chip, Encabezado, Guia, Tarjeta } from '../ui';
 
-const ETAPAS = { PREPARACION: 'Preparación', SIEMBRA: 'Siembra', CRECIMIENTO: 'Crecimiento', COSECHA: 'Cosecha', POSTCOSECHA: 'Postcosecha' } as const;
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const ETAPAS = {
+  PREPARACION: 'Preparación',
+  SIEMBRA: 'Siembra',
+  CRECIMIENTO: 'Crecimiento',
+  COSECHA: 'Cosecha',
+  POSTCOSECHA: 'Postcosecha',
+} as const;
 
 /** Calendario lunar del mes: cada día con su fase y, al elegirlo, lo que conviene hacer. */
 export function CalendarioLunar() {
@@ -26,7 +42,7 @@ export function CalendarioLunar() {
     <Tarjeta className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-2xl" aria-live="polite">
-          {MESES[mes.mes - 1]} de {mes.anio}
+          {new Date(mes.anio, mes.mes - 1, 1).toLocaleDateString(formato(), { month: 'long', year: 'numeric' })}
         </h2>
         <div className="flex gap-2">
           <Boton variante="secundario" onClick={() => mover(-1)} className="px-3" aria-label="Mes anterior">
@@ -38,7 +54,7 @@ export function CalendarioLunar() {
         </div>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-sm font-bold text-luna-600" aria-hidden="true">
-        {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => (
+        {Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(formato(), { weekday: 'narrow' })).map((d, i) => (
           <span key={i}>{d}</span>
         ))}
       </div>
@@ -51,7 +67,7 @@ export function CalendarioLunar() {
             <button
               onClick={() => setElegido(d.fecha)}
               aria-pressed={elegido === d.fecha}
-              aria-label={`${Number(d.fecha.slice(8))} de ${MESES[mes.mes - 1]}: ${d.fase ? NOMBRE_FASE[d.fase] : ''}`}
+              aria-label={`${new Date(`${d.fecha}T12:00:00`).toLocaleDateString(formato(), { day: 'numeric', month: 'long' })}${d.fase ? `: ${NOMBRE_FASE[d.fase]}` : ''}`}
               className={`presionable flex w-full flex-col items-center gap-1 rounded-xl py-1.5 ${elegido === d.fecha ? 'bg-primary-50 ring-2 ring-primary-600' : 'hover:bg-tierra-100'} ${d.fecha === hoyIso ? 'font-black' : ''}`}
             >
               <span className="text-sm tabular-nums">{Number(d.fecha.slice(8))}</span>
@@ -86,7 +102,10 @@ export function Saberes() {
             <li key={p.tipo}>
               <Tarjeta className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-luna-800 font-black text-white" aria-hidden="true">
+                  <span
+                    className="grid size-10 shrink-0 place-items-center rounded-full bg-luna-800 font-black text-white"
+                    aria-hidden="true"
+                  >
                     {p.orden}
                   </span>
                   <h2 className="text-xl">{p.nombre}</h2>
@@ -112,8 +131,8 @@ export function Saberes() {
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <CalendarioLunar />
           <Banner tipo="info">
-            En la línea ecuatorial la luna creciente y la menguante se ven como un bote. Las mujeres y hombres de sabiduría de cada territorio guían los
-            rituales.
+            En la línea ecuatorial la luna creciente y la menguante se ven como un bote. Las mujeres y hombres de sabiduría de cada
+            territorio guían los rituales.
           </Banner>
         </aside>
       </div>
@@ -162,10 +181,24 @@ export function Plantas() {
   const { datos, cargando, error } = useDatos<PlantaCatalogo[]>(ruta);
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Catálogo de plantas medicinales" texto="Lo administra el Ministerio de Salud Pública. Solo incluye plantas medicinales." />
+      <Encabezado
+        titulo="Catálogo de plantas medicinales"
+        texto="Lo administra el Ministerio de Salud Pública. Solo incluye plantas medicinales."
+      />
       <div className="grid gap-4 sm:grid-cols-[1fr_14rem]">
-        <Campo etiqueta="Buscar por nombre" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ejemplo: manzanilla" />
-        <Campo etiqueta="Altitud de tu huerto (m)" inputMode="numeric" value={altitud} onChange={(e) => setAltitud(e.target.value.replace(/\D/g, ''))} />
+        <Campo
+          etiqueta="Buscar por nombre"
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Ejemplo: manzanilla"
+        />
+        <Campo
+          etiqueta="Altitud de tu huerto (m)"
+          inputMode="numeric"
+          value={altitud}
+          onChange={(e) => setAltitud(e.target.value.replace(/\D/g, ''))}
+        />
       </div>
       {error && <Banner tipo="error">{error}</Banner>}
       {cargando && !datos ? (
@@ -178,7 +211,10 @@ export function Plantas() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {datos?.map((p) => (
             <li key={p.id}>
-              <Link to={`/plantas/${p.id}`} className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50">
+              <Link
+                to={`/plantas/${p.id}`}
+                className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50"
+              >
                 <p className="font-display text-lg font-extrabold">{p.nombreComun}</p>
                 <p className="italic text-luna-600">{p.nombreCientifico}</p>
                 <p className="mt-2 line-clamp-2 text-sm">{p.usosMedicinales}</p>

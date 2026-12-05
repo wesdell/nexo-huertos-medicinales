@@ -91,7 +91,8 @@ export function Voluntarios() {
     if (!d.fechaNacimiento) f.fechaNacimiento = 'Indica la fecha de nacimiento.';
     if (!d.genero) f.genero = 'Elige una opción de género.';
     if (d.conExperiencia && !d.nivelSolicitado) f.nivelSolicitado = 'Elige el nivel.';
-    if (d.conExperiencia && d.justificacion.trim().length < 20) f.justificacion = 'Explica la experiencia del voluntario (al menos 20 caracteres).';
+    if (d.conExperiencia && d.justificacion.trim().length < 20)
+      f.justificacion = 'Explica la experiencia del voluntario (al menos 20 caracteres).';
     if (Object.keys(f).length) return setErrores(f);
     await enviar(async () => {
       const r = await api<{ reutilizado: boolean }>(`/huertos/${id}/voluntarios`, {
@@ -105,7 +106,11 @@ export function Voluntarios() {
       });
       setD(VACIO);
       setAbierto(false);
-      toast(r.reutilizado ? 'Ya estaba en otro huerto: se sumó también al tuyo.' : `Voluntario agregado${d.conExperiencia ? '. El MSP revisará su nivel.' : '.'}`);
+      toast(
+        r.reutilizado
+          ? 'Ya estaba en otro huerto: se sumó también al tuyo.'
+          : `Voluntario agregado${d.conExperiencia ? '. El MSP revisará su nivel.' : '.'}`,
+      );
       void recargar();
     });
   }
@@ -143,7 +148,12 @@ export function Voluntarios() {
           <form onSubmit={agregar} noValidate className="space-y-4">
             <ResumenErrores errores={resumen} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo etiqueta="Nombre completo" value={d.nombre} error={errores.nombre} onChange={(e) => setD({ ...d, nombre: e.target.value })} />
+              <Campo
+                etiqueta="Nombre completo"
+                value={d.nombre}
+                error={errores.nombre}
+                onChange={(e) => setD({ ...d, nombre: e.target.value })}
+              />
               <Campo
                 etiqueta="Cédula (opcional)"
                 ayuda="Si ya está en otro huerto, se reconoce por su cédula."
@@ -161,7 +171,13 @@ export function Voluntarios() {
                 error={errores.fechaNacimiento}
                 onChange={(e) => setD({ ...d, fechaNacimiento: e.target.value })}
               />
-              <Selector etiqueta="Género" opciones={NOMBRE_GENERO} value={d.genero} error={errores.genero} onChange={(e) => setD({ ...d, genero: e.target.value })} />
+              <Selector
+                etiqueta="Género"
+                opciones={NOMBRE_GENERO}
+                value={d.genero}
+                error={errores.genero}
+                onChange={(e) => setD({ ...d, genero: e.target.value })}
+              />
             </div>
             <Casilla
               etiqueta="Tiene experiencia: pedir al MSP que entre como Oficial o Maestro"
@@ -204,7 +220,8 @@ export function Voluntarios() {
                   <div>
                     <h2 className="text-xl">{v.nombre}</h2>
                     <p className="text-sm text-luna-600">
-                      {v.horas} h validadas · {v.puntos} puntos{v.otrosHuertos > 0 && ` · también en ${v.otrosHuertos} huerto${v.otrosHuertos > 1 ? 's' : ''} más`}
+                      {v.horas} h validadas · {v.puntos} puntos
+                      {v.otrosHuertos > 0 && ` · también en ${v.otrosHuertos} huerto${v.otrosHuertos > 1 ? 's' : ''} más`}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -281,7 +298,12 @@ export function Voluntarios() {
         }
       >
         <ResumenErrores errores={edicion.resumen} />
-        <Campo etiqueta="Nombre completo" value={ed.nombre} error={edicion.errores.nombre} onChange={(e) => setEd({ ...ed, nombre: e.target.value })} />
+        <Campo
+          etiqueta="Nombre completo"
+          value={ed.nombre}
+          error={edicion.errores.nombre}
+          onChange={(e) => setEd({ ...ed, nombre: e.target.value })}
+        />
         <Campo
           etiqueta="Fecha de nacimiento"
           type="date"
@@ -290,7 +312,13 @@ export function Voluntarios() {
           error={edicion.errores.fechaNacimiento}
           onChange={(e) => setEd({ ...ed, fechaNacimiento: e.target.value })}
         />
-        <Selector etiqueta="Género" opciones={NOMBRE_GENERO} value={ed.genero} error={edicion.errores.genero} onChange={(e) => setEd({ ...ed, genero: e.target.value })} />
+        <Selector
+          etiqueta="Género"
+          opciones={NOMBRE_GENERO}
+          value={ed.genero}
+          error={edicion.errores.genero}
+          onChange={(e) => setEd({ ...ed, genero: e.target.value })}
+        />
       </Dialogo>
       <Dialogo
         abierto={!!nivel}
@@ -307,8 +335,18 @@ export function Voluntarios() {
           </>
         }
       >
-        <Selector etiqueta="Nivel" opciones={{ OFICIAL: 'Oficial', MAESTRO: 'Maestro' }} value={n.nivel} onChange={(e) => setN({ ...n, nivel: e.target.value })} />
-        <AreaTexto etiqueta="Justificación (mínimo 20 caracteres)" value={n.justificacion} rows={3} onChange={(e) => setN({ ...n, justificacion: e.target.value })} />
+        <Selector
+          etiqueta="Nivel"
+          opciones={{ OFICIAL: 'Oficial', MAESTRO: 'Maestro' }}
+          value={n.nivel}
+          onChange={(e) => setN({ ...n, nivel: e.target.value })}
+        />
+        <AreaTexto
+          etiqueta="Justificación (mínimo 20 caracteres)"
+          value={n.justificacion}
+          rows={3}
+          onChange={(e) => setN({ ...n, justificacion: e.target.value })}
+        />
       </Dialogo>
     </div>
   );
@@ -401,7 +439,10 @@ export function PlantasHuerto() {
 
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Plantas del huerto" texto={`Tu huerto está a ${datos.altitud} m. Te mostramos primero las plantas del catálogo del MSP que crecen a esa altitud.`} />
+      <Encabezado
+        titulo="Plantas del huerto"
+        texto={`Tu huerto está a ${datos.altitud} m. Te mostramos primero las plantas del catálogo del MSP que crecen a esa altitud.`}
+      />
       <section className="space-y-3" aria-labelledby="mias">
         <h2 id="mias" className="text-2xl">
           En tu huerto ({mias.length})
@@ -502,11 +543,35 @@ export function PlantasHuerto() {
           <form onSubmit={enviarPropuesta} noValidate className="space-y-4">
             <ResumenErrores errores={resumen} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo etiqueta="Nombre común" value={p.nombreComun} error={errores.nombreComun} onChange={(e) => setP({ ...p, nombreComun: e.target.value })} />
-              <Campo etiqueta="Nombre científico" value={p.nombreCientifico} error={errores.nombreCientifico} onChange={(e) => setP({ ...p, nombreCientifico: e.target.value })} />
-              <Campo etiqueta="Familia botánica (opcional)" value={p.familiaBotanica} onChange={(e) => setP({ ...p, familiaBotanica: e.target.value })} />
-              <Campo etiqueta="Parte que se usa (opcional)" value={p.parteUsada} onChange={(e) => setP({ ...p, parteUsada: e.target.value })} />
-              <Selector etiqueta="Ciclo" opciones={NOMBRE_CICLO} value={p.ciclo} error={errores.ciclo} onChange={(e) => setP({ ...p, ciclo: e.target.value as CicloPlanta })} />
+              <Campo
+                etiqueta="Nombre común"
+                value={p.nombreComun}
+                error={errores.nombreComun}
+                onChange={(e) => setP({ ...p, nombreComun: e.target.value })}
+              />
+              <Campo
+                etiqueta="Nombre científico"
+                value={p.nombreCientifico}
+                error={errores.nombreCientifico}
+                onChange={(e) => setP({ ...p, nombreCientifico: e.target.value })}
+              />
+              <Campo
+                etiqueta="Familia botánica (opcional)"
+                value={p.familiaBotanica}
+                onChange={(e) => setP({ ...p, familiaBotanica: e.target.value })}
+              />
+              <Campo
+                etiqueta="Parte que se usa (opcional)"
+                value={p.parteUsada}
+                onChange={(e) => setP({ ...p, parteUsada: e.target.value })}
+              />
+              <Selector
+                etiqueta="Ciclo"
+                opciones={NOMBRE_CICLO}
+                value={p.ciclo}
+                error={errores.ciclo}
+                onChange={(e) => setP({ ...p, ciclo: e.target.value as CicloPlanta })}
+              />
               <Selector
                 etiqueta="Caliente o fría"
                 opciones={NOMBRE_CUALIDAD}
@@ -514,15 +579,35 @@ export function PlantasHuerto() {
                 error={errores.cualidad}
                 onChange={(e) => setP({ ...p, cualidad: e.target.value as CualidadPlanta })}
               />
-              <Campo etiqueta="Altitud mínima (m)" inputMode="numeric" value={p.altitudMin} onChange={(e) => setP({ ...p, altitudMin: e.target.value.replace(/\D/g, '') })} />
-              <Campo etiqueta="Altitud máxima (m)" inputMode="numeric" value={p.altitudMax} onChange={(e) => setP({ ...p, altitudMax: e.target.value.replace(/\D/g, '') })} />
+              <Campo
+                etiqueta="Altitud mínima (m)"
+                inputMode="numeric"
+                value={p.altitudMin}
+                onChange={(e) => setP({ ...p, altitudMin: e.target.value.replace(/\D/g, '') })}
+              />
+              <Campo
+                etiqueta="Altitud máxima (m)"
+                inputMode="numeric"
+                value={p.altitudMax}
+                onChange={(e) => setP({ ...p, altitudMax: e.target.value.replace(/\D/g, '') })}
+              />
             </div>
-            <AreaTexto etiqueta="Usos medicinales" value={p.usosMedicinales} error={errores.usosMedicinales} onChange={(e) => setP({ ...p, usosMedicinales: e.target.value })} />
+            <AreaTexto
+              etiqueta="Usos medicinales"
+              value={p.usosMedicinales}
+              error={errores.usosMedicinales}
+              onChange={(e) => setP({ ...p, usosMedicinales: e.target.value })}
+            />
             <label className="block font-bold">
               Foto (opcional)
               <input type="file" accept="image/*" className="mt-1 block" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
             </label>
-            <Casilla etiqueta="Confirmo que es una planta medicinal" checked={p.esMedicinal} error={errores.esMedicinal} onChange={(e) => setP({ ...p, esMedicinal: e.target.checked })} />
+            <Casilla
+              etiqueta="Confirmo que es una planta medicinal"
+              checked={p.esMedicinal}
+              error={errores.esMedicinal}
+              onChange={(e) => setP({ ...p, esMedicinal: e.target.checked })}
+            />
             <div className="flex flex-wrap gap-2">
               <Boton type="submit" cargando={enviando}>
                 Enviar al MSP

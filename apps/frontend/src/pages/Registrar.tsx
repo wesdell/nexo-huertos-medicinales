@@ -21,7 +21,23 @@ import { api } from '../api';
 import { hoyLocal, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { Luna } from '../Luna';
-import { AreaTexto, Banner, Boton, Campo, Cargando, Casilla, Dialogo, EnlaceBoton, Encabezado, EstadoVacio, Guia, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import {
+  AreaTexto,
+  Banner,
+  Boton,
+  Campo,
+  Cargando,
+  Casilla,
+  Dialogo,
+  EnlaceBoton,
+  Encabezado,
+  EstadoVacio,
+  Guia,
+  ResumenErrores,
+  Selector,
+  Tarjeta,
+  useToast,
+} from '../ui';
 import type { Ciclo } from './Ciclos';
 import { useHuerto } from './Panel';
 
@@ -48,7 +64,10 @@ function ElegirCiclo({ ciclos }: { ciclos: Ciclo[] }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {activos.map((c) => (
           <li key={c.id}>
-            <Link to={`/panel/registrar/${c.id}`} className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50">
+            <Link
+              to={`/panel/registrar/${c.id}`}
+              className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50"
+            >
               <p className="font-display text-xl font-extrabold">{c.planta.nombreComun}</p>
               <p className="text-luna-600">{c.siguiente ? `Sigue: ${c.siguiente.nombre}` : 'Ciclo completo'}</p>
             </Link>
@@ -84,7 +103,13 @@ export function Registrar() {
   if (!cicloId) return <ElegirCiclo ciclos={ciclos.datos} />;
   const ciclo = ciclos.datos.find((c) => c.id === cicloId);
   if (!ciclo || ciclo.estado !== 'ACTIVO' || !ciclo.siguiente)
-    return <EstadoVacio titulo="Este ciclo ya terminó" texto="Elige otro ciclo en curso." accion={<EnlaceBoton to="/panel/ciclos">Ir a actividades</EnlaceBoton>} />;
+    return (
+      <EstadoVacio
+        titulo="Este ciclo ya terminó"
+        texto="Elige otro ciclo en curso."
+        accion={<EnlaceBoton to="/panel/ciclos">Ir a actividades</EnlaceBoton>}
+      />
+    );
 
   const opciones: Paso[] = [ciclo.siguiente, ...ciclo.repetibles.filter((r) => r.tipo !== ciclo.siguiente!.tipo)];
   const paso = opciones.find((p) => p.tipo === tipo) ?? (opciones.length === 1 ? opciones[0] : undefined);
@@ -99,7 +124,10 @@ export function Registrar() {
       .filter(([, h]) => h !== '')
       .map(([voluntarioId, h]) => ({ voluntarioId, horas: Number(h.replace(',', '.')) }));
     const f = new FormData();
-    f.append('datos', JSON.stringify({ tipo: paso.tipo, ...base, hora: base.hora || undefined, participantes, detalle, confirmarAdvertencias }));
+    f.append(
+      'datos',
+      JSON.stringify({ tipo: paso.tipo, ...base, hora: base.hora || undefined, participantes, detalle, confirmarAdvertencias }),
+    );
     archivos.forEach((a) => f.append('evidencias', a));
     const r = await enviar(
       () => api<{ conBono: boolean; siguiente: Paso | null }>(`/ciclos/${ciclo!.id}/actividades`, { body: f }),
@@ -110,7 +138,9 @@ export function Registrar() {
       },
     );
     if (!r) return;
-    toast(`Actividad registrada${r.conBono ? ' siguiendo el calendario (+10 %)' : ''}. Los puntos llegarán cuando el MSP valide la evidencia.`);
+    toast(
+      `Actividad registrada${r.conBono ? ' siguiendo el calendario (+10 %)' : ''}. Los puntos llegarán cuando el MSP valide la evidencia.`,
+    );
     navegar('/panel/virtual', { state: { brotar: ciclo!.id } });
   }
 
@@ -125,12 +155,16 @@ export function Registrar() {
   }
 
   const marcar = (campo: string) => (e: React.ChangeEvent<HTMLInputElement>) => setDetalle({ ...detalle, [campo]: e.target.checked });
-  const elegir = (campo: string) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement>) => setDetalle({ ...detalle, [campo]: e.target.value });
+  const elegir = (campo: string) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement>) =>
+    setDetalle({ ...detalle, [campo]: e.target.value });
   const labores = (detalle.labores as string[] | undefined) ?? [];
 
   return (
     <div className="space-y-6">
-      <Encabezado titulo={`Registrar: ${ciclo.planta.nombreComun}`} texto="Registra lo que ya hicieron. Las fechas futuras no se aceptan." />
+      <Encabezado
+        titulo={`Registrar: ${ciclo.planta.nombreComun}`}
+        texto="Registra lo que ya hicieron. Las fechas futuras no se aceptan."
+      />
       <form onSubmit={alEnviar} noValidate className="space-y-6">
         <ResumenErrores errores={resumen} />
         {opciones.length > 1 && (
@@ -156,7 +190,9 @@ export function Registrar() {
                       className="row-span-2 mt-1 size-5 shrink-0"
                     />
                     <span className="font-bold">{p.nombre}</span>
-                    <span className="text-sm text-luna-600">{p.tipo === ciclo.siguiente!.tipo ? `Paso ${p.orden}: el siguiente` : 'Se puede repetir'}</span>
+                    <span className="text-sm text-luna-600">
+                      {p.tipo === ciclo.siguiente!.tipo ? `Paso ${p.orden}: el siguiente` : 'Se puede repetir'}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -176,7 +212,14 @@ export function Registrar() {
 
             <Tarjeta className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Campo etiqueta="Fecha" type="date" max={hoyLocal()} value={base.fecha} error={errores.fecha} onChange={(e) => setBase({ ...base, fecha: e.target.value })} />
+                <Campo
+                  etiqueta="Fecha"
+                  type="date"
+                  max={hoyLocal()}
+                  value={base.fecha}
+                  error={errores.fecha}
+                  onChange={(e) => setBase({ ...base, fecha: e.target.value })}
+                />
                 <Campo
                   etiqueta={conHora ? 'Hora' : 'Hora (opcional)'}
                   type="time"
@@ -197,19 +240,56 @@ export function Registrar() {
               {paso.tipo === 'PREPARACION_TIERRA' && (
                 <fieldset className="space-y-1">
                   <legend className="mb-2 font-bold">Pasos realizados</legend>
-                  <Casilla etiqueta="Retiramos la maleza en un día soleado" checked={detalle.retiroMaleza === true} error={errores.retiroMaleza} onChange={marcar('retiroMaleza')} />
-                  <Casilla etiqueta="Esparcimos la maleza desmenuzada" checked={detalle.esparcido === true} error={errores.esparcido} onChange={marcar('esparcido')} />
-                  <Casilla etiqueta="Removimos la tierra con azadón o pala" checked={detalle.remocion === true} error={errores.remocion} onChange={marcar('remocion')} />
-                  <Casilla etiqueta="Usamos abono orgánico (opcional)" checked={detalle.abonoOrganico === true} onChange={marcar('abonoOrganico')} />
+                  <Casilla
+                    etiqueta="Retiramos la maleza en un día soleado"
+                    checked={detalle.retiroMaleza === true}
+                    error={errores.retiroMaleza}
+                    onChange={marcar('retiroMaleza')}
+                  />
+                  <Casilla
+                    etiqueta="Esparcimos la maleza desmenuzada"
+                    checked={detalle.esparcido === true}
+                    error={errores.esparcido}
+                    onChange={marcar('esparcido')}
+                  />
+                  <Casilla
+                    etiqueta="Removimos la tierra con azadón o pala"
+                    checked={detalle.remocion === true}
+                    error={errores.remocion}
+                    onChange={marcar('remocion')}
+                  />
+                  <Casilla
+                    etiqueta="Usamos abono orgánico (opcional)"
+                    checked={detalle.abonoOrganico === true}
+                    onChange={marcar('abonoOrganico')}
+                  />
                 </fieldset>
               )}
               {paso.tipo === 'ESTRUCTURA_SIEMBRA' && (
-                <Selector etiqueta="Estructura elaborada" opciones={ESTRUCTURAS} value={String(detalle.estructura ?? '')} error={errores.estructura} onChange={elegir('estructura')} />
+                <Selector
+                  etiqueta="Estructura elaborada"
+                  opciones={ESTRUCTURAS}
+                  value={String(detalle.estructura ?? '')}
+                  error={errores.estructura}
+                  onChange={elegir('estructura')}
+                />
               )}
               {paso.tipo === 'SIEMBRA' && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Selector etiqueta="Técnica" opciones={TECNICAS_SIEMBRA} value={String(detalle.tecnica ?? '')} error={errores.tecnica} onChange={elegir('tecnica')} />
-                  <Selector etiqueta="Tipo de siembra" opciones={TIPOS_SIEMBRA} value={String(detalle.tipoSiembra ?? '')} error={errores.tipoSiembra} onChange={elegir('tipoSiembra')} />
+                  <Selector
+                    etiqueta="Técnica"
+                    opciones={TECNICAS_SIEMBRA}
+                    value={String(detalle.tecnica ?? '')}
+                    error={errores.tecnica}
+                    onChange={elegir('tecnica')}
+                  />
+                  <Selector
+                    etiqueta="Tipo de siembra"
+                    opciones={TIPOS_SIEMBRA}
+                    value={String(detalle.tipoSiembra ?? '')}
+                    error={errores.tipoSiembra}
+                    onChange={elegir('tipoSiembra')}
+                  />
                 </div>
               )}
               {paso.tipo === 'SENALETICA' && (
@@ -222,8 +302,18 @@ export function Registrar() {
                     error={errores.color}
                     onChange={elegir('color')}
                   />
-                  <Casilla etiqueta="Incluye nombre local, común y científico" checked={detalle.incluyeNombres === true} error={errores.incluyeNombres} onChange={marcar('incluyeNombres')} />
-                  <Casilla etiqueta="Incluye el uso general" checked={detalle.incluyeUsos === true} error={errores.incluyeUsos} onChange={marcar('incluyeUsos')} />
+                  <Casilla
+                    etiqueta="Incluye nombre local, común y científico"
+                    checked={detalle.incluyeNombres === true}
+                    error={errores.incluyeNombres}
+                    onChange={marcar('incluyeNombres')}
+                  />
+                  <Casilla
+                    etiqueta="Incluye el uso general"
+                    checked={detalle.incluyeUsos === true}
+                    error={errores.incluyeUsos}
+                    onChange={marcar('incluyeUsos')}
+                  />
                 </div>
               )}
               {paso.tipo === 'CUIDADO_CRECIMIENTO' && (
@@ -234,29 +324,90 @@ export function Registrar() {
                       key={k}
                       etiqueta={t}
                       checked={labores.includes(k)}
-                      onChange={(e) => setDetalle({ ...detalle, labores: e.target.checked ? [...labores, k] : labores.filter((l) => l !== k) })}
+                      onChange={(e) =>
+                        setDetalle({ ...detalle, labores: e.target.checked ? [...labores, k] : labores.filter((l) => l !== k) })
+                      }
                     />
                   ))}
                   {errores.labores && <p className="text-sm font-bold text-error-800">{errores.labores}</p>}
                 </fieldset>
               )}
-              {paso.tipo === 'RIEGO' && <Selector etiqueta="Método de riego" opciones={METODOS_RIEGO} value={String(detalle.metodo ?? '')} error={errores.metodo} onChange={elegir('metodo')} />}
-              {paso.tipo === 'COSECHA' && <Selector etiqueta="Parte cosechada" opciones={PARTES_COSECHA} value={String(detalle.parte ?? '')} error={errores.parte} onChange={elegir('parte')} />}
+              {paso.tipo === 'RIEGO' && (
+                <Selector
+                  etiqueta="Método de riego"
+                  opciones={METODOS_RIEGO}
+                  value={String(detalle.metodo ?? '')}
+                  error={errores.metodo}
+                  onChange={elegir('metodo')}
+                />
+              )}
+              {paso.tipo === 'COSECHA' && (
+                <Selector
+                  etiqueta="Parte cosechada"
+                  opciones={PARTES_COSECHA}
+                  value={String(detalle.parte ?? '')}
+                  error={errores.parte}
+                  onChange={elegir('parte')}
+                />
+              )}
               {paso.tipo === 'SECADO' && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Selector etiqueta="Dónde se secaron" opciones={LUGARES_SECADO} value={String(detalle.lugar ?? '')} error={errores.lugar} onChange={elegir('lugar')} />
-                  <Campo etiqueta="Días de secado" inputMode="numeric" value={String(detalle.dias ?? '')} error={errores.dias} onChange={(e) => setDetalle({ ...detalle, dias: Number(e.target.value) || '' })} />
+                  <Selector
+                    etiqueta="Dónde se secaron"
+                    opciones={LUGARES_SECADO}
+                    value={String(detalle.lugar ?? '')}
+                    error={errores.lugar}
+                    onChange={elegir('lugar')}
+                  />
+                  <Campo
+                    etiqueta="Días de secado"
+                    inputMode="numeric"
+                    value={String(detalle.dias ?? '')}
+                    error={errores.dias}
+                    onChange={(e) => setDetalle({ ...detalle, dias: Number(e.target.value) || '' })}
+                  />
                 </div>
               )}
               {paso.tipo === 'EMPAQUETADO' && (
                 <div className="space-y-4">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Campo etiqueta="Paquetes hechos" inputMode="numeric" value={String(detalle.cantidad ?? '')} error={errores.cantidad} onChange={(e) => setDetalle({ ...detalle, cantidad: Number(e.target.value) || '' })} />
-                    <Campo etiqueta="Fecha de caducidad" type="date" ayuda="Máximo 12 meses." value={String(detalle.fechaCaducidad ?? '')} error={errores.fechaCaducidad} onChange={elegir('fechaCaducidad')} />
+                    <Campo
+                      etiqueta="Paquetes hechos"
+                      inputMode="numeric"
+                      value={String(detalle.cantidad ?? '')}
+                      error={errores.cantidad}
+                      onChange={(e) => setDetalle({ ...detalle, cantidad: Number(e.target.value) || '' })}
+                    />
+                    <Campo
+                      etiqueta="Fecha de caducidad"
+                      type="date"
+                      ayuda="Máximo 12 meses."
+                      value={String(detalle.fechaCaducidad ?? '')}
+                      error={errores.fechaCaducidad}
+                      onChange={elegir('fechaCaducidad')}
+                    />
                   </div>
-                  <AreaTexto etiqueta="Indicaciones de uso" rows={2} value={String(detalle.indicacionesUso ?? '')} error={errores.indicacionesUso} onChange={elegir('indicacionesUso')} />
-                  <AreaTexto etiqueta="Dosificación" rows={2} value={String(detalle.dosificacion ?? '')} error={errores.dosificacion} onChange={elegir('dosificacion')} />
-                  <AreaTexto etiqueta="Contraindicaciones" rows={2} value={String(detalle.contraindicaciones ?? '')} error={errores.contraindicaciones} onChange={elegir('contraindicaciones')} />
+                  <AreaTexto
+                    etiqueta="Indicaciones de uso"
+                    rows={2}
+                    value={String(detalle.indicacionesUso ?? '')}
+                    error={errores.indicacionesUso}
+                    onChange={elegir('indicacionesUso')}
+                  />
+                  <AreaTexto
+                    etiqueta="Dosificación"
+                    rows={2}
+                    value={String(detalle.dosificacion ?? '')}
+                    error={errores.dosificacion}
+                    onChange={elegir('dosificacion')}
+                  />
+                  <AreaTexto
+                    etiqueta="Contraindicaciones"
+                    rows={2}
+                    value={String(detalle.contraindicaciones ?? '')}
+                    error={errores.contraindicaciones}
+                    onChange={elegir('contraindicaciones')}
+                  />
                 </div>
               )}
             </Tarjeta>
@@ -264,7 +415,10 @@ export function Registrar() {
             <Tarjeta className="space-y-3">
               <fieldset>
                 <legend className="font-display text-xl font-extrabold">¿Quién participó y cuántas horas?</legend>
-                <p className="text-sm text-luna-600">1 hora = 10 puntos para cada voluntario. Máximo {MAX_HORAS_DIA} horas por persona en el día. Deja vacío a quien no participó.</p>
+                <p className="text-sm text-luna-600">
+                  1 hora = 10 puntos para cada voluntario. Máximo {MAX_HORAS_DIA} horas por persona en el día. Deja vacío a quien no
+                  participó.
+                </p>
                 {activos.length === 0 ? (
                   <p className="mt-3">
                     No hay voluntarios activos.{' '}
@@ -306,7 +460,9 @@ export function Registrar() {
 
             <Tarjeta className="space-y-3">
               <h2 className="text-xl">Evidencia</h2>
-              <p className="text-sm text-luna-600">Fotos (hasta 10 MB) o videos (hasta 50 MB) reales de este huerto, sin inteligencia artificial. Máximo 5 archivos.</p>
+              <p className="text-sm text-luna-600">
+                Fotos (hasta 10 MB) o videos (hasta 50 MB) reales de este huerto, sin inteligencia artificial. Máximo 5 archivos.
+              </p>
               <label className="presionable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border-2 border-luna-800 bg-white px-6 font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-oro">
                 <Camera aria-hidden="true" className="size-5" />
                 Tomar o elegir fotos
@@ -377,7 +533,9 @@ export function Registrar() {
             <li key={a.codigo}>{a.mensaje}</li>
           ))}
         </ul>
-        <p className="text-sm text-luna-600">Si registras de todas formas, la actividad suma sus puntos pero sin el 10 % del saber ancestral.</p>
+        <p className="text-sm text-luna-600">
+          Si registras de todas formas, la actividad suma sus puntos pero sin el 10 % del saber ancestral.
+        </p>
       </Dialogo>
     </div>
   );

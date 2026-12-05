@@ -5,7 +5,12 @@ import { NOMBRE_DISENO, type TipoDiseno } from '@nexo/shared';
 
 const ECUADOR: [number, number] = [-1.4, -78.4];
 const OSM = { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; colaboradores de OpenStreetMap' };
-export const COLOR_TIPO: Record<TipoDiseno, string> = { EN_TIERRA: '#1f7a4d', VERTICAL: '#1e3a8a', COLGANTE: '#7a3b0c', EN_PISO: '#9b1c1c' };
+export const COLOR_TIPO: Record<TipoDiseno, string> = {
+  EN_TIERRA: '#1f7a4d',
+  VERTICAL: '#1e3a8a',
+  COLGANTE: '#7a3b0c',
+  EN_PISO: '#9b1c1c',
+};
 
 export interface PinHuerto {
   id: string;
@@ -21,7 +26,13 @@ export interface PinHuerto {
 export function MapaHuertos({ huertos, alto = 'h-[28rem]' }: { huertos: PinHuerto[]; alto?: string }) {
   return (
     <div className={`${alto} relative z-0 overflow-hidden rounded-tarjeta shadow-tarjeta`}>
-      <MapContainer center={ECUADOR} zoom={6} scrollWheelZoom={false} className="size-full" aria-label="Mapa de huertos medicinales del Ecuador">
+      <MapContainer
+        center={ECUADOR}
+        zoom={6}
+        scrollWheelZoom={false}
+        className="size-full"
+        aria-label="Mapa de huertos medicinales del Ecuador"
+      >
         <TileLayer {...OSM} />
         {huertos.map((h) => (
           <CircleMarker
@@ -54,10 +65,17 @@ export function SelectorUbicacion({ lat, lng, onElegir }: { lat?: number; lng?: 
   const hay = lat !== undefined && lng !== undefined && Number.isFinite(lat) && Number.isFinite(lng);
   return (
     <div className="relative z-0 h-72 overflow-hidden rounded-2xl border-2 border-tierra-300">
-      <MapContainer center={hay ? [lat, lng] : ECUADOR} zoom={hay ? 14 : 6} className="size-full" aria-label="Mapa para marcar la ubicación del huerto">
+      <MapContainer
+        center={hay ? [lat, lng] : ECUADOR}
+        zoom={hay ? 14 : 6}
+        className="size-full"
+        aria-label="Mapa para marcar la ubicación del huerto"
+      >
         <TileLayer {...OSM} />
         <Clic onElegir={onElegir} />
-        {hay && <CircleMarker center={[lat, lng]} radius={10} pathOptions={{ color: '#fff', weight: 3, fillColor: '#1f7a4d', fillOpacity: 1 }} />}
+        {hay && (
+          <CircleMarker center={[lat, lng]} radius={10} pathOptions={{ color: '#fff', weight: 3, fillColor: '#1f7a4d', fillOpacity: 1 }} />
+        )}
       </MapContainer>
     </div>
   );

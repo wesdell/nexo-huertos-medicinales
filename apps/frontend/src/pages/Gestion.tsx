@@ -20,7 +20,23 @@ import { Award, Check, Package, Pencil, Trash2, Trophy } from 'lucide-react';
 import { api } from '../api';
 import { fechaCorta, numero, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
-import { Banner, BarraProgreso, Boton, Campo, Cargando, Casilla, Chip, Cifra, EnlaceBoton, Encabezado, EstadoVacio, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import {
+  Banner,
+  BarraProgreso,
+  Boton,
+  Campo,
+  Cargando,
+  Casilla,
+  Chip,
+  Cifra,
+  EnlaceBoton,
+  Encabezado,
+  EstadoVacio,
+  ResumenErrores,
+  Selector,
+  Tarjeta,
+  useToast,
+} from '../ui';
 import { useHuerto } from './Panel';
 import { HuertoJuego, PistaPaso, type Resultado } from '../Juego';
 import { Espejo, type EspejoDatos } from './Publico';
@@ -69,7 +85,10 @@ export function DatosHuerto() {
     if (!subtipos.length) return setErrores({ subtipos: 'Elige al menos un subtipo.' });
     const limpio = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== ''));
     await enviar(async () => {
-      await api(`/huertos/${id}`, { method: 'PATCH', body: { ...limpio, subtipos, ...(limpio.areaM2 ? { areaM2: Number(limpio.areaM2.replace(',', '.')) } : {}) } });
+      await api(`/huertos/${id}`, {
+        method: 'PATCH',
+        body: { ...limpio, subtipos, ...(limpio.areaM2 ? { areaM2: Number(limpio.areaM2.replace(',', '.')) } : {}) },
+      });
       toast('Datos del huerto guardados.');
     });
   }
@@ -77,7 +96,10 @@ export function DatosHuerto() {
 
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Datos del huerto" texto={`${datos.nombre} · ${NOMBRE_DISENO[datos.tipo]}. Completa la información operativa del huerto real.`} />
+      <Encabezado
+        titulo="Datos del huerto"
+        texto={`${datos.nombre} · ${NOMBRE_DISENO[datos.tipo]}. Completa la información operativa del huerto real.`}
+      />
       <form onSubmit={guardar} noValidate className="space-y-6">
         <ResumenErrores errores={resumen} />
         <Tarjeta className="space-y-3">
@@ -97,7 +119,13 @@ export function DatosHuerto() {
             {errores.subtipos && <p className="text-sm font-bold text-error-800">{errores.subtipos}</p>}
           </fieldset>
           <Campo etiqueta="Dirección o referencia" value={d.direccion ?? ''} onChange={cambiar('direccion')} />
-          <Campo etiqueta="Área total (m²)" inputMode="decimal" value={d.areaM2 ?? ''} error={errores.areaM2} onChange={cambiar('areaM2')} />
+          <Campo
+            etiqueta="Área total (m²)"
+            inputMode="decimal"
+            value={d.areaM2 ?? ''}
+            error={errores.areaM2}
+            onChange={cambiar('areaM2')}
+          />
         </Tarjeta>
         <Tarjeta className="space-y-4">
           <h2 className="text-xl">Recursos</h2>
@@ -111,7 +139,12 @@ export function DatosHuerto() {
         <Tarjeta className="space-y-4">
           <h2 className="text-xl">Cerca de seguridad</h2>
           <Selector etiqueta="Tipo de cerca" opciones={NOMBRE_CERCA} value={d.tipoCerca ?? ''} onChange={cambiar('tipoCerca')} />
-          <Campo etiqueta="Material o especies" ayuda="Por ejemplo: higuerilla y lavanda." value={d.materialCerca ?? ''} onChange={cambiar('materialCerca')} />
+          <Campo
+            etiqueta="Material o especies"
+            ayuda="Por ejemplo: higuerilla y lavanda."
+            value={d.materialCerca ?? ''}
+            onChange={cambiar('materialCerca')}
+          />
           <Banner tipo="info">{CONSEJOS_ANCESTRALES.cerca.join(' ')}</Banner>
         </Tarjeta>
         <Boton type="submit" cargando={enviando}>
@@ -149,7 +182,13 @@ export function Virtual() {
         <BarraProgreso valor={datos.progreso} etiqueta="Avance del huerto" />
         {activas.length ? (
           <HuertoJuego
-            parcelas={activas.map((p) => ({ id: p.cicloId, nombre: p.planta.nombreComun, etapa: p.etapa, siguiente: p.siguienteTipo, repetibles: p.repetibles }))}
+            parcelas={activas.map((p) => ({
+              id: p.cicloId,
+              nombre: p.planta.nombreComun,
+              etapa: p.etapa,
+              siguiente: p.siguienteTipo,
+              repetibles: p.repetibles,
+            }))}
             onResultado={setResultado}
           />
         ) : (
@@ -162,7 +201,8 @@ export function Virtual() {
         {resultado?.tipo === 'bien' && (
           <div className="aparecer flex flex-col gap-3 rounded-2xl bg-primary-50 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              <strong>{resultado.paso.nombre}</strong> en {resultado.parcela.nombre}. Regístralo con quién trabajó, las horas y una foto real para ganar los puntos.
+              <strong>{resultado.paso.nombre}</strong> en {resultado.parcela.nombre}. Regístralo con quién trabajó, las horas y una foto
+              real para ganar los puntos.
             </p>
             <EnlaceBoton to={`/panel/registrar/${resultado.parcela.id}`} state={{ tipo: resultado.paso.tipo }}>
               Registrar ahora
@@ -193,7 +233,14 @@ interface Mision {
 interface Puntos {
   puntosTotales: number;
   ranking: { posicion: number; total: number; indice: number; puntosAnio: number } | null;
-  movimientos: { puntos: number; horas: number; creadoEn: string; voluntario: { nombre: string }; paso: string | null; actividad: { intento: number } | null }[];
+  movimientos: {
+    puntos: number;
+    horas: number;
+    creadoEn: string;
+    voluntario: { nombre: string };
+    paso: string | null;
+    actividad: { intento: number } | null;
+  }[];
 }
 
 export function Misiones() {
@@ -204,10 +251,17 @@ export function Misiones() {
   const cumplidas = m.datos.filter((x) => x.cumplida);
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Misiones y puntos" texto="Las misiones del huerto dan insignias. Los puntos vienen de las horas validadas por el MSP." />
+      <Encabezado
+        titulo="Misiones y puntos"
+        texto="Las misiones del huerto dan insignias. Los puntos vienen de las horas validadas por el MSP."
+      />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Cifra valor={numero(p.datos.puntosTotales)} etiqueta="Puntos totales" Icono={Award} />
-        <Cifra valor={p.datos.ranking ? `${p.datos.ranking.posicion}.º de ${p.datos.ranking.total}` : '—'} etiqueta="Ranking de tu tipo" Icono={Trophy} />
+        <Cifra
+          valor={p.datos.ranking ? `${p.datos.ranking.posicion}.º de ${p.datos.ranking.total}` : '—'}
+          etiqueta="Ranking de tu tipo"
+          Icono={Trophy}
+        />
         <Cifra valor={p.datos.ranking ? numero(p.datos.ranking.indice) : '—'} etiqueta="Índice del ranking" Icono={Trophy} />
         <Cifra valor={`${cumplidas.length}/${m.datos.length}`} etiqueta="Insignias" Icono={Award} />
       </div>
@@ -310,16 +364,37 @@ export function Bodega() {
 
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Bodega" texto="Un lugar seco, con luz natural y seguro para las herramientas, el material de siembra y los abonos." />
+      <Encabezado
+        titulo="Bodega"
+        texto="Un lugar seco, con luz natural y seguro para las herramientas, el material de siembra y los abonos."
+      />
       <Tarjeta>
         <form onSubmit={guardar} noValidate className="space-y-4">
           <h2 className="text-xl">{editando ? 'Editar elemento' : 'Agregar a la bodega'}</h2>
           <ResumenErrores errores={resumen} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Selector etiqueta="Espacio" opciones={NOMBRE_ESPACIO} value={d.espacio} error={errores.espacio} onChange={(e) => setD({ ...d, espacio: e.target.value })} />
+            <Selector
+              etiqueta="Espacio"
+              opciones={NOMBRE_ESPACIO}
+              value={d.espacio}
+              error={errores.espacio}
+              onChange={(e) => setD({ ...d, espacio: e.target.value })}
+            />
             <Campo etiqueta="Nombre" value={d.nombre} error={errores.nombre} onChange={(e) => setD({ ...d, nombre: e.target.value })} />
-            <Campo etiqueta="Cantidad" inputMode="decimal" value={d.cantidad} error={errores.cantidad} onChange={(e) => setD({ ...d, cantidad: e.target.value })} />
-            <Campo etiqueta="Unidad" ayuda="kg, unidades, gramos…" value={d.unidad} error={errores.unidad} onChange={(e) => setD({ ...d, unidad: e.target.value })} />
+            <Campo
+              etiqueta="Cantidad"
+              inputMode="decimal"
+              value={d.cantidad}
+              error={errores.cantidad}
+              onChange={(e) => setD({ ...d, cantidad: e.target.value })}
+            />
+            <Campo
+              etiqueta="Unidad"
+              ayuda="kg, unidades, gramos…"
+              value={d.unidad}
+              error={errores.unidad}
+              onChange={(e) => setD({ ...d, unidad: e.target.value })}
+            />
           </div>
           <div className="flex flex-wrap gap-2">
             <Boton type="submit" cargando={enviando}>
@@ -362,7 +437,13 @@ export function Bodega() {
                         <button
                           onClick={() => {
                             setEditando(i.id);
-                            setD({ espacio: i.espacio, nombre: i.nombre, cantidad: String(i.cantidad), unidad: i.unidad, nota: i.nota ?? '' });
+                            setD({
+                              espacio: i.espacio,
+                              nombre: i.nombre,
+                              cantidad: String(i.cantidad),
+                              unidad: i.unidad,
+                              nota: i.nota ?? '',
+                            });
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
                           className="grid size-11 place-items-center rounded-xl hover:bg-tierra-100"
@@ -370,7 +451,11 @@ export function Bodega() {
                         >
                           <Pencil aria-hidden="true" className="size-5" />
                         </button>
-                        <button onClick={() => void borrar(i)} className="grid size-11 place-items-center rounded-xl hover:bg-error-100" aria-label={`Quitar ${i.nombre}`}>
+                        <button
+                          onClick={() => void borrar(i)}
+                          className="grid size-11 place-items-center rounded-xl hover:bg-error-100"
+                          aria-label={`Quitar ${i.nombre}`}
+                        >
                           <Trash2 aria-hidden="true" className="size-5" />
                         </button>
                       </span>
@@ -410,7 +495,10 @@ export function Produccion() {
   const total = datos?.filter((p) => p.validado).reduce((s, p) => s + p.cantidad, 0) ?? 0;
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Producción" texto="Paquetes de plantas secas para entregar gratis a la población. Solo cuentan los validados por el MSP." />
+      <Encabezado
+        titulo="Producción"
+        texto="Paquetes de plantas secas para entregar gratis a la población. Solo cuentan los validados por el MSP."
+      />
       <Cifra valor={numero(total)} etiqueta="Paquetes validados" Icono={Package} />
       {!datos?.length ? (
         <EstadoVacio titulo="Aún no hay paquetes" texto="Al registrar el empaquetado de un ciclo, sus paquetes aparecerán aquí." />

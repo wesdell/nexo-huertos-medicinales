@@ -64,7 +64,8 @@ function InicioResponsable() {
 
       {h.evidencias.rechazadas > 0 && (
         <Banner tipo="aviso">
-          El MSP rechazó {h.evidencias.rechazadas === 1 ? 'una evidencia' : `${h.evidencias.rechazadas} evidencias`}. Tienes una segunda oportunidad:{' '}
+          El MSP rechazó {h.evidencias.rechazadas === 1 ? 'una evidencia' : `${h.evidencias.rechazadas} evidencias`}. Tienes una segunda
+          oportunidad:{' '}
           <Link to="/panel/ciclos" className="font-bold underline">
             revisa y vuelve a subir las fotos
           </Link>
@@ -115,7 +116,11 @@ function InicioResponsable() {
                 ? 'Cada planta tiene su ciclo: desde preparar la tierra hasta empaquetar. Empieza uno para ver el primer paso.'
                 : 'Escoge plantas medicinales del catálogo del MSP según la altitud de tu huerto.'
             }
-            accion={<EnlaceBoton to={h.plantas.length ? '/panel/ciclos' : '/panel/plantas'}>{h.plantas.length ? 'Empezar un ciclo' : 'Elegir plantas'}</EnlaceBoton>}
+            accion={
+              <EnlaceBoton to={h.plantas.length ? '/panel/ciclos' : '/panel/plantas'}>
+                {h.plantas.length ? 'Empezar un ciclo' : 'Elegir plantas'}
+              </EnlaceBoton>
+            }
           />
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
@@ -133,7 +138,9 @@ function InicioResponsable() {
                   ) : (
                     <h3 className="text-xl">Ciclo completo</h3>
                   )}
-                  {c.repetibles.length > 0 && <p className="text-sm">También puedes registrar: {c.repetibles.map((r) => r.nombre.toLowerCase()).join(' o ')}.</p>}
+                  {c.repetibles.length > 0 && (
+                    <p className="text-sm">También puedes registrar: {c.repetibles.map((r) => r.nombre.toLowerCase()).join(' o ')}.</p>
+                  )}
                   <div className="mt-auto">
                     <EnlaceBoton to={`/panel/registrar/${c.id}`} className="w-full sm:w-auto">
                       <Plus aria-hidden="true" className="size-5" />

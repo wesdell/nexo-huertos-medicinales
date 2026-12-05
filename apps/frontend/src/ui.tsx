@@ -416,7 +416,9 @@ export const TONO_ESTADO: Record<string, { tono: Tono; texto: string }> = {
   COMPLETADO: { tono: 'exito', texto: 'Completado' },
   FALLIDO: { tono: 'error', texto: 'Fallido' },
 };
-export const Estado = ({ estado }: { estado: string }) => <Chip tono={TONO_ESTADO[estado]?.tono}>{TONO_ESTADO[estado]?.texto ?? estado}</Chip>;
+export const Estado = ({ estado }: { estado: string }) => (
+  <Chip tono={TONO_ESTADO[estado]?.tono}>{TONO_ESTADO[estado]?.texto ?? estado}</Chip>
+);
 
 /** Filtros como enlaces (cambian la URL, se pueden compartir y volver atrás). */
 export function Filtros({ opciones, etiqueta }: { opciones: { a: string; texto: string; cuenta?: number }[]; etiqueta: string }) {
@@ -429,7 +431,9 @@ export function Filtros({ opciones, etiqueta }: { opciones: { a: string; texto: 
           end
           className={({ isActive }) =>
             `presionable inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 px-4 font-bold ${
-              isActive ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-tierra-300 bg-white text-luna-600 hover:border-luna-600'
+              isActive
+                ? 'border-primary-600 bg-primary-50 text-primary-700'
+                : 'border-tierra-300 bg-white text-luna-600 hover:border-luna-600'
             }`
           }
         >

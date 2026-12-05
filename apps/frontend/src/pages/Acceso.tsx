@@ -1,3 +1,4 @@
+import { SelectorIdioma } from '../idioma';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { CONTRASENA_MIN } from '@nexo/shared';
@@ -16,6 +17,7 @@ export function PaginaPublica({ titulo, children }: { titulo: string; children: 
             <Marca />
           </Link>
           <p className="text-luna-600">Saberes ancestrales para huertos medicinales comunitarios</p>
+          <SelectorIdioma />
         </div>
         <Tarjeta>
           <h1 className="mb-6 text-2xl">{titulo}</h1>
@@ -80,7 +82,14 @@ export function Login() {
   );
 }
 
-function CampoContrasena(p: { etiqueta: string; value: string; error?: string; autoComplete: string; ayuda?: string; onChange: (v: string) => void }) {
+function CampoContrasena(p: {
+  etiqueta: string;
+  value: string;
+  error?: string;
+  autoComplete: string;
+  ayuda?: string;
+  onChange: (v: string) => void;
+}) {
   const [ver, setVer] = useState(false);
   return (
     <div className="flex flex-col gap-1">
@@ -108,7 +117,8 @@ export function CambioClave() {
 
   async function alEnviar(e: FormEvent) {
     e.preventDefault();
-    if (d.nueva.length < CONTRASENA_MIN) return setErrores({ nueva: `La nueva contraseña debe tener al menos ${CONTRASENA_MIN} caracteres.` });
+    if (d.nueva.length < CONTRASENA_MIN)
+      return setErrores({ nueva: `La nueva contraseña debe tener al menos ${CONTRASENA_MIN} caracteres.` });
     if (d.nueva !== d.repetir) return setErrores({ repetir: 'Las contraseñas no coinciden.' });
     await enviar(async () => {
       await api('/auth/clave', { body: { actual: d.actual, nueva: d.nueva } });
@@ -121,7 +131,9 @@ export function CambioClave() {
     <PaginaPublica titulo={yo?.debeCambiarClave ? 'Crea tu contraseña' : 'Cambiar contraseña'}>
       <form onSubmit={alEnviar} noValidate className="flex flex-col gap-4">
         {yo?.debeCambiarClave && (
-          <Banner tipo="info">Bienvenida o bienvenido, {yo.nombre.split(' ')[0]}. Por seguridad, cambia la contraseña temporal que recibiste por correo.</Banner>
+          <Banner tipo="info">
+            Bienvenida o bienvenido, {yo.nombre.split(' ')[0]}. Por seguridad, cambia la contraseña temporal que recibiste por correo.
+          </Banner>
         )}
         <ResumenErrores errores={resumen} />
         <CampoContrasena
