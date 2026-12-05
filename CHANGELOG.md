@@ -2,6 +2,28 @@
 
 Todos los cambios importantes de Nexo se registran aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [3.0.0] · 2026-12-05
+
+Versión final del proyecto para la entrega del 21/12/2026.
+
+### Agregado
+
+- Interfaz en **español, inglés y kichwa** con selector de idioma; la elección se recuerda en el navegador y las fechas y los números siguen el idioma (HU-053).
+- **Huerto interactivo**: cada uno de los 13 pasos es una herramienta; la planta reacciona al paso correcto y, si no toca, se explica cuál sigue y se resalta tras dos intentos. Funciona con toque, ratón y teclado y respeta «reducir movimiento» (HU-054).
+- **Juego de práctica** público en `/jugar` con tres plantas, barra de avance y pistas de saber ancestral y fase lunar (HU-054).
+- CRUD completos: editar voluntarios, quitar plantas del huerto, retirar propuestas, borrar ciclos sin pasos, anular el último paso mientras el MSP no lo revise, borrar plantas del catálogo que ningún huerto usa, editar y borrar aportes propios del foro y editar el nombre de las cuentas (HU-055).
+- Catálogo ampliado de 28 a **44 plantas medicinales** del Ecuador, cada una con sus fuentes; 8 saberes ancestrales nuevos (Raymikuna, horchata lojana, cualidad cálida y fresca, formas andinas de sembrar…) con fuentes verificadas (HU-056).
+- Migración `20261205000000_fuentes_plantas` (columna `fuentes`).
+
+### Calidad
+
+- 68 pruebas unitarias (todas las plantas y saberes citan fuentes conocidas), 15 de API (2 nuevas para los CRUD) y 5 flujos de interfaz × 2 vistas con axe, todas en verde.
+
+### Corregido
+
+- Las imágenes de Docker fijan Alpine 3.21: con la etiqueta flotante de Node 22 dejó de instalarse `pg_dump` (`postgresql16-client`).
+- El recorrido con capturas espera el correo en Mailpit en lugar de leerlo al instante.
+
 ## [2.0.0] · 2026-11-09
 
 Versión completa con el modelo acordado con el MSP en la reunión del 06/11/2026.

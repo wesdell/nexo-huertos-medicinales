@@ -1329,3 +1329,85 @@ Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2
 - Textos de los pasos y `calendarioLunar` en `@nexo/shared` (3 horas)
 - Pantalla de saberes y calendario (2 horas)
 - Probar (1 hora)
+
+## 8. VERSIÓN FINAL (v3.0.0)
+
+### HU-053 · Usar la aplicación en mi idioma
+
+**Prioridad:** Alta · **Estimación:** 10 horas
+
+**Historia de usuario**
+
+> **Como** persona que siembra en una comunidad kichwa o que no lee español **quiero** elegir el idioma de la interfaz entre español, inglés y kichwa, **para** entender y usar la aplicación con confianza.
+
+**Criterios de aceptación**
+
+- **Cambio de idioma:** **Dado** cualquier pantalla, **cuando** la persona elige «English» o «Runa shimi (Kichwa)» en el selector, **entonces** los textos, los botones, los avisos, las fechas y los números cambian al idioma elegido sin perder la sesión, y la página declara su idioma (`lang`) para los lectores de pantalla. *[ESCENARIO IDEAL]*
+- **Elección recordada:** **Dado** que la persona eligió un idioma, **cuando** vuelve otro día, **entonces** la aplicación se abre en ese idioma. *[ESCENARIO IDEAL]*
+- **Texto sin traducir:** **Dado** un texto que aún no está en el diccionario (por ejemplo, el nombre de una planta o un aporte del foro), **cuando** se muestra en otro idioma, **entonces** aparece en español, nunca vacío ni roto. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- Traductor de la interfaz con diccionario y patrones (`idioma.tsx`, `traducciones.ts`) (4 horas)
+- Traducción al inglés de toda la interfaz y al kichwa de la navegación y las acciones principales (4 horas)
+- Fechas y números según el idioma y prueba e2e (2 horas)
+
+### HU-054 · Cuidar el huerto como un juego breve
+
+**Prioridad:** Alta · **Estimación:** 12 horas
+
+**Historia de usuario**
+
+> **Como** responsable de un huerto o persona que quiere aprender **quiero** sembrar, regar y cosechar en un huerto interactivo eligiendo la herramienta de cada paso, **para** aprender el orden de los saberes ancestrales de forma sencilla y divertida.
+
+**Criterios de aceptación**
+
+- **Paso correcto:** **Dada** una parcela, **cuando** la persona elige la herramienta del paso que sigue (por ejemplo, el azadón para preparar la tierra), **entonces** la planta reacciona con una animación breve, avanza de etapa y, en el huerto real, se ofrece «Registrar ahora» con ese paso ya elegido. *[ESCENARIO IDEAL]*
+- **Paso fuera de orden:** **Dada** una parcela, **cuando** la persona elige una herramienta que todavía no toca, **entonces** se explica qué paso sigue y por qué; tras dos intentos fallidos se resalta la herramienta correcta. No hay azar, apuestas ni castigos. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+- **Accesible:** **Dado** un teclado, un lector de pantalla o la preferencia «reducir movimiento», **cuando** se juega, **entonces** parcelas y herramientas son botones con nombre, el resultado se anuncia y las animaciones se desactivan. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- Componente `HuertoJuego` con 13 herramientas y animaciones CSS (5 horas)
+- Juego de práctica público en `/jugar` (3 horas)
+- Integración con el huerto virtual y el registro de actividades (2 horas)
+- Probar en móvil y escritorio con axe (2 horas)
+
+### HU-055 · Corregir y borrar mis registros
+
+**Prioridad:** Alta · **Estimación:** 10 horas
+
+**Historia de usuario**
+
+> **Como** responsable de huerto, técnico del MSP o administrador **quiero** editar y borrar lo que registré por error, **para** mantener los datos correctos sin perder la historia validada.
+
+**Criterios de aceptación**
+
+- **Corregir:** **Dado** un voluntario, un aporte del foro, una planta del catálogo o una cuenta, **cuando** se edita, **entonces** el cambio se guarda y se ve al instante. *[ESCENARIO IDEAL]*
+- **Borrar lo que no tiene historia:** **Dado** un ciclo sin pasos, una planta del huerto sin ciclos, una propuesta pendiente, una planta del catálogo que ningún huerto usa o un aporte propio sin respuestas, **cuando** se borra con confirmación, **entonces** desaparece. *[ESCENARIO IDEAL]*
+- **Proteger la historia:** **Dado** un registro con historia (un ciclo con pasos, una planta con ciclos, un paso que el MSP ya revisó o que no es el último del ciclo), **cuando** se intenta borrar, **entonces** el sistema lo impide y explica la alternativa (editar, marcar como fallido). *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- Endpoints PATCH y DELETE con sus reglas (4 horas)
+- Diálogo de confirmación con errores dentro (`BotonConfirmar`) y botones en cada pantalla (4 horas)
+- Pruebas de API (2 horas)
+
+### HU-056 · Conocer más plantas y saberes con sus fuentes
+
+**Prioridad:** Media · **Estimación:** 8 horas
+
+**Historia de usuario**
+
+> **Como** persona interesada en las plantas medicinales **quiero** un catálogo más amplio de plantas del Ecuador y saberes ancestrales con sus fuentes, **para** confiar en que la información es correcta.
+
+**Criterios de aceptación**
+
+- **Fuentes:** **Dada** la ficha de una planta o un saber, **cuando** la abre, **entonces** ve las fuentes que lo respaldan (lineamientos del MSP, enciclopedias y estudios etnobotánicos, monografías de la EMA o la OMS). *[ESCENARIO IDEAL]*
+- **Sin fuente no entra:** **Dada** una planta o un saber sin fuente conocida, **cuando** se ejecutan las pruebas, **entonces** fallan. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- 16 plantas nuevas con nombres locales, altitud, cualidad, usos, dosis y contraindicaciones (4 horas)
+- 8 saberes y catálogo de fuentes en `@nexo/shared` (3 horas)
+- Prueba de fuentes (1 hora)

@@ -22,7 +22,7 @@ async function bootstrap() {
   app.enableCors({ origin: process.env.CORS_ORIGIN?.split(',') ?? true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, stopAtFirstError: true, exceptionFactory: aErrores }));
 
-  const doc = new DocumentBuilder().setTitle('Nexo Huertos API').setVersion('2.0.0').addBearerAuth().build();
+  const doc = new DocumentBuilder().setTitle('Nexo Huertos API').setVersion('3.0.0').addBearerAuth().build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, doc));
 
   await app.listen(Number(process.env.PORT ?? 3000), '0.0.0.0');

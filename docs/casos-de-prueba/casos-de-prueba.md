@@ -1,21 +1,23 @@
-# Casos de prueba · v2.0.0
+# Casos de prueba · v3.0.0
 
-Casos de prueba de la versión 2.0.0 de Nexo, que integra el modelo acordado con el MSP el 06/11/2026. Cada caso remite a una historia de usuario de [historias-de-usuario.md](../historias-de-usuario/historias-de-usuario.md). Los casos siguen la plantilla de la materia (ID, título, descripción, procedimiento, resultados esperados y ejecuciones) y también están en [casos-de-prueba.docx](casos-de-prueba.docx).
+Casos de prueba de Nexo: la versión 2.0.0 integra el modelo acordado con el MSP el 06/11/2026 y la 3.0.0 (versión final) agrega idiomas, el huerto interactivo, los CRUD completos y el catálogo con fuentes. Cada caso remite a una historia de usuario de [historias-de-usuario.md](../historias-de-usuario/historias-de-usuario.md). Los casos siguen la plantilla de la materia (ID, título, descripción, procedimiento, resultados esperados y ejecuciones) y también están en [casos-de-prueba.docx](casos-de-prueba.docx).
 
 ## Cómo ejecutarlas
 
 | Nivel | Herramienta | Comando | Casos |
 | --- | --- | --- | --- |
-| Unitarias (reglas de dominio) | Vitest | `pnpm --filter @nexo/shared test` | 66 |
-| API de punta a punta | `node:test` + `fetch` contra la API en Docker (lee los correos en Mailpit) | `pnpm --filter backend test:e2e` | 13 |
-| Interfaz de punta a punta + accesibilidad | Playwright + axe-core (WCAG 2.1 AA) | `pnpm e2e` | 4 flujos × 2 vistas (móvil 412 px y escritorio 1440 px) |
+| Unitarias (reglas de dominio) | Vitest | `pnpm --filter @nexo/shared test` | 68 |
+| API de punta a punta | `node:test` + `fetch` contra la API en Docker (lee los correos en Mailpit) | `pnpm --filter backend test:e2e` | 15 |
+| Interfaz de punta a punta + accesibilidad | Playwright + axe-core (WCAG 2.1 AA) | `pnpm e2e` | 5 flujos × 2 vistas (móvil 412 px y escritorio 1440 px) |
 | Estáticas | TypeScript estricto y ESLint con `jsx-a11y` | `pnpm typecheck` y `pnpm lint` | — |
 | Auditoría de calidad web | Lighthouse 12 (rendimiento, accesibilidad, buenas prácticas y SEO) | ver P-019 | 13 pantallas × 2 vistas |
 | Recorrido del flujo básico con capturas | Playwright | `node e2e/capturas-flujo.mjs` | 35 capturas |
 
 Las pruebas de API y de interfaz necesitan la aplicación corriendo con los datos demo (`docker compose up --build -d --wait`).
 
-**Última ejecución:** 09/11/2026 sobre `docker compose up --build`: 66/66 unitarias, 13/13 de API y 8/8 de interfaz, sin violaciones serias ni críticas de axe; Lighthouse entre 96 y 100 en las cuatro categorías; recorrido completo del flujo básico sin errores.
+**Última ejecución:** 05/12/2026 sobre un entorno limpio (`docker compose down -v` y `up --build`): 68/68 unitarias, 15/15 de API y 10/10 de interfaz, sin violaciones serias ni críticas de axe. Lighthouse no se repitió (no pudo abrir Chrome en la máquina de prueba); la medición vigente es la del 09/11/2026.
+
+**Ejecución anterior:** 09/11/2026 sobre `docker compose up --build`: 66/66 unitarias, 13/13 de API y 8/8 de interfaz, sin violaciones serias ni críticas de axe; Lighthouse entre 96 y 100 en las cuatro categorías; recorrido completo del flujo básico sin errores.
 
 ## Casos
 
@@ -257,3 +259,63 @@ Las pruebas de API y de interfaz necesitan la aplicación corriendo con los dato
   4. Recorre las pantallas del responsable, del técnico, del público y del administrador.
 - **Resultados esperados:** Cada paso termina en la pantalla esperada y deja una captura en `docs/informe/img/`.
 - **Ejecución:** 09/11/2026 · Equipo Nexo · Aprobado · 35 capturas; la evidencia aprobada otorgó los puntos y el correo llegó con la contraseña temporal.
+
+### P-021 · Interfaz en inglés y kichwa
+
+- **HU:** HU-053
+- **Nivel:** e2e (Playwright + axe)
+- **Descripción:** Se espera que la interfaz cambie de idioma, recuerde la elección y siga siendo accesible.
+- **Procedimiento:**
+  1. Elegir «English» en el selector de idioma y abrir la portada.
+  2. Abrir «Jugar» y usar dos herramientas.
+  3. Elegir «Runa shimi (Kichwa)» y recargar.
+- **Resultados esperados:** El atributo `lang` cambia a `en` y luego a `qu`; el título de la portada, los botones y los avisos del juego aparecen en inglés; en kichwa aparece «Yurata akllay»; sin violaciones serias de axe.
+- **Ejecución:** 05/12/2026 · Equipo Nexo · Aprobado · móvil y escritorio. El recorrido de todas las pantallas por rol en inglés dejó sin traducir solo datos (nombres de personas, huertos, plantas y textos del foro).
+
+### P-022 · Huerto interactivo y juego de los 13 pasos
+
+- **HU:** HU-054
+- **Nivel:** e2e
+- **Descripción:** Se espera que el juego acepte solo el paso que sigue y guíe a quien se equivoca.
+- **Procedimiento:**
+  1. Abrir «Jugar» y elegir «Manzanilla».
+  2. Tocar «Regadera» antes de preparar la tierra.
+  3. Tocar «Azadón».
+- **Resultados esperados:** Con la regadera se anuncia «Todavía no. Ahora toca: Preparación de la tierra.» y la planta no avanza; con el azadón la planta reacciona y el avance pasa a «Paso 2 de 13». Tras dos fallos seguidos se resalta la herramienta correcta.
+- **Ejecución:** 05/12/2026 · Equipo Nexo · Aprobado · móvil y escritorio.
+
+### P-023 · Corregir y borrar registros del responsable
+
+- **HU:** HU-055
+- **Nivel:** API
+- **Descripción:** Se espera que se pueda corregir y borrar lo que no tiene historia, y que el sistema proteja lo que sí la tiene.
+- **Procedimiento:**
+  1. Editar el nombre de un voluntario; intentar ponerle una fecha de nacimiento futura.
+  2. Agregar una planta, empezar un ciclo y borrarlo.
+  3. Empezar otro ciclo, registrar la preparación de la tierra e intentar borrar el ciclo y quitar la planta.
+  4. Anular ese paso, borrar el ciclo y quitar la planta.
+  5. Intentar anular un paso que el MSP ya revisó.
+- **Resultados esperados:** 1: 200 y 400. 2: 204. 3: 409 en ambos. 4: 204 en los tres. 5: 409.
+- **Ejecución:** 05/12/2026 · Equipo Nexo · Aprobado.
+
+### P-024 · CRUD del foro, del catálogo y de las cuentas
+
+- **HU:** HU-055
+- **Nivel:** API
+- **Descripción:** Se espera que solo el autor edite o borre su aporte, que el catálogo proteja las plantas en uso y que el administrador corrija nombres.
+- **Procedimiento:**
+  1. Publicar un aporte; intentar editarlo como técnico; editarlo como autor; borrarlo.
+  2. Como técnico, intentar borrar «Manzanilla»; crear una planta nueva y borrarla.
+  3. Como administrador, editar el nombre de una cuenta.
+- **Resultados esperados:** 1: 403, 200, 204 y luego 404 al abrirlo. 2: 409, 201 y 204. 3: 200.
+- **Ejecución:** 05/12/2026 · Equipo Nexo · Aprobado.
+
+### P-025 · Plantas y saberes con fuentes verificadas
+
+- **HU:** HU-056
+- **Nivel:** Unitaria (Vitest)
+- **Descripción:** Se espera que cada planta del catálogo inicial y cada saber cite al menos una fuente conocida.
+- **Procedimiento:**
+  1. Ejecutar `pnpm --filter @nexo/shared test`.
+- **Resultados esperados:** Las 44 plantas de `seed-plantas.json` y los saberes de `SABERES` tienen fuentes y todas existen en `FUENTES`.
+- **Ejecución:** 05/12/2026 · Equipo Nexo · Aprobado · 68/68.

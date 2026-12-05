@@ -1,3 +1,42 @@
+# Informe de calidad · Nexo v3.0.0 (versión final)
+
+**Versión evaluada:** v3.0.0 · **Fecha de corte:** 05/12/2026 · **Entrega:** 21/12/2026 · **Materia:** Calidad de Software
+
+## 1. Resumen
+
+La v3.0.0 cierra el proyecto. Sobre el modelo acordado con el MSP (v2.0.0) agrega:
+
+- **Inclusión por idioma:** la interfaz está en español, inglés y kichwa (runa shimi), la forma del quechua que se habla en Ecuador. El inglés cubre toda la interfaz; el kichwa cubre la navegación y las acciones principales, y lo que falta se muestra en español. Debe revisarlo una persona hablante antes de publicarlo.
+- **Huerto interactivo:** cada paso del ciclo es una herramienta. Elegir la correcta anima la planta; elegir otra explica qué sigue. No hay azar, apuestas ni recompensas que empujen a jugar más, solo el orden de los saberes. En `/jugar` se practica sin cuenta.
+- **CRUD completos** con reglas que protegen la historia validada por el MSP.
+- **44 plantas medicinales y 8 saberes ancestrales** con fuentes verificadas: lineamientos del MSP (2017), Enciclopedia de las Plantas Útiles del Ecuador (2008), estudios etnobotánicos de Loja (Rios et al. 2017; Tinitana et al. 2016), monografías de la EMA y de la OMS, y El Telégrafo (2013) para el Raymikuna. Los textos médicos de las plantas se mantienen en español porque son contenido verificado.
+
+| Medición | Resultado |
+|---|---|
+| Pruebas unitarias de reglas de dominio (Vitest) | 68/68 |
+| Pruebas de API de punta a punta | 15/15 |
+| Flujos de interfaz por rol, idiomas y juego en móvil y escritorio (Playwright + axe) | 10/10, 0 violaciones serias o críticas |
+| TypeScript estricto y ESLint con `jsx-a11y` | Sin errores |
+| Historias de usuario | 56 (HU-053 a HU-056 nuevas) |
+| Casos de prueba | 25 (P-021 a P-025 nuevos), todos aprobados |
+
+## 2. Defectos encontrados en esta iteración
+
+| # | Defecto | Cómo se encontró | Corrección |
+|---|---|---|---|
+| 1 | `docker compose up --build` fallaba: `postgresql16-client` no existía en la nueva Alpine de `node:22-alpine` | Reconstrucción limpia | Imágenes fijadas en `node:22-alpine3.21` |
+| 2 | El recorrido con capturas leía el correo antes de que llegara a Mailpit | Ejecución del recorrido | Espera de hasta 10 s al correo |
+| 3 | Los nombres de tokens de color `cielo` y `oro-50` no existían en el sistema de diseño | Revisión visual del juego | Se usan `info-100`, `aviso-100` y `aviso-800` |
+| 4 | En otros idiomas, las partes de un texto con nombre propio (por ejemplo «Actividades de Ruda») no se traducían | Recorrido de todas las pantallas en inglés | Patrones con marcas de número, texto y nombre |
+
+## 3. Limitaciones conocidas
+
+- Kichwa parcial y sin revisión de una persona hablante.
+- Los contenidos que escriben las personas (foro, nombres, motivos) no se traducen.
+- Lighthouse no se repitió en esta versión porque no pudo abrir Chrome en la máquina de prueba; la última medición (09/11/2026) está abajo.
+
+---
+
 # Informe de calidad · Nexo v2.0.0
 
 > El informe completo de la entrega, con la plantilla de la materia, está en [Proyecto-Version1-Nexo.docx](Proyecto-Version1-Nexo.docx) y [.pdf](Proyecto-Version1-Nexo.pdf).

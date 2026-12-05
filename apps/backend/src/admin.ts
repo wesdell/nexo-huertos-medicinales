@@ -73,7 +73,7 @@ export class AdminService {
       bytesArchivos += statSync(join(DIR_ARCHIVOS, f)).size;
     }
     return {
-      version: process.env.npm_package_version ?? '2.0.0',
+      version: process.env.npm_package_version ?? '3.0.0',
       baseDatos: { latenciaMs: latencia, bytes: Number(tamano.bytes), tablas: tablas.map((t) => ({ tabla: t.tabla, filas: Number(t.filas) })) },
       archivos: { cantidad: archivos, bytes: bytesArchivos },
       memoriaMb: Math.round(process.memoryUsage().rss / 1048576),

@@ -7,6 +7,8 @@ Aplicación web educativa y gamificada del Ministerio de Salud Pública (MSP) de
 - **Técnico del MSP:** aprueba huertos (la clave llega por correo), valida evidencias (así se otorgan los puntos), administra el catálogo, aprueba niveles por experiencia, mantiene el registro centralizado y modera el foro.
 - **Administrador del sistema:** respaldos, estado de la base de datos y cuentas de técnicos.
 
+La interfaz está en **español, inglés y kichwa** (selector de idioma en la cabecera y en el menú del panel). El **huerto interactivo** convierte cada paso en una herramienta (azadón, regadera, tijeras…): la planta reacciona cuando se elige el paso correcto y, si no toca, se explica por qué. En `/jugar` cualquiera puede practicar los 13 pasos sin cuenta. El catálogo tiene 44 plantas medicinales y cada ficha y saber ancestral cita sus fuentes.
+
 El modelo sale de la reunión con el MSP del 06/11/2026: [docs/reunion-msp-2026-11-06.md](docs/reunion-msp-2026-11-06.md).
 
 Proyecto de la materia **Calidad de Software**. Estado y pendientes: [docs/bitacora.md](docs/bitacora.md).
