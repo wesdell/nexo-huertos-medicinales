@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Database,
   FileSpreadsheet,
+  Gamepad2,
   Flower2,
   House,
   Leaf,
@@ -224,6 +225,7 @@ const PUBLICOS: Destino[] = [
   { a: '/estadisticas', texto: 'Estadísticas', Icono: BarChart3 },
   { a: '/plantas', texto: 'Plantas', Icono: Leaf },
   { a: '/saberes', texto: 'Saberes', Icono: BookOpen },
+  { a: '/jugar', texto: 'Jugar', Icono: Gamepad2 },
   { a: '/foro', texto: 'Foro', Icono: MessagesSquare },
 ];
 

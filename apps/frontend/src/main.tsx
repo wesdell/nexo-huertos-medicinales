@@ -13,6 +13,7 @@ import { Bodega, DatosHuerto, Misiones, Produccion, Virtual } from './pages/Gest
 import { Catalogo, Evidencias, Moderacion, Niveles, Registro, Solicitudes } from './pages/Msp';
 import { Panel } from './pages/Panel';
 import { ComoPuntos, Estadisticas, FichaHuerto, PaginaMapa, Portada, Ranking } from './pages/Publico';
+import { Jugar } from './pages/Jugar';
 import { Registrar } from './pages/Registrar';
 import { PlantaDetalle, Plantas, Saberes } from './pages/Saberes';
 import { Solicitar } from './pages/Solicitar';
@@ -47,6 +48,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="plantas" element={<Plantas />} />
               <Route path="plantas/:id" element={<PlantaDetalle />} />
               <Route path="saberes" element={<Saberes />} />
+              <Route path="jugar" element={<Jugar />} />
               <Route path="foro" element={<Foro />} />
               <Route path="foro/:id" element={<Hilo />} />
               <Route path="solicitar" element={<Solicitar />} />

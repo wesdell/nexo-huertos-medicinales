@@ -185,8 +185,19 @@ export class GamificacionService {
         planta: recientes[i].planta,
         estado: recientes[i].estado,
         etapa: r.etapa,
-        siguiente: estadoPasos(recientes[i].actividades.map((a) => a.tipo)).siguiente?.nombre ?? null,
+        ...pasosDelCiclo(recientes[i].estado, recientes[i].actividades.map((a) => a.tipo)),
       })),
     };
   }
+}
+
+/** Paso que corresponde y repetibles de un ciclo, para el huerto interactivo. */
+function pasosDelCiclo(estado: string, tipos: TipoActividad[]) {
+  const e = estadoPasos(tipos);
+  const activo = estado === 'ACTIVO';
+  return {
+    siguiente: activo ? (e.siguiente?.nombre ?? null) : null,
+    siguienteTipo: activo ? (e.siguiente?.tipo ?? null) : null,
+    repetibles: activo ? e.repetibles.map((p) => p.tipo) : [],
+  };
 }

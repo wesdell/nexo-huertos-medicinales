@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import {
   COLORES_SENALETICA,
   ESTRUCTURAS,
@@ -71,7 +71,8 @@ export function Registrar() {
   const navegar = useNavigate();
   const toast = useToast();
   const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
-  const [tipo, setTipo] = useState('');
+  const loc = useLocation();
+  const [tipo, setTipo] = useState(() => (loc.state as { tipo?: string } | null)?.tipo ?? '');
   const [base, setBase] = useState({ fecha: hoyLocal(), hora: '' });
   const [detalle, setDetalle] = useState<Record<string, unknown>>({});
   const [horas, setHoras] = useState<Record<string, string>>({});

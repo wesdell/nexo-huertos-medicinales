@@ -195,7 +195,15 @@ interface Ficha {
 
 export interface EspejoDatos {
   progreso: number;
-  plantas: { cicloId: string; planta: { nombreComun: string }; estado: string; etapa: Etapa; siguiente: string | null }[];
+  plantas: {
+    cicloId: string;
+    planta: { nombreComun: string };
+    estado: string;
+    etapa: Etapa;
+    siguiente: string | null;
+    siguienteTipo: TipoActividad | null;
+    repetibles: TipoActividad[];
+  }[];
 }
 
 /** Espejo digital: cada planta muestra la etapa de su ciclo actual. */

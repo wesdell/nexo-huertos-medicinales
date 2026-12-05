@@ -56,14 +56,16 @@ export function EnlaceBoton({
   variante = 'primario',
   className = '',
   children,
+  state,
 }: {
   to: string;
   variante?: Variante;
   className?: string;
   children: ReactNode;
+  state?: unknown;
 }) {
   return (
-    <Link to={to} className={`${BASE_BOTON} ${VARIANTES[variante]} ${className}`}>
+    <Link to={to} state={state} className={`${BASE_BOTON} ${VARIANTES[variante]} ${className}`}>
       {children}
     </Link>
   );

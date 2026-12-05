@@ -20,8 +20,9 @@ import { Award, Check, Package, Pencil, Trash2, Trophy } from 'lucide-react';
 import { api } from '../api';
 import { fechaCorta, numero, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
-import { Banner, BarraProgreso, Boton, Campo, Cargando, Casilla, Chip, Cifra, Encabezado, EstadoVacio, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import { Banner, BarraProgreso, Boton, Campo, Cargando, Casilla, Chip, Cifra, EnlaceBoton, Encabezado, EstadoVacio, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
 import { useHuerto } from './Panel';
+import { HuertoJuego, PistaPaso, type Resultado } from '../Juego';
 import { Espejo, type EspejoDatos } from './Publico';
 
 interface DatosHuerto {
@@ -121,7 +122,10 @@ export function DatosHuerto() {
   );
 }
 
-/** Huerto virtual: espejo digital del huerto real. La planta recién trabajada «brota». */
+/**
+ * Huerto virtual interactivo: espejo del huerto real. Se elige una parcela y la herramienta del paso;
+ * si es la correcta, la planta reacciona y se pasa a registrar el paso con sus evidencias.
+ */
 export function Virtual() {
   const id = useHuerto();
   const loc = useLocation();
@@ -131,14 +135,48 @@ export function Virtual() {
     return st?.brotar;
   });
   const { datos, cargando, error } = useDatos<EspejoDatos>(id ? `/huertos/${id}/virtual` : null);
+  const [resultado, setResultado] = useState<Resultado | null>(null);
   if (error) return <Banner tipo="error">{error}</Banner>;
   if (cargando || !datos) return <Cargando />;
+  const activas = datos.plantas.filter((p) => p.estado === 'ACTIVO');
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Huerto virtual" texto="Cada planta muestra la etapa de su ciclo actual. Avanza con cada paso que registras." />
-      <Tarjeta>
-        <Espejo espejo={datos} brota={brota} />
+      <Encabezado
+        titulo="Huerto virtual"
+        texto="Toca una parcela y elige la herramienta del paso que hicieron en el huerto real. Si es la correcta, la planta reacciona y pasas a registrarlo con sus fotos."
+      />
+      <Tarjeta className="space-y-4">
+        <BarraProgreso valor={datos.progreso} etiqueta="Avance del huerto" />
+        {activas.length ? (
+          <HuertoJuego
+            parcelas={activas.map((p) => ({ id: p.cicloId, nombre: p.planta.nombreComun, etapa: p.etapa, siguiente: p.siguienteTipo, repetibles: p.repetibles }))}
+            onResultado={setResultado}
+          />
+        ) : (
+          <EstadoVacio
+            titulo="No hay ciclos en curso"
+            texto="Empieza un ciclo con una de tus plantas para trabajar su parcela."
+            accion={<EnlaceBoton to="/panel/ciclos">Ir a actividades</EnlaceBoton>}
+          />
+        )}
+        {resultado?.tipo === 'bien' && (
+          <div className="aparecer flex flex-col gap-3 rounded-2xl bg-primary-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              <strong>{resultado.paso.nombre}</strong> en {resultado.parcela.nombre}. Regístralo con quién trabajó, las horas y una foto real para ganar los puntos.
+            </p>
+            <EnlaceBoton to={`/panel/registrar/${resultado.parcela.id}`} state={{ tipo: resultado.paso.tipo }}>
+              Registrar ahora
+            </EnlaceBoton>
+          </div>
+        )}
+        {resultado?.tipo === 'aun-no' && resultado.paso && <PistaPaso paso={resultado.paso} />}
       </Tarjeta>
+      {datos.plantas.length > activas.length && (
+        <Tarjeta className="space-y-3">
+          <h2 className="text-xl">Ciclos terminados</h2>
+          <Espejo espejo={{ ...datos, plantas: datos.plantas.filter((p) => p.estado !== 'ACTIVO') }} brota={brota} />
+        </Tarjeta>
+      )}
     </div>
   );
 }
