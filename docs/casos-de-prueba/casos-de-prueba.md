@@ -15,7 +15,7 @@ Casos de prueba de Nexo: la versión 2.0.0 integra el modelo acordado con el MSP
 
 Las pruebas de API y de interfaz necesitan la aplicación corriendo con los datos demo (`docker compose up --build -d --wait`).
 
-**Última ejecución:** 05/12/2026 sobre un entorno limpio (`docker compose down -v` y `up --build`): 68/68 unitarias, 15/15 de API y 10/10 de interfaz, sin violaciones serias ni críticas de axe. Lighthouse no se repitió (no pudo abrir Chrome en la máquina de prueba); la medición vigente es la del 09/11/2026.
+**Última ejecución:** 05/12/2026 sobre un entorno limpio (`docker compose down -v` y `up --build`): 68/68 unitarias, 15/15 de API y 10/10 de interfaz, sin violaciones serias ni críticas de axe. Lighthouse 12 con Microsoft Edge en 10 pantallas públicas × 2 vistas: accesibilidad y SEO 100, rendimiento 90–100, buenas prácticas 96–100.
 
 **Ejecución anterior:** 09/11/2026 sobre `docker compose up --build`: 66/66 unitarias, 13/13 de API y 8/8 de interfaz, sin violaciones serias ni críticas de axe; Lighthouse entre 96 y 100 en las cuatro categorías; recorrido completo del flujo básico sin errores.
 
@@ -246,6 +246,7 @@ Las pruebas de API y de interfaz necesitan la aplicación corriendo con los dato
   3. Corregir lo que baje de 90 y volver a medir.
 - **Resultados esperados:** Las cuatro categorías en 90 o más en las 26 mediciones.
 - **Ejecución:** 09/11/2026 · Equipo Nexo · Aprobado · Accesibilidad y SEO 100 en todas; rendimiento entre 99 y 100; buenas prácticas 100, salvo 96 en «Mapa» y «Solicitar huerto» en móvil por la resolución de los mosaicos de OpenStreetMap. En la primera medición el rendimiento móvil bajó a 92–95 en 5 pantallas por saltos de diseño (CLS de hasta 0,87) al cargar los datos; se corrigió y se volvió a medir.
+- **Ejecución:** 05/12/2026 · Equipo Nexo · Aprobado · Lighthouse 12 con Microsoft Edge en 10 pantallas públicas (portada, mapa, ranking, estadísticas, plantas, saberes, foro, solicitar, ingresar y jugar), móvil y escritorio. Accesibilidad y SEO 100 en las 20 mediciones; escritorio 99–100 en rendimiento; móvil 90–98 (el mínimo es «Mapa», que descarga los mosaicos de OpenStreetMap); buenas prácticas 100, salvo 96 en «Mapa» y «Solicitar huerto» en móvil. La primera medición dio 93 en «Saberes» móvil: el diccionario de traducciones viajaba en el paquete inicial aunque no se usara en español; ahora se descarga solo al elegir otro idioma y subió a 96.
 
 ### P-020 · Flujo básico completo en la interfaz
 
@@ -257,7 +258,7 @@ Las pruebas de API y de interfaz necesitan la aplicación corriendo con los dato
   2. El script llena «Solicitar huerto», ingresa como técnico y aprueba la solicitud, lee la contraseña temporal en Mailpit, ingresa como el nuevo responsable y la cambia.
   3. Intenta agregar una planta de otra altitud, registra un riego con evidencia en el huerto demo y, como técnico, valida la evidencia.
   4. Recorre las pantallas del responsable, del técnico, del público y del administrador.
-- **Resultados esperados:** Cada paso termina en la pantalla esperada y deja una captura en `docs/informe/img/`.
+- **Resultados esperados:** Cada paso termina en la pantalla esperada y deja una captura en `test-results/capturas-flujo/`.
 - **Ejecución:** 09/11/2026 · Equipo Nexo · Aprobado · 35 capturas; la evidencia aprobada otorgó los puntos y el correo llegó con la contraseña temporal.
 
 ### P-021 · Interfaz en inglés y kichwa

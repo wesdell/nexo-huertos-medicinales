@@ -1,4 +1,4 @@
-// Recorre el flujo básico completo en la interfaz y guarda una captura por paso para el informe.
+// Recorre el flujo básico completo en la interfaz y guarda una captura por paso.
 // Uso: node e2e/capturas-flujo.mjs [carpeta]   (requiere docker compose up con los datos demo)
 // Crea una solicitud real, la aprueba, lee el correo en Mailpit y registra un paso: después
 // conviene volver a los datos demo con `docker compose down -v && docker compose up --build -d`.
@@ -8,7 +8,7 @@ import { chromium } from '@playwright/test';
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025';
 const CLAVE = process.env.DEMO_PASSWORD ?? 'HuertoDemo2026';
-const salida = process.argv[2] ?? 'docs/informe/img';
+const salida = process.argv[2] ?? 'test-results/capturas-flujo';
 mkdirSync(salida, { recursive: true });
 
 // Correo fijo: el script se ejecuta sobre los datos demo recién cargados.

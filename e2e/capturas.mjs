@@ -29,6 +29,7 @@ const PANTALLAS = [
   ['publico-plantas', '/plantas', null],
   ['publico-foro', '/foro', null],
   ['publico-solicitar', '/solicitar', null],
+  ['publico-jugar', '/jugar', null],
   ['login', '/login', null],
   ['responsable-inicio', '/panel', 'resp'],
   ['responsable-actividades', '/panel/ciclos', 'resp'],

@@ -18,11 +18,18 @@ Versión final del proyecto para la entrega del 21/12/2026.
 ### Calidad
 
 - 68 pruebas unitarias (todas las plantas y saberes citan fuentes conocidas), 15 de API (2 nuevas para los CRUD) y 5 flujos de interfaz × 2 vistas con axe, todas en verde.
+- Lighthouse (Edge) en 10 pantallas públicas, móvil y escritorio: accesibilidad y SEO 100, rendimiento 90–100, buenas prácticas 96–100.
+- El diccionario de traducciones se descarga solo al elegir inglés o kichwa: en español no pesa en la carga inicial.
 
 ### Corregido
 
 - Las imágenes de Docker fijan Alpine 3.21: con la etiqueta flotante de Node 22 dejó de instalarse `pg_dump` (`postgresql16-client`).
 - El recorrido con capturas espera el correo en Mailpit en lugar de leerlo al instante.
+- La cabecera pública se desbordaba en escritorio al sumar «Jugar» y el selector de idioma: el selector es compacto (icono y código del idioma) y los iconos del menú aparecen desde 1536 px.
+
+### Quitado
+
+- El informe de la entrega anterior (`docs/informe/`, Word, PDF e imágenes). Las capturas de `docs/capturas/` se regeneraron con esta versión.
 
 ## [2.0.0] · 2026-11-09
 

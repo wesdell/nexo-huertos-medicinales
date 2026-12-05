@@ -65,7 +65,7 @@ Servidor que expone la API REST bajo el prefijo `/api` en el puerto 3000.
 | **Vitest** | Verificada: 29 pruebas | Pruebas unitarias de las reglas de dominio de `@nexo/shared` |
 | **`node:test`** | Verificada: 13 pruebas | Pruebas de la API de punta a punta contra Docker |
 | **Playwright + axe-core** | Verificada: 2 pruebas | Flujo completo en móvil y escritorio, con revisión de accesibilidad WCAG 2.1 AA |
-| **Lighthouse** | Verificada | Medición de accesibilidad, rendimiento, buenas prácticas y SEO (ver `docs/informe/informe.md`) |
+| **Lighthouse** | Verificada | Medición de accesibilidad, rendimiento, buenas prácticas y SEO (ver el caso P-019 en `docs/casos-de-prueba/`) |
 | **ESLint y Prettier** | Definida | Estilo común en el monorepo. ESLint incluye reglas de React Hooks y de accesibilidad (`jsx-a11y`) y se ejecuta en CI |
 
 ## 7. Infraestructura y despliegue
@@ -94,7 +94,7 @@ Servidor que expone la API REST bajo el prefijo `/api` en el puerto 3000.
 | **Swagger UI** | Definida | Pruebas manuales de la API en `/api/docs` |
 | **Figma** | Definida | Variables, componentes y pantallas: [Nexo — MVP v1](https://www.figma.com/design/5lN9PIqZZV9XJsqGy1yaiI) |
 | **Mermaid** | Definida. **Verificada**: todos los diagramas validan | Diagramas de contenedores, módulos, entidad-relación, secuencia, despliegue y navegación |
-| **Markdown y Word** | Definida | Documentación en `docs/` y plantilla del informe |
+| **Markdown y Word** | Definida | Documentación en `docs/` y plantillas de historias y casos de prueba |
 | **Claude (Anthropic)** | Definida | Asistente de IA generativa para planificación, revisión y borradores de documentación |
 
 ## 9. Estructura del repositorio
@@ -121,8 +121,7 @@ nexo-huertos-medicinales/
     ├── herramientas-y-tecnologias/
     ├── arquitectura-y-diseno/   arquitectura y diseño
     ├── capturas/
-    ├── casos-de-prueba/
-    └── informe/
+    └── casos-de-prueba/
 ```
 
 ## 10. Comandos

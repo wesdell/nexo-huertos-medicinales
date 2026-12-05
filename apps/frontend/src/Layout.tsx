@@ -245,10 +245,10 @@ export function LayoutPublico() {
       key={a}
       to={a}
       className={({ isActive }) =>
-        `presionable flex min-h-11 items-center gap-2 rounded-2xl px-3 font-bold ${isActive ? 'bg-primary-50 text-primary-700' : 'text-luna-600 hover:bg-tierra-100 hover:text-luna-800'}`
+        `presionable flex min-h-11 items-center gap-2 rounded-2xl px-3 font-bold xl:px-2.5 ${isActive ? 'bg-primary-50 text-primary-700' : 'text-luna-600 hover:bg-tierra-100 hover:text-luna-800'}`
       }
     >
-      <Icono aria-hidden="true" className="size-5" />
+      <Icono aria-hidden="true" className="size-5 xl:hidden 2xl:block" />
       {texto}
     </NavLink>
   ));
@@ -267,14 +267,14 @@ export function LayoutPublico() {
       <SaltarContenido />
       <header className="sticky top-0 z-40 border-b border-tierra-300 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" aria-label="Nexo, inicio">
+          <Link to="/" aria-label="Nexo, inicio" className="shrink-0">
             <Marca />
           </Link>
           <nav aria-label="Principal" className="hidden items-center gap-1 xl:flex">
             {enlaces}
           </nav>
           <div className="hidden shrink-0 items-center gap-2 xl:flex">
-            <SelectorIdioma />
+            <SelectorIdioma compacto />
             {cuenta}
             <EnlaceBoton to="/solicitar">Solicitar huerto</EnlaceBoton>
           </div>

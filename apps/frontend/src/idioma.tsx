@@ -1,6 +1,5 @@
 import { Fragment, createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Languages } from 'lucide-react';
-import { DICCIONARIO } from './traducciones';
 
 /**
  * Idiomas de la interfaz. El español es el idioma de origen: los textos se escriben en español
@@ -19,17 +18,31 @@ const ATRIBUTOS = ['aria-label', 'placeholder', 'title', 'alt'] as const;
 const OMITIR = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
 
 type Patron = { re: RegExp; marcas: string[]; plantilla: string };
+let DICCIONARIO: Record<string, { en?: string; qu?: string }> = {};
 const patrones: Record<Exclude<Idioma, 'es'>, Patron[]> = { en: [], qu: [] };
-for (const [es, t] of Object.entries(DICCIONARIO)) {
-  if (!es.includes('{')) continue;
-  const marcas = [...es.matchAll(/\{([nt#])\}/g)].map((m) => m[1]);
-  const re = new RegExp(
-    `^${es
-      .split(/\{[nt#]\}/)
-      .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .reduce((acc, p, i) => acc + (marcas[i - 1] === '#' ? '([\\d.,]+)' : '(.+?)') + p)}$`,
-  );
-  for (const idioma of ['en', 'qu'] as const) if (t[idioma]) patrones[idioma].push({ re, marcas, plantilla: t[idioma]! });
+let carga: Promise<void> | undefined;
+
+/** El diccionario se descarga solo si se elige otro idioma: en español no pesa en la carga inicial. */
+function cargarDiccionario() {
+  carga ??= import('./traducciones').then((m) => {
+    DICCIONARIO = m.DICCIONARIO;
+    prepararPatrones();
+  });
+  return carga;
+}
+
+function prepararPatrones() {
+  for (const [es, t] of Object.entries(DICCIONARIO)) {
+    if (!es.includes('{')) continue;
+    const marcas = [...es.matchAll(/\{([nt#])\}/g)].map((m) => m[1]);
+    const re = new RegExp(
+      `^${es
+        .split(/\{[nt#]\}/)
+        .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .reduce((acc, p, i) => acc + (marcas[i - 1] === '#' ? '([\\d.,]+)' : '(.+?)') + p)}$`,
+    );
+    for (const idioma of ['en', 'qu'] as const) if (t[idioma]) patrones[idioma].push({ re, marcas, plantilla: t[idioma]! });
+  }
 }
 
 /**
@@ -138,6 +151,7 @@ function inicial(): Idioma {
     // Sin almacenamiento (modo privado): se usa el español.
   }
   document.documentElement.lang = IDIOMAS[i].lang;
+  if (i !== 'es') void cargarDiccionario();
   return i;
 }
 
@@ -155,8 +169,11 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
   };
   useEffect(() => {
     const titulo = document.querySelector('title');
-    if (titulo) recorrer(titulo, idioma);
-    recorrer(document.body, idioma);
+    if (idioma === 'es') {
+      if (titulo) recorrer(titulo, idioma);
+      return;
+    }
+    let vivo = true;
     const obs = new MutationObserver((cambios) => {
       for (const c of cambios) {
         if (c.type === 'characterData') {
@@ -168,9 +185,23 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
         }
       }
     });
-    obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATRIBUTOS] });
-    if (titulo) obs.observe(titulo, { subtree: true, childList: true, characterData: true });
-    return () => obs.disconnect();
+    void cargarDiccionario().then(() => {
+      if (!vivo) return;
+      if (titulo) recorrer(titulo, idioma);
+      recorrer(document.body, idioma);
+      obs.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: [...ATRIBUTOS],
+      });
+      if (titulo) obs.observe(titulo, { subtree: true, childList: true, characterData: true });
+    });
+    return () => {
+      vivo = false;
+      obs.disconnect();
+    };
   }, [idioma]);
   // Al cambiar de idioma se vuelve a montar la app para que fechas y números tomen el nuevo formato.
   return (
@@ -181,8 +212,34 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
 }
 
 /** Selector de idioma. Los nombres de los idiomas no se traducen. */
-export function SelectorIdioma({ className = '' }: { className?: string }) {
+export function SelectorIdioma({ className = '', compacto = false }: { className?: string; compacto?: boolean }) {
   const { idioma, setIdioma } = useIdioma();
+  const opciones = Object.entries(IDIOMAS).map(([k, v]) => (
+    <option key={k} value={k}>
+      {v.nombre}
+    </option>
+  ));
+  if (compacto)
+    return (
+      <label
+        title="Idioma"
+        className={`presionable relative flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-tierra-300 bg-white px-2.5 font-bold focus-within:ring-2 focus-within:ring-primary-600 ${className}`}
+      >
+        <Languages aria-hidden="true" className="size-5 shrink-0" />
+        <span aria-hidden="true" translate="no" className="uppercase">
+          {idioma === 'qu' ? 'ki' : idioma}
+        </span>
+        <span className="sr-only">Idioma</span>
+        <select
+          value={idioma}
+          onChange={(e) => setIdioma(e.target.value as Idioma)}
+          translate="no"
+          className="absolute inset-0 cursor-pointer opacity-0"
+        >
+          {opciones}
+        </select>
+      </label>
+    );
   return (
     <label className={`flex items-center gap-2 font-bold ${className}`}>
       <Languages aria-hidden="true" className="size-5 shrink-0" />
@@ -193,11 +250,7 @@ export function SelectorIdioma({ className = '' }: { className?: string }) {
         translate="no"
         className="min-h-11 rounded-xl border-2 border-tierra-300 bg-white px-2 font-bold"
       >
-        {Object.entries(IDIOMAS).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v.nombre}
-          </option>
-        ))}
+        {opciones}
       </select>
     </label>
   );
