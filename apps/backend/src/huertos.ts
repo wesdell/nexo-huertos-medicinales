@@ -33,14 +33,15 @@ import {
   type TipoActividad,
   type TipoDiseno,
 } from '@nexo/shared';
-import { aArchivos, borrarArchivos, MAX_EVIDENCIAS, opcionesArchivos } from './archivos';
+import { basename, join } from 'node:path';
+import { aArchivos, borrarArchivos, DIR_ARCHIVOS, MAX_EVIDENCIAS, opcionesArchivos } from './archivos';
 import { Auth, Usuario, UsuarioJwt } from './auth';
 import {
   ActividadEntrada,
   BodegaItemDto,
   CicloDto,
   ElegirPlantaDto,
-  EstadoVoluntarioDto,
+  EditarVoluntarioDto,
   FracasoDto,
   HuertoOperativoDto,
   OmitirPasoDto,
@@ -182,11 +183,26 @@ export class HuertosService {
     });
   }
 
-  /** No se expulsa a nadie: el responsable marca al voluntario como inactivo o lo reactiva. */
-  async estadoVoluntario(usuarioId: string, huertoId: string, voluntarioId: string, d: EstadoVoluntarioDto) {
+  /**
+   * Edita los datos del voluntario o su estado en el huerto. No se expulsa a nadie: quien deja de venir
+   * queda inactivo y conserva su historia de horas y puntos.
+   */
+  async editarVoluntario(usuarioId: string, huertoId: string, voluntarioId: string, d: EditarVoluntarioDto) {
     await this.propio(usuarioId, huertoId);
-    await this.db.voluntarioHuerto.update({ where: { voluntarioId_huertoId: { voluntarioId, huertoId } }, data: { activo: d.activo } });
-    return { activo: d.activo };
+    const vh = await this.db.voluntarioHuerto.findUnique({ where: { voluntarioId_huertoId: { voluntarioId, huertoId } } });
+    if (!vh) throw new NotFoundException('Voluntario no encontrado en este huerto.');
+    if (d.fechaNacimiento && d.fechaNacimiento > hoyEcuador())
+      throw new BadRequestException({ errores: [{ campo: 'fechaNacimiento', mensaje: 'La fecha de nacimiento no puede ser futura.' }] });
+    await this.db.$transaction(async (tx) => {
+      if (d.activo !== undefined) await tx.voluntarioHuerto.update({ where: { voluntarioId_huertoId: { voluntarioId, huertoId } }, data: { activo: d.activo } });
+      const datos = {
+        ...(d.nombre ? { nombre: d.nombre.trim() } : {}),
+        ...(d.fechaNacimiento ? { fechaNacimiento: aFecha(d.fechaNacimiento) } : {}),
+        ...(d.genero ? { genero: d.genero as never } : {}),
+      };
+      if (Object.keys(datos).length) await tx.voluntario.update({ where: { id: voluntarioId }, data: datos });
+    });
+    return { id: voluntarioId };
   }
 
   async solicitarNivel(usuarioId: string, huertoId: string, voluntarioId: string, d: SolicitudNivelDto) {
@@ -237,6 +253,22 @@ export class HuertosService {
       });
     await this.db.huertoPlanta.create({ data: { huertoId, plantaId: p.id, fueraDeAltitud: !apta } });
     return { plantaId: p.id, fueraDeAltitud: !apta };
+  }
+
+  /** Quita una planta del huerto si nunca se sembró (sin ciclos); si ya tiene historia, se conserva. */
+  async quitarPlanta(usuarioId: string, huertoId: string, plantaId: string) {
+    await this.propio(usuarioId, huertoId);
+    if (await this.db.ciclo.count({ where: { huertoId, plantaId } }))
+      throw new ConflictException('Esa planta ya tiene ciclos registrados: se conserva para no perder su historia.');
+    const r = await this.db.huertoPlanta.deleteMany({ where: { huertoId, plantaId } });
+    if (!r.count) throw new NotFoundException('Esa planta no está en tu huerto.');
+  }
+
+  /** Retira una propuesta de planta que el MSP todavía no revisó. */
+  async retirarPropuesta(usuarioId: string, huertoId: string, plantaId: string) {
+    await this.propio(usuarioId, huertoId);
+    const r = await this.db.planta.deleteMany({ where: { id: plantaId, propuestaPorId: huertoId, estado: 'PENDIENTE' } });
+    if (!r.count) throw new ConflictException('Solo se retira una propuesta pendiente de tu huerto.');
   }
 
   /** «Solicitar añadir planta»: el MSP la analiza antes de que entre al catálogo. */
@@ -295,6 +327,34 @@ export class HuertosService {
     if (await this.db.ciclo.findFirst({ where: { huertoId, plantaId: d.plantaId, estado: 'ACTIVO' } }))
       throw new ConflictException('Esa planta ya tiene un ciclo activo: las plantas del mismo tipo se siembran y cosechan juntas.');
     return this.db.ciclo.create({ data: { huertoId, plantaId: d.plantaId }, select: { id: true } });
+  }
+
+  /** Un ciclo iniciado por error se puede borrar mientras no tenga ningún paso registrado. */
+  async borrarCiclo(usuarioId: string, cicloId: string) {
+    await this.cicloPropio(usuarioId, cicloId);
+    if (await this.db.actividad.count({ where: { cicloId } }))
+      throw new ConflictException('El ciclo ya tiene pasos registrados. Si la cosecha se perdió, márcalo como fallido.');
+    await this.db.ciclo.delete({ where: { id: cicloId } });
+  }
+
+  /**
+   * Anula el último paso registrado de un ciclo, solo mientras el MSP no lo haya revisado
+   * (evidencia pendiente o paso no realizado). Borra sus archivos y, si cerraba el ciclo, lo reabre.
+   */
+  async anularActividad(usuarioId: string, actividadId: string) {
+    const a = await this.db.actividad.findUnique({ where: { id: actividadId }, include: { archivos: true, ciclo: true } });
+    if (!a) throw new NotFoundException('Actividad no encontrada.');
+    await this.propio(usuarioId, a.huertoId);
+    if (a.ciclo.estado === 'FALLIDO') throw new ConflictException('El ciclo está cerrado como fallido.');
+    if (!['PENDIENTE', 'SIN_EVIDENCIA'].includes(a.estadoEvidencia))
+      throw new ConflictException('El MSP ya revisó esta actividad: no se puede anular.');
+    const ultima = await this.db.actividad.findFirst({ where: { cicloId: a.cicloId }, orderBy: [{ fecha: 'desc' }, { creadaEn: 'desc' }], select: { id: true } });
+    if (ultima?.id !== a.id) throw new ConflictException('Solo se puede anular el último paso registrado del ciclo.');
+    await this.db.$transaction(async (tx) => {
+      await tx.actividad.delete({ where: { id: a.id } });
+      if (a.ciclo.estado === 'COMPLETADO') await tx.ciclo.update({ where: { id: a.cicloId }, data: { estado: 'ACTIVO', cerradoEn: null } });
+    });
+    borrarArchivos(a.archivos.map((f) => ({ path: join(DIR_ARCHIVOS, basename(f.url)) }) as Express.Multer.File));
   }
 
   /** Cosecha dañada (helada, descuido…): el ciclo queda fallido con su causa; deja de ganar los puntos restantes. */
@@ -546,8 +606,8 @@ export class HuertosController {
   }
 
   @Patch('huertos/:id/voluntarios/:vid')
-  estadoVoluntario(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Param('vid') vid: string, @Body() d: EstadoVoluntarioDto) {
-    return this.svc.estadoVoluntario(u.sub, id, vid, d);
+  editarVoluntario(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Param('vid') vid: string, @Body() d: EditarVoluntarioDto) {
+    return this.svc.editarVoluntario(u.sub, id, vid, d);
   }
 
   @Post('huertos/:id/voluntarios/:vid/nivel')
@@ -572,6 +632,18 @@ export class HuertosController {
     return this.svc.proponerPlanta(u.sub, id, parsearPlanta(datos), foto);
   }
 
+  @Delete('huertos/:id/plantas/:plantaId')
+  @HttpCode(204)
+  quitarPlanta(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Param('plantaId') plantaId: string) {
+    return this.svc.quitarPlanta(u.sub, id, plantaId);
+  }
+
+  @Delete('huertos/:id/propuestas/:plantaId')
+  @HttpCode(204)
+  retirarPropuesta(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Param('plantaId') plantaId: string) {
+    return this.svc.retirarPropuesta(u.sub, id, plantaId);
+  }
+
   @Get('huertos/:id/ciclos')
   ciclos(@Usuario() u: UsuarioJwt, @Param('id') id: string) {
     return this.svc.ciclos(u.sub, id);
@@ -580,6 +652,18 @@ export class HuertosController {
   @Post('huertos/:id/ciclos')
   iniciarCiclo(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Body() d: CicloDto) {
     return this.svc.iniciarCiclo(u.sub, id, d);
+  }
+
+  @Delete('ciclos/:cid')
+  @HttpCode(204)
+  borrarCiclo(@Usuario() u: UsuarioJwt, @Param('cid') cid: string) {
+    return this.svc.borrarCiclo(u.sub, cid);
+  }
+
+  @Delete('actividades/:aid')
+  @HttpCode(204)
+  anularActividad(@Usuario() u: UsuarioJwt, @Param('aid') aid: string) {
+    return this.svc.anularActividad(u.sub, aid);
   }
 
   @Post('ciclos/:cid/fracaso')

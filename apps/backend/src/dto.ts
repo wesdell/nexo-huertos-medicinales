@@ -150,8 +150,12 @@ export class VoluntarioDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) justificacion?: string;
 }
 
-export class EstadoVoluntarioDto {
-  @ApiProperty() @IsBoolean() activo: boolean;
+/** Editar un voluntario: datos personales y/o estado en el huerto. Todos los campos son opcionales. */
+export class EditarVoluntarioDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() activo?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsString() @IsNotEmpty(requerido('El nombre')) @MaxLength(120) nombre?: string;
+  @ApiPropertyOptional({ example: '1990-05-20' }) @IsOptional() @IsDateString({ strict: true }, { message: 'Indica la fecha de nacimiento.' }) fechaNacimiento?: string;
+  @ApiPropertyOptional({ enum: Object.values(Genero) }) @IsOptional() @IsIn(Object.values(Genero), { message: 'Elige una opción de género.' }) genero?: string;
 }
 
 export class SolicitudNivelDto {
@@ -227,6 +231,15 @@ export class BodegaItemDto {
 }
 
 // ─────────── Foro ───────────
+export class EditarAporteDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(140) titulo?: string;
+  @ApiProperty() @IsString() @MinLength(10, { message: 'Escribe al menos 10 caracteres.' }) @MaxLength(4000) contenido: string;
+}
+
+export class EditarCuentaDto {
+  @ApiProperty() @IsString() @IsNotEmpty(requerido('El nombre')) @MaxLength(120) nombre: string;
+}
+
 export class AporteDto {
   @ApiProperty({ enum: Object.values(CategoriaAporte) }) @IsIn(Object.values(CategoriaAporte), { message: 'Elige la categoría.' }) categoria: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(140) titulo?: string;

@@ -1,8 +1,8 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Injectable, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Injectable, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CategoriaAporte, REGLAS_FORO, type CategoriaAporte as TCategoria } from '@nexo/shared';
 import { Auth, Usuario, UsuarioJwt } from './auth';
-import { AporteDto, MotivoDto } from './dto';
+import { AporteDto, EditarAporteDto, MotivoDto } from './dto';
 import { PrismaService } from './prisma.service';
 
 const AUTOR = { select: { nombre: true, rol: true, huertos: { where: { activo: true }, select: { nombre: true }, take: 1 } } } as const;
@@ -46,6 +46,28 @@ export class ForoService {
       data: { autorId, categoria: d.categoria as never, titulo: d.padreId ? null : d.titulo!.trim(), contenido: d.contenido.trim(), padreId: d.padreId || null },
       select: { id: true },
     });
+  }
+
+  private async delAutor(autorId: string, id: string) {
+    const a = await this.db.aporte.findUnique({ where: { id }, include: { _count: { select: { respuestas: true } } } });
+    if (!a) throw new NotFoundException('Aporte no encontrado.');
+    if (a.autorId !== autorId) throw new ForbiddenException('Solo quien escribió el aporte puede cambiarlo.');
+    if (a.retirado) throw new ConflictException('El MSP retiró este aporte.');
+    return a;
+  }
+
+  async editar(autorId: string, id: string, d: EditarAporteDto) {
+    const a = await this.delAutor(autorId, id);
+    if (!a.padreId && !d.titulo?.trim()) throw new BadRequestException({ errores: [{ campo: 'titulo', mensaje: 'El título es obligatorio.' }] });
+    await this.db.aporte.update({ where: { id }, data: { contenido: d.contenido.trim(), ...(a.padreId ? {} : { titulo: d.titulo!.trim() }) } });
+    return { id };
+  }
+
+  /** Un tema con respuestas no se borra para no dejar sin contexto a quienes respondieron. */
+  async borrar(autorId: string, id: string) {
+    const a = await this.delAutor(autorId, id);
+    if (a._count.respuestas) throw new ConflictException('El tema ya tiene respuestas: puedes editarlo, pero no borrarlo.');
+    await this.db.aporte.delete({ where: { id } });
   }
 
   async reportar(id: string) {
@@ -104,6 +126,19 @@ export class ForoController {
   @Auth()
   publicar(@Usuario() u: UsuarioJwt, @Body() d: AporteDto) {
     return this.svc.publicar(u.sub, d);
+  }
+
+  @Patch(':id')
+  @Auth()
+  editar(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Body() d: EditarAporteDto) {
+    return this.svc.editar(u.sub, id, d);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @Auth()
+  borrar(@Usuario() u: UsuarioJwt, @Param('id') id: string) {
+    return this.svc.borrar(u.sub, id);
   }
 
   @Post(':id/reportar')

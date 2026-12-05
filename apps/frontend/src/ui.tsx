@@ -523,3 +523,70 @@ export function Guia({ cuando, como }: { cuando: string; como: string[] }) {
     </div>
   );
 }
+
+/**
+ * Botón con confirmación para acciones que no se deshacen (borrar, anular).
+ * Muestra en el mismo diálogo el motivo si la API rechaza la acción.
+ */
+export function BotonConfirmar({
+  titulo,
+  texto,
+  accion,
+  onConfirmar,
+  children,
+  variante = 'texto',
+}: {
+  titulo: string;
+  texto: string;
+  accion: string;
+  onConfirmar: () => Promise<void>;
+  children: ReactNode;
+  variante?: Variante;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  async function confirmar() {
+    setEnviando(true);
+    setError('');
+    try {
+      await onConfirmar();
+      setAbierto(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo completar la acción.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+  return (
+    <>
+      <Boton
+        variante={variante}
+        onClick={() => {
+          setError('');
+          setAbierto(true);
+        }}
+      >
+        {children}
+      </Boton>
+      <Dialogo
+        abierto={abierto}
+        titulo={titulo}
+        onCerrar={() => setAbierto(false)}
+        acciones={
+          <>
+            <Boton variante="secundario" onClick={() => setAbierto(false)} data-foco>
+              Cancelar
+            </Boton>
+            <Boton onClick={() => void confirmar()} cargando={enviando} textoCargando="Procesando…">
+              {accion}
+            </Boton>
+          </>
+        }
+      >
+        <p>{texto}</p>
+        {error && <Banner tipo="error">{error}</Banner>}
+      </Dialogo>
+    </>
+  );
+}

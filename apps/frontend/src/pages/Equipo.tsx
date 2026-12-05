@@ -10,7 +10,7 @@ import {
   cedulaValida,
   type NivelMiembro,
 } from '@nexo/shared';
-import { Award, Check, Plus, UserMinus, UserPlus } from 'lucide-react';
+import { Award, Check, Pencil, Plus, Trash2, UserMinus, UserPlus } from 'lucide-react';
 import { api } from '../api';
 import { hoyLocal, useDatos, type PlantaCatalogo } from '../datos';
 import { useEnvio } from '../formulario';
@@ -19,6 +19,7 @@ import {
   Banner,
   BarraProgreso,
   Boton,
+  BotonConfirmar,
   Campo,
   Cargando,
   Casilla,
@@ -62,6 +63,25 @@ export function Voluntarios() {
   const [abierto, setAbierto] = useState(false);
   const [nivel, setNivel] = useState<Voluntario | null>(null);
   const [n, setN] = useState({ nivel: '', justificacion: '' });
+  const [editando, setEditando] = useState<Voluntario | null>(null);
+  const [ed, setEd] = useState({ nombre: '', fechaNacimiento: '', genero: '' });
+  const edicion = useEnvio();
+
+  function abrirEdicion(v: Voluntario) {
+    setEd({ nombre: v.nombre, fechaNacimiento: v.fechaNacimiento, genero: v.genero });
+    edicion.setErrores({});
+    setEditando(v);
+  }
+
+  async function guardarEdicion() {
+    if (!ed.nombre.trim()) return edicion.setErrores({ nombre: 'El nombre es obligatorio.' });
+    await edicion.enviar(async () => {
+      await api(`/huertos/${id}/voluntarios/${editando!.id}`, { method: 'PATCH', body: ed });
+      setEditando(null);
+      toast('Datos del voluntario actualizados.');
+      void recargar();
+    });
+  }
 
   async function agregar(e: FormEvent) {
     e.preventDefault();
@@ -220,6 +240,10 @@ export function Voluntarios() {
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">
+                  <Boton variante="secundario" onClick={() => abrirEdicion(v)}>
+                    <Pencil aria-hidden="true" className="size-5" />
+                    Editar
+                  </Boton>
                   <Boton variante="secundario" onClick={() => void cambiarEstado(v)}>
                     {v.activo ? <UserMinus aria-hidden="true" className="size-5" /> : <UserPlus aria-hidden="true" className="size-5" />}
                     {v.activo ? 'Marcar inactivo' : 'Reactivar'}
@@ -241,6 +265,33 @@ export function Voluntarios() {
           ))}
         </ul>
       )}
+      <Dialogo
+        abierto={!!editando}
+        titulo={`Editar: ${editando?.nombre ?? ''}`}
+        onCerrar={() => setEditando(null)}
+        acciones={
+          <>
+            <Boton variante="secundario" onClick={() => setEditando(null)} data-foco>
+              Cancelar
+            </Boton>
+            <Boton onClick={() => void guardarEdicion()} cargando={edicion.enviando}>
+              Guardar cambios
+            </Boton>
+          </>
+        }
+      >
+        <ResumenErrores errores={edicion.resumen} />
+        <Campo etiqueta="Nombre completo" value={ed.nombre} error={edicion.errores.nombre} onChange={(e) => setEd({ ...ed, nombre: e.target.value })} />
+        <Campo
+          etiqueta="Fecha de nacimiento"
+          type="date"
+          max={hoyLocal()}
+          value={ed.fechaNacimiento}
+          error={edicion.errores.fechaNacimiento}
+          onChange={(e) => setEd({ ...ed, fechaNacimiento: e.target.value })}
+        />
+        <Selector etiqueta="Género" opciones={NOMBRE_GENERO} value={ed.genero} error={edicion.errores.genero} onChange={(e) => setEd({ ...ed, genero: e.target.value })} />
+      </Dialogo>
       <Dialogo
         abierto={!!nivel}
         titulo={`Nivel por experiencia: ${nivel?.nombre ?? ''}`}
@@ -358,10 +409,23 @@ export function PlantasHuerto() {
         {mias.length ? (
           <ul className="flex flex-wrap gap-2">
             {mias.map((x) => (
-              <li key={x.id}>
+              <li key={x.id} className="flex items-center gap-1 rounded-2xl bg-white pl-1 shadow-tarjeta">
                 <Chip tono={x.cualidad === 'CALIENTE' ? 'caliente' : 'fria'}>
                   {x.nombreComun} · {NOMBRE_CUALIDAD[x.cualidad].toLowerCase()}
                 </Chip>
+                <BotonConfirmar
+                  titulo={`¿Quitar ${x.nombreComun} del huerto?`}
+                  texto="Solo se puede quitar una planta que todavía no tiene ciclos. Podrás volver a agregarla desde el catálogo."
+                  accion="Quitar planta"
+                  onConfirmar={async () => {
+                    await api(`/huertos/${id}/plantas/${x.id}`, { method: 'DELETE' });
+                    toast(`${x.nombreComun} se quitó del huerto.`);
+                    void recargar();
+                  }}
+                >
+                  <Trash2 aria-hidden="true" className="size-5" />
+                  <span className="sr-only">Quitar {x.nombreComun}</span>
+                </BotonConfirmar>
               </li>
             ))}
           </ul>
@@ -412,6 +476,20 @@ export function PlantasHuerto() {
               <li key={x.id} className="flex flex-wrap items-center gap-2">
                 <strong>{x.nombreComun}</strong> <Estado estado={x.estado} />
                 {x.motivo && <span className="text-sm text-luna-600">{x.motivo}</span>}
+                {x.estado === 'PENDIENTE' && (
+                  <BotonConfirmar
+                    titulo={`¿Retirar la propuesta de ${x.nombreComun}?`}
+                    texto="El MSP todavía no la revisó. Puedes volver a enviarla cuando quieras."
+                    accion="Retirar propuesta"
+                    onConfirmar={async () => {
+                      await api(`/huertos/${id}/propuestas/${x.id}`, { method: 'DELETE' });
+                      toast('Propuesta retirada.');
+                      void recargar();
+                    }}
+                  >
+                    Retirar
+                  </BotonConfirmar>
+                )}
               </li>
             ))}
           </ul>

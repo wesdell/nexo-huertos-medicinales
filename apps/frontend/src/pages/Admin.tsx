@@ -5,7 +5,7 @@ import { api, ApiError, token } from '../api';
 import { fechaCorta, numero, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { useSesion } from '../sesion';
-import { Banner, Boton, Campo, Cargando, Chip, Cifra, Encabezado, ResumenErrores, Tarjeta, useToast } from '../ui';
+import { Banner, Boton, Campo, Cargando, Chip, Cifra, Dialogo, Encabezado, ResumenErrores, Tarjeta, useToast } from '../ui';
 
 interface EstadoSistema {
   version: string;
@@ -113,6 +113,19 @@ export function Usuarios() {
   const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
   const [d, setD] = useState({ nombre: '', email: '' });
   const [error, setError] = useState('');
+  const [editando, setEditando] = useState<Cuenta | null>(null);
+  const [nombre, setNombre] = useState('');
+  const edicion = useEnvio();
+
+  async function guardarNombre() {
+    if (!nombre.trim()) return edicion.setErrores({ nombre: 'El nombre es obligatorio.' });
+    await edicion.enviar(async () => {
+      await api(`/admin/usuarios/${editando!.id}`, { method: 'PATCH', body: { nombre } });
+      setEditando(null);
+      toast('Nombre actualizado.');
+      void recargar();
+    });
+  }
 
   async function crear(e: FormEvent) {
     e.preventDefault();
@@ -172,6 +185,16 @@ export function Usuarios() {
                 <span className="flex flex-wrap items-center gap-2">
                   {c.debeCambiarClave && <Chip tono="aviso">Clave temporal</Chip>}
                   {!c.activo && <Chip tono="error">Inactiva</Chip>}
+                  <Boton
+                    variante="texto"
+                    onClick={() => {
+                      setNombre(c.nombre);
+                      edicion.setErrores({});
+                      setEditando(c);
+                    }}
+                  >
+                    Editar
+                  </Boton>
                   {c.id !== yo?.id && (
                     <Boton variante="texto" onClick={() => void alternar(c)}>
                       {c.activo ? 'Desactivar' : 'Activar'}
@@ -183,6 +206,24 @@ export function Usuarios() {
           </ul>
         </Tarjeta>
       )}
+      <Dialogo
+        abierto={!!editando}
+        titulo={`Editar cuenta: ${editando?.email ?? ''}`}
+        onCerrar={() => setEditando(null)}
+        acciones={
+          <>
+            <Boton variante="secundario" onClick={() => setEditando(null)} data-foco>
+              Cancelar
+            </Boton>
+            <Boton onClick={() => void guardarNombre()} cargando={edicion.enviando}>
+              Guardar
+            </Boton>
+          </>
+        }
+      >
+        <ResumenErrores errores={edicion.resumen} />
+        <Campo etiqueta="Nombre" value={nombre} error={edicion.errores.nombre} onChange={(e) => setNombre(e.target.value)} />
+      </Dialogo>
     </div>
   );
 }

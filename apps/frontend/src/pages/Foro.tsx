@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NOMBRE_CATEGORIA, NOMBRE_ROL, REGLAS_FORO, type Rol } from '@nexo/shared';
 import { ChevronLeft, Flag, MessageCircle, ShieldCheck } from 'lucide-react';
 import { api } from '../api';
 import { fechaCorta, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { useSesion } from '../sesion';
-import { AreaTexto, Banner, Boton, Campo, Cargando, Casilla, Chip, DialogoMotivo, EnlaceBoton, Encabezado, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import { AreaTexto, Banner, Boton, BotonConfirmar, Campo, Cargando, Casilla, Chip, Dialogo, DialogoMotivo, EnlaceBoton, Encabezado, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
 
 interface Aporte {
   id: string;
@@ -17,6 +17,7 @@ interface Aporte {
   retirado: boolean;
   motivoRetiro: string | null;
   reportes: number;
+  autorId: string;
   autor: { nombre: string; rol: Rol; huertos: { nombre: string }[] };
   _count?: { respuestas: number };
   respuestas?: Aporte[];
@@ -187,6 +188,10 @@ export function Hilo() {
   const toast = useToast();
   const { datos: a, cargando, error, recargar } = useDatos<Aporte>(`/foro/${id}`);
   const [retirar, setRetirar] = useState<string | null>(null);
+  const [editar, setEditar] = useState<Aporte | null>(null);
+  const [ed, setEd] = useState({ titulo: '', contenido: '' });
+  const edicion = useEnvio();
+  const navegar = useNavigate();
   if (error) return <Banner tipo="error">{error}</Banner>;
   if (cargando && !a) return <Cargando />;
   if (!a) return null;
@@ -196,10 +201,49 @@ export function Hilo() {
     const r = await api<{ mensaje: string }>(`/foro/${aid}/reportar`, { method: 'POST' });
     toast(r.mensaje);
   }
+  async function guardarEdicion() {
+    if (ed.contenido.trim().length < 10) return edicion.setErrores({ contenido: 'Escribe al menos 10 caracteres.' });
+    await edicion.enviar(async () => {
+      await api(`/foro/${editar!.id}`, { method: 'PATCH', body: editar!.titulo === null ? { contenido: ed.contenido } : ed });
+      setEditar(null);
+      toast('Aporte actualizado.');
+      await recargar();
+    });
+  }
   const acciones = (x: Aporte) =>
     yo &&
     !x.retirado && (
       <div className="flex flex-wrap gap-2">
+        {x.autorId === yo.id && (
+          <>
+            <Boton
+              variante="texto"
+              className="min-h-11 px-0"
+              onClick={() => {
+                setEd({ titulo: x.titulo ?? '', contenido: x.contenido });
+                edicion.setErrores({});
+                setEditar(x);
+              }}
+            >
+              Editar
+            </Boton>
+            {!x._count?.respuestas && !(x.id === a.id && a.respuestas?.length) && (
+              <BotonConfirmar
+                titulo="¿Borrar tu aporte?"
+                texto="Se borra para todas las personas y no se puede recuperar."
+                accion="Borrar aporte"
+                onConfirmar={async () => {
+                  await api(`/foro/${x.id}`, { method: 'DELETE' });
+                  toast('Aporte borrado.');
+                  if (x.id === a.id) navegar('/foro');
+                  else await recargar();
+                }}
+              >
+                Borrar
+              </BotonConfirmar>
+            )}
+          </>
+        )}
         <Boton variante="texto" className="min-h-11 px-0" onClick={() => void reportar(x.id)}>
           <Flag aria-hidden="true" className="size-4" /> Reportar
         </Boton>
@@ -250,6 +294,25 @@ export function Hilo() {
       ) : (
         !yo && <EnlaceBoton to="/login">Ingresa para responder</EnlaceBoton>
       )}
+      <Dialogo
+        abierto={!!editar}
+        titulo="Editar aporte"
+        onCerrar={() => setEditar(null)}
+        acciones={
+          <>
+            <Boton variante="secundario" onClick={() => setEditar(null)} data-foco>
+              Cancelar
+            </Boton>
+            <Boton onClick={() => void guardarEdicion()} cargando={edicion.enviando}>
+              Guardar cambios
+            </Boton>
+          </>
+        }
+      >
+        <ResumenErrores errores={edicion.resumen} />
+        {editar?.titulo !== null && <Campo etiqueta="Título" value={ed.titulo} error={edicion.errores.titulo} maxLength={140} onChange={(e) => setEd({ ...ed, titulo: e.target.value })} />}
+        <AreaTexto etiqueta="Contenido" value={ed.contenido} error={edicion.errores.contenido} rows={6} maxLength={4000} onChange={(e) => setEd({ ...ed, contenido: e.target.value })} />
+      </Dialogo>
       <DialogoMotivo
         abierto={!!retirar}
         titulo="Retirar aporte"

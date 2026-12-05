@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { MAX_INTENTOS, NOMBRE_ACTIVIDAD, NOMBRE_CAUSA, NOMBRE_FASE, type FaseLunar, type Paso, type TipoActividad } from '@nexo/shared';
-import { Camera, CircleSlash, CloudHail, Plus, Upload } from 'lucide-react';
+import { Camera, CircleSlash, CloudHail, Plus, Trash2, Undo2, Upload } from 'lucide-react';
 import { api, ApiError } from '../api';
 import { fechaCorta, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
-import { AreaTexto, Banner, Boton, Cargando, Chip, Dialogo, EnlaceBoton, Encabezado, Estado, EstadoVacio, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
+import { AreaTexto, Banner, Boton, BotonConfirmar, Cargando, Chip, Dialogo, EnlaceBoton, Encabezado, Estado, EstadoVacio, ResumenErrores, Selector, Tarjeta, useToast } from '../ui';
 import { useHuerto, type HuertoDetalle } from './Panel';
 
 export interface ActividadCiclo {
@@ -71,8 +71,9 @@ function Reenviar({ a, onListo }: { a: ActividadCiclo; onListo: () => void }) {
   );
 }
 
-function LineaActividad({ a, onCambio }: { a: ActividadCiclo; onCambio: () => void }) {
+function LineaActividad({ a, onCambio, anulable }: { a: ActividadCiclo; onCambio: () => void; anulable: boolean }) {
   const horas = a.participaciones.reduce((s, p) => s + p.horas, 0);
+  const toast = useToast();
   return (
     <li className="relative border-l-4 border-tierra-300 pb-5 pl-5 last:pb-0">
       <span className={`absolute -left-[0.6rem] top-1 size-4 rounded-full ${a.cumplida ? 'bg-primary-600' : 'bg-tierra-300'}`} aria-hidden="true" />
@@ -103,6 +104,23 @@ function LineaActividad({ a, onCambio }: { a: ActividadCiclo; onCambio: () => vo
             </li>
           ))}
         </ul>
+      )}
+      {anulable && (
+        <div className="mt-2">
+          <BotonConfirmar
+            titulo={`¿Anular «${NOMBRE_ACTIVIDAD[a.tipo]}»?`}
+            texto="Se borra este registro y sus archivos, y el paso vuelve a quedar pendiente. Solo se puede mientras el MSP no lo haya revisado."
+            accion="Anular registro"
+            onConfirmar={async () => {
+              await api(`/actividades/${a.id}`, { method: 'DELETE' });
+              toast('Registro anulado. Puedes registrarlo otra vez.');
+              onCambio();
+            }}
+          >
+            <Undo2 aria-hidden="true" className="size-5" />
+            Anular este registro
+          </BotonConfirmar>
+        </div>
       )}
       {a.estadoEvidencia === 'RECHAZADA' && (
         <div className="mt-2 space-y-2">
@@ -179,13 +197,33 @@ function TarjetaCiclo({ c, onCambio }: { c: Ciclo; onCambio: () => void }) {
               <CloudHail aria-hidden="true" className="size-5" />
               Se dañó la cosecha
             </Boton>
+            {c.actividades.length === 0 && (
+              <BotonConfirmar
+                titulo={`¿Borrar el ciclo de ${c.planta.nombreComun}?`}
+                texto="Todavía no tiene pasos registrados, así que no se pierde ninguna historia."
+                accion="Borrar ciclo"
+                onConfirmar={async () => {
+                  await api(`/ciclos/${c.id}`, { method: 'DELETE' });
+                  toast('Ciclo borrado.');
+                  onCambio();
+                }}
+              >
+                <Trash2 aria-hidden="true" className="size-5" />
+                Borrar ciclo
+              </BotonConfirmar>
+            )}
           </div>
         </div>
       )}
       {c.actividades.length > 0 && (
         <ol className="ml-2" aria-label={`Actividades de ${c.planta.nombreComun}`}>
-          {c.actividades.map((a) => (
-            <LineaActividad key={a.id} a={a} onCambio={onCambio} />
+          {c.actividades.map((a, i) => (
+            <LineaActividad
+              key={a.id}
+              a={a}
+              onCambio={onCambio}
+              anulable={c.estado !== 'FALLIDO' && i === c.actividades.length - 1 && ['PENDIENTE', 'SIN_EVIDENCIA'].includes(a.estadoEvidencia)}
+            />
           ))}
         </ol>
       )}

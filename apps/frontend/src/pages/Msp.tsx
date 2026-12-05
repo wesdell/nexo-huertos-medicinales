@@ -35,6 +35,7 @@ import {
   Selector,
   Tarjeta,
   useToast,
+  BotonConfirmar,
 } from '../ui';
 
 interface Resumen {
@@ -605,6 +606,18 @@ export function Catalogo() {
                   <Boton variante="texto" onClick={() => setForm(p)}>
                     Editar
                   </Boton>
+                  <BotonConfirmar
+                    titulo={`¿Borrar ${p.nombreComun} del catálogo?`}
+                    texto="Solo se borra si ningún huerto la usa. Si ya está en algún huerto, edítala en lugar de borrarla."
+                    accion="Borrar planta"
+                    onConfirmar={async () => {
+                      await api(`/msp/plantas/${p.id}`, { method: 'DELETE' });
+                      toast(`${p.nombreComun} se borró del catálogo.`);
+                      void recargar();
+                    }}
+                  >
+                    Borrar
+                  </BotonConfirmar>
                 </div>
               </Tarjeta>
             </li>

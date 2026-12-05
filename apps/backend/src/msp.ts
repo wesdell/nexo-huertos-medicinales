@@ -3,6 +3,7 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   Get,
   Header,
   HttpCode,
@@ -210,6 +211,14 @@ export class MspService {
     });
     if (!r.count) throw new NotFoundException('Planta no encontrada.');
     return { id };
+  }
+
+  /** Borra una planta del catálogo solo si ningún huerto la usa; si la usan, se edita en lugar de borrarla. */
+  async borrarPlanta(id: string) {
+    const usos = await this.db.huertoPlanta.count({ where: { plantaId: id } });
+    if (usos) throw new ConflictException(`La usan ${usos} huerto(s): edítala en lugar de borrarla.`);
+    const r = await this.db.planta.deleteMany({ where: { id } });
+    if (!r.count) throw new NotFoundException('Planta no encontrada.');
   }
 
   async fotoPlanta(id: string, foto?: Express.Multer.File) {
@@ -441,6 +450,12 @@ export class MspController {
   @Patch('plantas/:id')
   editarPlanta(@Param('id') id: string, @Body() d: PlantaDto) {
     return this.svc.editarPlanta(id, d);
+  }
+
+  @Delete('plantas/:id')
+  @HttpCode(204)
+  borrarPlanta(@Param('id') id: string) {
+    return this.svc.borrarPlanta(id);
   }
 
   @Post('plantas/:id/foto')

@@ -1,4 +1,4 @@
-import { Body, ConflictException, Controller, Get, HttpCode, Injectable, NotFoundException, Param, Post, Res } from '@nestjs/common';
+import { Body, ConflictException, Controller, Get, HttpCode, Injectable, NotFoundException, Param, Patch, Post, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { spawn } from 'node:child_process';
@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { DIR_ARCHIVOS } from './archivos';
 import { Auth, claveTemporal, hashClave, Usuario, UsuarioJwt } from './auth';
 import { CorreoService } from './correo';
-import { PersonaCuentaDto } from './dto';
+import { EditarCuentaDto, PersonaCuentaDto } from './dto';
 import { PrismaService } from './prisma.service';
 
 /** Administrador técnico: respaldos, base de datos, cuentas del MSP y soporte. Distinto del técnico del MSP. */
@@ -44,6 +44,12 @@ export class AdminService {
       },
       { timeout: 20_000 },
     );
+  }
+
+  async editar(id: string, d: EditarCuentaDto) {
+    const r = await this.db.usuario.updateMany({ where: { id }, data: { nombre: d.nombre.trim() } });
+    if (!r.count) throw new NotFoundException('Usuario no encontrado.');
+    return { id };
   }
 
   async activo(adminId: string, id: string, activo: boolean) {
@@ -109,6 +115,11 @@ export class AdminController {
   @Post('tecnicos')
   crearTecnico(@Body() d: PersonaCuentaDto) {
     return this.svc.crearTecnico(d);
+  }
+
+  @Patch('usuarios/:id')
+  editar(@Param('id') id: string, @Body() d: EditarCuentaDto) {
+    return this.svc.editar(id, d);
   }
 
   @Post('usuarios/:id/activar')
