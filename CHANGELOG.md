@@ -4,7 +4,7 @@ Todos los cambios importantes de Nexo se registran aquí. El formato sigue [Keep
 
 ## [2.0.0] · 2026-12-05
 
-Versión final del proyecto para la entrega del 21/12/2026. Reúne el modelo acordado con el MSP (desarrollado hasta el 09/11/2026, sin publicar entonces) y lo agregado después.
+Versión para la entrega del 21/12/2026. Reúne el modelo acordado con el MSP (desarrollado hasta el 09/11/2026, sin publicar entonces) y lo agregado después.
 
 ### Agregado
 

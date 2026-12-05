@@ -1330,7 +1330,7 @@ Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2
 - Pantalla de saberes y calendario (2 horas)
 - Probar (1 hora)
 
-## 8. VERSIÓN FINAL (v2.0.0)
+## 8. IDIOMAS, JUEGO, CRUD Y FUENTES (v2.0.0)
 
 ### HU-053 · Usar la aplicación en mi idioma
 

@@ -82,6 +82,7 @@ El archivo de Figma está en el equipo del autor del repositorio. Si el enlace n
 
 - [Historias de usuario](docs/historias-de-usuario/historias-de-usuario.md) ([Word](docs/historias-de-usuario/historias-de-usuario.docx)): HU-001 a HU-052.
 - [Casos de prueba](docs/casos-de-prueba/casos-de-prueba.md) ([Word](docs/casos-de-prueba/casos-de-prueba.docx)): 66 unitarias, 13 de API y 8 de interfaz automáticas, y 18 casos documentados con la plantilla de la materia. Los .docx se regeneran con `python docs/generar-docx.py`.
+- [Estudio del dominio](docs/dominio/dominio.md): lineamientos del MSP y cómo se reflejan en la app.
 - [CHANGELOG](CHANGELOG.md) y [bitácora](docs/bitacora.md).
 
 ## Estructura
