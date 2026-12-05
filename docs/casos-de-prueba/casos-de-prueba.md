@@ -1,6 +1,6 @@
-# Casos de prueba · v3.0.0
+# Casos de prueba · v2.0.0
 
-Casos de prueba de Nexo: la versión 2.0.0 integra el modelo acordado con el MSP el 06/11/2026 y la 3.0.0 (versión final) agrega idiomas, el huerto interactivo, los CRUD completos y el catálogo con fuentes. Cada caso remite a una historia de usuario de [historias-de-usuario.md](../historias-de-usuario/historias-de-usuario.md). Los casos siguen la plantilla de la materia (ID, título, descripción, procedimiento, resultados esperados y ejecuciones) y también están en [casos-de-prueba.docx](casos-de-prueba.docx).
+Casos de prueba de la versión final de Nexo (2.0.0): integra el modelo acordado con el MSP el 06/11/2026 y agrega idiomas, el huerto interactivo, los CRUD completos y el catálogo con fuentes. Cada caso remite a una historia de usuario de [historias-de-usuario.md](../historias-de-usuario/historias-de-usuario.md). Los casos siguen la plantilla de la materia (ID, título, descripción, procedimiento, resultados esperados y ejecuciones) y también están en [casos-de-prueba.docx](casos-de-prueba.docx).
 
 ## Cómo ejecutarlas
 

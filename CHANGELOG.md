@@ -2,9 +2,9 @@
 
 Todos los cambios importantes de Nexo se registran aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
-## [3.0.0] · 2026-12-05
+## [2.0.0] · 2026-12-05
 
-Versión final del proyecto para la entrega del 21/12/2026.
+Versión final del proyecto para la entrega del 21/12/2026. Reúne el modelo acordado con el MSP (desarrollado hasta el 09/11/2026, sin publicar entonces) y lo agregado después.
 
 ### Agregado
 
@@ -31,11 +31,11 @@ Versión final del proyecto para la entrega del 21/12/2026.
 
 - El informe de la entrega anterior (`docs/informe/`, Word, PDF e imágenes). Las capturas de `docs/capturas/` se regeneraron con esta versión.
 
-## [2.0.0] · 2026-11-09
+### Modelo acordado con el MSP (09/11/2026)
 
 Versión completa con el modelo acordado con el MSP en la reunión del 06/11/2026.
 
-### Cambiado (incompatible con v1)
+#### Cambiado (incompatible con v1)
 
 - Ya no hay auto-registro ni comunidades libres: el público **solicita un huerto** y el **técnico del MSP** lo aprueba; la cuenta del responsable y su contraseña temporal llegan por correo y deben cambiarse en el primer ingreso (HU-037 a HU-039).
 - Roles `RESPONSABLE`, `TECNICO_MSP` y `ADMIN`. Los voluntarios no tienen cuenta: los registra el responsable (HU-040).
@@ -43,7 +43,7 @@ Versión completa con el modelo acordado con el MSP en la reunión del 06/11/202
 - Los puntos son **por hora trabajada** y se otorgan cuando el MSP **valida la evidencia** (HU-045).
 - La migración `20261109000000_modelo_msp` reemplaza las tablas de v1; los datos demo se vuelven a cargar.
 
-### Agregado
+#### Agregado
 
 - Parte pública: portada, mapa de huertos, ficha con espejo digital e historia visual, ranking por tipo y de producción, estadísticas por provincia, catálogo de plantas, saberes con los 13 pasos y calendario lunar mensual (HU-048, HU-049, HU-052).
 - Los 13 pasos de los lineamientos del MSP en orden, con «cuándo» y «cómo», validaciones de cada paso, evidencia obligatoria, máximo 24 horas por voluntario y día (HU-044).
@@ -56,12 +56,12 @@ Versión completa con el modelo acordado con el MSP en la reunión del 06/11/202
 - Mailpit en Docker Compose para los correos de la demo.
 - Historias de usuario y casos de prueba también en Word con las plantillas de la materia (`python docs/generar-docx.py`).
 
-### Calidad
+#### Calidad
 
 - 66 pruebas unitarias, 13 de API y 4 flujos de interfaz por rol en móvil y escritorio con axe, todas en verde.
 - Lighthouse en 13 pantallas, móvil y escritorio: accesibilidad y SEO 100, rendimiento 99–100.
 
-### Corregido
+#### Corregido
 
 - Saltos de diseño (CLS) en móvil al cargar los datos de la portada, el foro y las páginas públicas.
 - Prueba de API intermitente por cédulas de prueba con tercer dígito inválido.
