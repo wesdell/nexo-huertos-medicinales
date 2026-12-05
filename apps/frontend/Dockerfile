@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22-alpine3.21
 RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
