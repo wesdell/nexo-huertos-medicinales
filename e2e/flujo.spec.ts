@@ -130,3 +130,28 @@ test('administrador: estado del sistema y cuentas', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Cuentas' })).toBeVisible();
   await sinViolaciones(page);
 });
+
+test('idiomas y juego: inglés y kichwa, y el juego guía el orden de los pasos', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('idioma-puesto')) {
+      localStorage.setItem('nexo.idioma', 'en');
+      sessionStorage.setItem('idioma-puesto', '1');
+    }
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Community medicinal gardens');
+
+  await page.goto('/jugar');
+  await expect(page.getByText('Step 1 of 13', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Watering can' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Not yet. Next up: Soil preparation.' })).toBeAttached();
+  await page.getByRole('button', { name: 'Hoe' }).click();
+  await expect(page.getByText('Step 2 of 13', { exact: true })).toBeVisible();
+  await sinViolaciones(page);
+
+  await page.evaluate(() => localStorage.setItem('nexo.idioma', 'qu'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'qu');
+  await expect(page.getByText('Yurata akllay')).toBeVisible();
+});

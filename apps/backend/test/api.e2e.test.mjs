@@ -93,7 +93,11 @@ test('Técnico aprueba: llega la clave temporal por correo y obliga a cambiarla'
   assert.equal(ap.datos.cuentaNueva, true);
   ctx.huertoId = ap.datos.huertoId;
 
-  const lista = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`).then((r) => r.json());
+  let lista = { messages: [] };
+  for (let i = 0; i < 20 && !lista.messages.length; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 500));
+    lista = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`).then((r) => r.json());
+  }
   const msg = await fetch(`${MAILPIT}/api/v1/message/${lista.messages[0].ID}`).then((r) => r.json());
   const temporal = /Contraseña temporal: (\S+)/.exec(msg.Text)[1];
 
@@ -203,6 +207,56 @@ test('Foro: reglas obligatorias, reporte y moderación del MSP', async () => {
   const hilo = (await pedir(`/foro/${a.datos.id}`)).datos;
   assert.equal(hilo.retirado, true);
   assert.equal(hilo.contenido, '');
+});
+
+test('CRUD del responsable: editar voluntario, borrar ciclo, anular el último paso y quitar planta', async () => {
+  const base = `/huertos/${ctx.huertoId}`;
+  const futura = await pedir(`${base}/voluntarios/${ctx.voluntarioId}`, { metodo: 'PATCH', body: { fechaNacimiento: '2999-01-01' }, como: 'resp' });
+  assert.equal(futura.status, 400);
+  const ed = await pedir(`${base}/voluntarios/${ctx.voluntarioId}`, { metodo: 'PATCH', body: { nombre: 'Voluntaria E2E Editada' }, como: 'resp' });
+  assert.equal(ed.status, 200);
+  const vols = (await pedir(`${base}/voluntarios`, { como: 'resp' })).datos;
+  assert.ok(vols.some((v) => v.nombre === 'Voluntaria E2E Editada'));
+
+  const cat = (await pedir(`${base}/catalogo`, { como: 'resp' })).datos;
+  const toronjil = cat.plantas.find((p) => p.nombreComun === 'Toronjil');
+  assert.equal((await pedir(`${base}/plantas`, { body: { plantaId: toronjil.id, confirmarAltitud: true }, como: 'resp' })).status, 201);
+  const c1 = (await pedir(`${base}/ciclos`, { body: { plantaId: toronjil.id }, como: 'resp' })).datos;
+  assert.equal((await pedir(`/ciclos/${c1.id}`, { metodo: 'DELETE', como: 'resp' })).status, 204);
+
+  const c2 = (await pedir(`${base}/ciclos`, { body: { plantaId: toronjil.id }, como: 'resp' })).datos;
+  const prep = { tipo: 'PREPARACION_TIERRA', fecha: '2024-04-08', participantes: [{ voluntarioId: ctx.voluntarioId, horas: 1 }], detalle: { retiroMaleza: true, esparcido: true, remocion: true } };
+  const a = await pedir(`/ciclos/${c2.id}/actividades`, { form: multipart(prep), como: 'resp' });
+  assert.equal(a.status, 201);
+  assert.equal((await pedir(`/ciclos/${c2.id}`, { metodo: 'DELETE', como: 'resp' })).status, 409);
+  assert.equal((await pedir(`${base}/plantas/${toronjil.id}`, { metodo: 'DELETE', como: 'resp' })).status, 409);
+  assert.equal((await pedir(`/actividades/${a.datos.id}`, { metodo: 'DELETE', como: 'resp' })).status, 204);
+  assert.equal((await pedir(`/ciclos/${c2.id}`, { metodo: 'DELETE', como: 'resp' })).status, 204);
+  assert.equal((await pedir(`${base}/plantas/${toronjil.id}`, { metodo: 'DELETE', como: 'resp' })).status, 204);
+  assert.equal((await pedir(`/actividades/${ctx.actividadId}`, { metodo: 'DELETE', como: 'resp' })).status, 409);
+});
+
+test('CRUD del foro, del catálogo y de cuentas', async () => {
+  const a = await pedir('/foro', { body: { categoria: 'PRACTICAS', titulo: 'Riego', contenido: 'Regamos al atardecer.', aceptaReglas: true }, como: 'resp' });
+  assert.equal((await pedir(`/foro/${a.datos.id}`, { metodo: 'PATCH', body: { titulo: 'Riego', contenido: 'Regamos temprano.' }, como: 'tecnico' })).status, 403);
+  assert.equal((await pedir(`/foro/${a.datos.id}`, { metodo: 'PATCH', body: { titulo: 'Riego suave', contenido: 'Regamos temprano.' }, como: 'resp' })).status, 200);
+  assert.equal((await pedir(`/foro/${a.datos.id}`)).datos.titulo, 'Riego suave');
+  assert.equal((await pedir(`/foro/${a.datos.id}`, { metodo: 'DELETE', como: 'resp' })).status, 204);
+  assert.equal((await pedir(`/foro/${a.datos.id}`)).status, 404);
+
+  const plantas = (await pedir('/publico/plantas')).datos;
+  const manzanilla = plantas.find((p) => p.nombreComun === 'Manzanilla');
+  assert.equal((await pedir(`/msp/plantas/${manzanilla.id}`, { metodo: 'DELETE', como: 'tecnico' })).status, 409);
+  const nueva = await pedir('/msp/plantas', {
+    body: { nombreComun: `Planta E2E ${sello}`, nombreCientifico: `Planta e2e ${sello}`, ciclo: 'CORTO', cualidad: 'FRIA', usosMedicinales: 'Prueba.', esMedicinal: true },
+    como: 'tecnico',
+  });
+  assert.equal(nueva.status, 201);
+  assert.equal((await pedir(`/msp/plantas/${nueva.datos.id}`, { metodo: 'DELETE', como: 'tecnico' })).status, 204);
+
+  const usuarios = (await pedir('/admin/usuarios', { como: 'admin' })).datos;
+  const yo = usuarios.find((u) => u.email === email);
+  assert.equal((await pedir(`/admin/usuarios/${yo.id}`, { metodo: 'PATCH', body: { nombre: 'Persona E2E Editada' }, como: 'admin' })).status, 200);
 });
 
 test('Administrador: estado del sistema y respaldo con pg_dump', async () => {
