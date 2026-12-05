@@ -24,7 +24,7 @@ No es un registro genérico de jardinería: cada recomendación viene de la prá
 - Roles: voluntario, miembro de la comunidad, responsable de la comunidad (crea la comunidad, el huerto y las plantas) y moderador (v3).
 - Idioma: español (Ecuador). Las fechas se muestran como dd/mm/aaaa.
 - Se evalúa como proyecto universitario de la materia Calidad de Software: se califican la usabilidad, la accesibilidad, el comportamiento responsive y la evidencia de pruebas.
-- Versiones: v1.0.0 MVP (publicada el 06/11/2026) y v2.0.0, versión final (publicada el 05/12/2026). Ver `docs/bitacora.md`.
+- Versiones: v1.0.0 MVP (publicada el 06/11/2026) y v2.0.0 (publicada el 05/12/2026). Ver `docs/bitacora.md`.
 
 ## Capacidades y restricciones
 
