@@ -88,7 +88,7 @@ Servidor que expone la API REST bajo el prefijo `/api` en el puerto 3000.
 
 | Herramienta | Estado | Uso |
 |---|---|---|
-| **Scrum** | Definida | Marco de trabajo en tres incrementos: v1.0.0, v2.0.0 y v3.0.0 (ver `docs/bitacora.md`) |
+| **Scrum** | Definida | Marco de trabajo en dos incrementos: v1.0.0 (MVP) y v2.0.0 (versión final) (ver `docs/bitacora.md`) |
 | **Git y GitHub** | Definida | Repositorio `wesdell/nexo-huertos-medicinales`. Solo existe `main`: cada cambio va en una rama corta con pull request hacia `main`, y la rama se borra tras el merge |
 | **Bitácora** | Definida | Alcance por versión, pendientes y registro de avances en `docs/bitacora.md` |
 | **Swagger UI** | Definida | Pruebas manuales de la API en `/api/docs` |
