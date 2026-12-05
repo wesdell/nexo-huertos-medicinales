@@ -404,6 +404,8 @@ model Planta {
   parteUsada       String?
   dosificacion     String?
   contraindicaciones String?
+  /// Códigos de FUENTES (@nexo/shared) que respaldan la información.
+  fuentes          String[]        @default([])
   fotoUrl          String?
   estado           EstadoSolicitud @default(APROBADA)
   motivo           String?

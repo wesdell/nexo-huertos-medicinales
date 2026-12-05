@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { calendarioLunar, NOMBRE_CICLO, NOMBRE_CUALIDAD, NOMBRE_FASE, PASOS, RECOMENDACION_POR_FASE, type FaseLunar } from '@nexo/shared';
+import { calendarioLunar, citaFuente, FUENTES, NOMBRE_CICLO, NOMBRE_CUALIDAD, NOMBRE_FASE, PASOS, RECOMENDACION_POR_FASE, SABERES, type FaseLunar } from '@nexo/shared';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useDatos, type PlantaCatalogo } from '../datos';
 import { Luna } from '../Luna';
@@ -117,6 +117,40 @@ export function Saberes() {
           </Banner>
         </aside>
       </div>
+      <section className="space-y-4" aria-labelledby="otros-saberes">
+        <h2 id="otros-saberes" className="text-3xl">
+          Más saberes del huerto
+        </h2>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {SABERES.map((s) => (
+            <li key={s.id}>
+              <Tarjeta className="h-full space-y-3">
+                <h3 className="text-xl">{s.titulo}</h3>
+                <ul className="list-disc space-y-1 pl-5">
+                  {s.texto.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                <p className="text-sm text-luna-600">
+                  Fuente:{' '}
+                  {s.fuentes.map((f, i) => (
+                    <span key={f}>
+                      {i > 0 && '; '}
+                      {FUENTES[f]?.url ? (
+                        <a href={FUENTES[f].url} target="_blank" rel="noreferrer" className="underline">
+                          {citaFuente(f)}
+                        </a>
+                      ) : (
+                        citaFuente(f)
+                      )}
+                    </span>
+                  ))}
+                </p>
+              </Tarjeta>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
@@ -205,6 +239,26 @@ export function PlantaDetalle() {
             ))}
         </dl>
       </Tarjeta>
+      {p.fuentes.length > 0 && (
+        <Tarjeta className="space-y-2">
+          <h2 className="text-xl">Fuentes</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-luna-600">
+            {p.fuentes.map((f) => (
+              <li key={f}>
+                {citaFuente(f)}
+                {FUENTES[f]?.url && (
+                  <>
+                    {' '}
+                    <a href={FUENTES[f].url} target="_blank" rel="noreferrer" className="font-bold text-primary-700 underline">
+                      Ver fuente
+                    </a>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Tarjeta>
+      )}
       <Banner tipo="aviso">Esta información es educativa. Ante síntomas graves, acude al centro de salud más cercano.</Banner>
     </div>
   );

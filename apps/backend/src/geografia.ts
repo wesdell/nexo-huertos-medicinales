@@ -7,7 +7,6 @@ import { PrismaService } from './prisma.service';
 export class GeografiaController {
   constructor(private readonly db: PrismaService) {}
 
-  // ponytail: lectura directa de un catálogo estático; pasa a servicio si gana lógica.
   @Get()
   provincias() {
     return this.db.provincia.findMany({

@@ -44,6 +44,7 @@ export interface PlantaCatalogo {
   nombreComun: string;
   nombreCientifico: string;
   otrosNombres: string[];
+  fuentes: string[];
   familiaBotanica: string | null;
   altitudMin: number | null;
   altitudMax: number | null;

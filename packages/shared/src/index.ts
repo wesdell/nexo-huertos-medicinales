@@ -7,3 +7,4 @@ export * from './actividades';
 export * from './gamificacion';
 export * from './validaciones';
 export * from './huerto-virtual';
+export * from './fuentes';

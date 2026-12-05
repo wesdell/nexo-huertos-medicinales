@@ -1,0 +1,1 @@
+ALTER TABLE "plantas" ADD COLUMN "fuentes" TEXT[] DEFAULT ARRAY[]::TEXT[];

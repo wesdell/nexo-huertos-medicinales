@@ -21,7 +21,7 @@ class SaludController {
 
 if (!process.env.JWT_SECRET) throw new Error('Falta la variable de entorno JWT_SECRET.');
 
-// ponytail: un solo módulo; cada archivo es un dominio (público, responsable, MSP, admin, foro).
+// Un solo módulo: cada archivo es un dominio (público, responsable, MSP, administración y foro).
 @Module({
   imports: [JwtModule.register({ secret: process.env.JWT_SECRET, signOptions: { expiresIn: '7d' } })],
   controllers: [SaludController, AuthController, GeografiaController, PublicoController, HuertosController, MspController, AdminController, ForoController],

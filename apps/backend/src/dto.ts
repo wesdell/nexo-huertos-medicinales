@@ -183,6 +183,7 @@ export class PlantaDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) parteUsada?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) dosificacion?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) contraindicaciones?: string;
+  @ApiPropertyOptional() @IsOptional() @IsArray() @IsString({ each: true }) fuentes?: string[];
   @ApiProperty({ description: 'Solo se admiten plantas medicinales.' })
   @Equals(true, { message: 'Confirma que es una planta medicinal: el catálogo no admite otras plantas.' })
   esMedicinal: boolean;

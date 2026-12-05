@@ -10,7 +10,7 @@ const PLANTAS = require('./seed-plantas.json');
 const db = new PrismaClient();
 
 // [id INEC, provincia, región, cabecera]
-// ponytail: solo la parroquia cabecera de cada provincia (más algunas de Pichincha); el DPA completo del INEC queda fuera de alcance.
+// Solo la parroquia cabecera de cada provincia (más algunas de Pichincha, Imbabura, Chimborazo y Azuay).
 const PROVINCIAS = [
   [1, 'Azuay', 'SIERRA', 'Cuenca'],
   [2, 'Bolívar', 'SIERRA', 'Guaranda'],

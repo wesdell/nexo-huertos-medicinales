@@ -5,6 +5,7 @@ import * as enums from './enums';
 import { calendarioLunar, faseLunar, recomendacionDelDia } from './lunar';
 import { validarActividad, validarParticipantes, type ContextoActividad } from './actividades';
 import { cicloTerminado, estadoPasos, PASOS, puedeRegistrar } from './pasos';
+import { FUENTES, SABERES } from './fuentes';
 import {
   indiceRanking,
   misiones,
@@ -346,5 +347,27 @@ describe('enums sincronizados con schema.prisma', () => {
     'CategoriaAporte',
   ] as const)('%s', (nombre) => {
     expect(Object.values(enums[nombre])).toEqual(valores(nombre));
+  });
+});
+
+describe('fuentes del catálogo y de los saberes', () => {
+  const plantas: { nombreComun: string; fuentes: string[]; altitudMin: number; altitudMax: number }[] = JSON.parse(
+    readFileSync(new URL('../../../apps/backend/prisma/seed-plantas.json', import.meta.url), 'utf-8'),
+  );
+
+  it('cada planta del catálogo cita al menos una fuente conocida', () => {
+    expect(plantas.length).toBeGreaterThanOrEqual(40);
+    for (const p of plantas) {
+      expect(p.fuentes.length, p.nombreComun).toBeGreaterThan(0);
+      for (const f of p.fuentes) expect(FUENTES[f], `${p.nombreComun}: ${f}`).toBeDefined();
+      expect(p.altitudMin, p.nombreComun).toBeLessThan(p.altitudMax);
+    }
+  });
+
+  it('cada saber ancestral cita fuentes conocidas', () => {
+    for (const s of SABERES) {
+      expect(s.fuentes.length).toBeGreaterThan(0);
+      for (const f of s.fuentes) expect(FUENTES[f]).toBeDefined();
+    }
   });
 });
