@@ -40,7 +40,7 @@ La reunión con el MSP del 06/11/2026 cambió el modelo de cuentas. Las historia
 | HU-035 | Reemplazada por HU-048: ranking por tipo normalizado |
 | HU-036 | Implementada: el consentimiento se acepta al solicitar el huerto |
 | HU-037 a HU-056 | Implementadas en v2.0.0 |
-| HU-057 a HU-059 | Nuevas, por la retroalimentación de v1.0.0 (17/12/2026); implementadas el 18/12/2026 (sin publicar) |
+| HU-057 a HU-059 | Nuevas, por la retroalimentación de v1.0.0 (17/12/2026); implementadas el 18/12/2026 (incluidas en la release v2.0.0 actualizada el 20/12/2026) |
 
 ## 1. REGISTRO
 
