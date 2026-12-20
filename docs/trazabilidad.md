@@ -13,9 +13,9 @@ Hampi Yura · release [v2.0.0](https://github.com/wesdell/nexo-huertos-medicinal
 
 ## Versión de referencia
 
-| | Release [v2.0.0](https://github.com/wesdell/nexo-huertos-medicinales/releases/tag/v2.0.0) | Correcciones de v2.0.0, sin publicar |
+| | Primera publicación de v2.0.0 | Release [v2.0.0](https://github.com/wesdell/nexo-huertos-medicinales/releases/tag/v2.0.0) actual (con las correcciones) |
 | --- | --- | --- |
-| Publicación | 05/12/2026 por wesdell, etiqueta `v2.0.0`, commit `ec366d9` | Sección «Sin publicar» del [CHANGELOG](../CHANGELOG.md) |
+| Publicación | 05/12/2026 por wesdell, commit `ec366d9` | Etiqueta `v2.0.0` actualizada el 20/12/2026 al commit `efbebf7`; cambios en la sección «2.0.0 · correcciones» del [CHANGELOG](../CHANGELOG.md) |
 | Casos documentados | P-001 a P-025 | P-026 a P-035 (historias), P-036 a P-052 (RNF) y P-053 a P-055 (historias nuevas HU-057 a HU-059) |
 | Pruebas unitarias (Vitest) | 68 | 81 (se suman `hoyEcuador`, la versión de los términos, la leyenda del huerto virtual, las reglas de cédula y celular, las fuentes con enlace y la revisión del diccionario de la interfaz) |
 | Pruebas de API | 15 | 34 (correo de prueba, restauración del respaldo, aceptación de términos y reglas del foro, cuentas anteriores, huerto virtual con tipo y cerca, datos del huerto, bodega, puntos y misiones, registro centralizado, ficha de la planta, mensajes de validación, estado de la base, acceso entre huertos, firma de archivos, seguridad, paginación, aviso de novedades y bitácora de decisiones) |

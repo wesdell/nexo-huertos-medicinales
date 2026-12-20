@@ -2,9 +2,11 @@
 
 Todos los cambios importantes de Hampi Yura se registran aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
-## [Sin publicar] — correcciones de v2.0.0
+## [Sin publicar]
 
-Correcciones sobre la release v2.0.0 para la entrega del 21/12/2026. No abren una versión nueva: el proyecto sigue en v2.0.0.
+## [2.0.0] · correcciones · 2026-12-20
+
+Correcciones sobre la release v2.0.0 para la entrega del 21/12/2026. No abren una versión nueva: la etiqueta `v2.0.0` se actualizó el 20/12/2026 para incluirlas.
 
 ### Cambiado
 

@@ -7,7 +7,7 @@ Registro vivo de lo hecho y lo pendiente. Se actualiza en cada push. Se trabaja 
 | Versión | Fecha objetivo | Estado |
 |---|---|---|
 | **v1.0.0 — MVP** | 10/11/2026 | Publicada el 06/11/2026 ([release](https://github.com/wesdell/nexo-huertos-medicinales/releases/tag/v1.0.0)) |
-| **v2.0.0** | 21/12/2026 | Publicada el 05/12/2026 ([release](https://github.com/wesdell/nexo-huertos-medicinales/releases/tag/v2.0.0)) |
+| **v2.0.0** | 21/12/2026 | Publicada el 05/12/2026; la etiqueta se actualizó el 20/12/2026 con las correcciones ([release](https://github.com/wesdell/nexo-huertos-medicinales/releases/tag/v2.0.0)) |
 | v3.0.0 | — | No habrá: todo el alcance quedó en v2.0.0 |
 
 ## v1.0.0 — MVP
@@ -102,3 +102,4 @@ Cambio de plan: había que presentar el proyecto terminado el 10/11/2026, así q
 | 19/12/2026 | Administrador: «Restaurar respaldo» (valida el archivo, una sola transacción, bitácora), conteo exacto de filas, sin versión ni avisos de Mailpit. Correo SMTP configurable con «Enviar correo de prueba», causa del fallo en los registros y correo en texto y HTML. |
 | 19/12/2026 | Revisión de traducciones: unos 12 textos corregidos en kichwa (Mapa → Pampa rikuchik, fechas de los raymi, etc.), inglés completo y prueba que detecta textos sin traducir. Sin el texto de ejemplo del buscador de plantas; sin «Cambiar contraseña» voluntario (las HU solo piden el cambio de la temporal). |
 | 19/12/2026 | Corregidos: los formularios con errores perdían el foco con cada tecla (el aviso «Revisa estos datos» lo tomaba) y un respaldo cortado a mitad de los datos de una tabla se podía restaurar a medias. Preparación para Railway: `railway.json` por servicio, `PORT` y dominios en el frontend, `SEED_DEMO`, `PG_VERSION`, guía `docs/desplegar-en-railway.md`. 81 unitarias, 34 de API, 18 de interfaz, RNF 24/24 y 14/14 sobre una base limpia. |
+| 20/12/2026 | La etiqueta `v2.0.0` pasa del commit `ec366d9` (05/12/2026) a `efbebf7`, el `main` con las correcciones del 17 al 19/12/2026, para que la release coincida con lo desplegado en Railway. Nueva ejecución de todas las pruebas sobre ese commit: tipos, lint y formato; 81/81 unitarias, 34/34 de API, 18/18 de interfaz con axe; RNF 24/24 de API y 14/14 de interfaz. Video demostrativo e informe de la versión 2. |

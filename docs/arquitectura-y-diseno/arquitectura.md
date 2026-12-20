@@ -159,7 +159,7 @@ flowchart LR
 
 ## 5. Modelo de datos
 
-El esquema completo está en `apps/backend/prisma/schema.prisma`, con cuatro migraciones (`20261105000000_inicial`, `20261109000000_modelo_msp`, `20261205000000_fuentes_plantas` y, sin publicar, `20261218000000_bitacora_y_novedades`, que agrega la tabla `bitacora` con su disparador de solo inserción y los campos del aviso de novedades en `huertos`).
+El esquema completo está en `apps/backend/prisma/schema.prisma`, con cuatro migraciones (`20261105000000_inicial`, `20261109000000_modelo_msp`, `20261205000000_fuentes_plantas` y `20261218000000_bitacora_y_novedades`, que agrega la tabla `bitacora` con su disparador de solo inserción y los campos del aviso de novedades en `huertos`).
 
 ```mermaid
 erDiagram
