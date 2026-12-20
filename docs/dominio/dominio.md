@@ -1,6 +1,6 @@
 # Estudio del dominio: huertos medicinales
 
-Este documento resume lo que el equipo aprendió sobre los huertos medicinales antes de construir Nexo, y cómo ese conocimiento se refleja en la aplicación. Responde al punto 3 de la asignación: estudiar los lineamientos del MSP e investigar información complementaria con apoyo de IA.
+Este documento resume lo que el equipo aprendió sobre los huertos medicinales antes de construir Hampi Yura, y cómo ese conocimiento se refleja en la aplicación. Responde al punto 3 de la asignación: estudiar los lineamientos del MSP e investigar información complementaria con apoyo de IA.
 
 ## Fuentes
 
@@ -34,7 +34,7 @@ Los lineamientos buscan un diálogo entre la medicina ancestral de los pueblos y
 - **Cercas:** viva, con material natural, con material reciclado, con material metálico o con material de construcción convencional.
 - **Bodega:** debe ser segura, seca y con luz natural, para herramientas, semillas, abonos y plantas empacadas.
 
-## Cómo se refleja en Nexo
+## Cómo se refleja en Hampi Yura
 
 | Lineamiento | En la aplicación | Dónde |
 | --- | --- | --- |

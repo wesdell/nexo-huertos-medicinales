@@ -1,6 +1,6 @@
 # Reunión con la Ing. Sandra Sánchez (MSP) · 06/11/2026
 
-Resumen de lo acordado con la clienta y cómo lo integra Nexo v2.0.0. La reunión la tuvo otro grupo del curso con la misma clienta; se tomó lo que aplica a este proyecto.
+Resumen de lo acordado con la clienta y cómo lo integra Hampi Yura v2.0.0. La reunión la tuvo otro grupo del curso con la misma clienta; se tomó lo que aplica a este proyecto.
 
 ## Objetivo
 
@@ -8,7 +8,7 @@ El MSP quiere atender enfermedades leves con plantas medicinales y reducir el us
 
 ## Trazabilidad: acuerdo → implementación
 
-| Acuerdo de la reunión | Cómo quedó en Nexo | HU |
+| Acuerdo de la reunión | Cómo quedó en Hampi Yura | HU |
 |---|---|---|
 | Roles: técnico del MSP, responsable, invitado sin login y administrador técnico | Tres cuentas (`RESPONSABLE`, `TECNICO_MSP`, `ADMIN`) y una parte pública sin login | HU-002, HU-049, HU-051 |
 | Los voluntarios no tienen cuenta; el responsable los agrega o los marca inactivos | Modelo `Voluntario` sin cuenta; «Marcar inactivo» en vez de borrar | HU-040 |
@@ -34,7 +34,7 @@ El MSP quiere atender enfermedades leves con plantas medicinales y reducir el us
 | Validaciones mínimas (no más de 24 horas por día); principio de confianza | Tope de 24 h por voluntario y día sumando todos sus huertos | HU-044 |
 | Invitado: un huerto específico o estadísticas, por ejemplo huertos por provincia | Mapa, ficha pública y estadísticas | HU-049 |
 | Administrador técnico: respaldos, base de datos y soporte | Panel de estado, respaldo con `pg_dump` y cuentas de técnicos | HU-051 |
-| v1: que la gente cree su huerto, siembre sus primeras plantas y aprenda el saber ancestral; foro y espejo pueden ser simples | Todo eso, y además foro moderado, espejo digital, cosecha y postcosecha | — |
+| v1.0.0: que la gente cree su huerto, siembre sus primeras plantas y aprenda el saber ancestral; foro y espejo pueden ser simples | Todo eso, y además foro moderado, espejo digital, cosecha y postcosecha | — |
 
 ## Pendientes que nos tocaban: propuesta del equipo
 

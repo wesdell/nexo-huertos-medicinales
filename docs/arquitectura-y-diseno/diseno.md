@@ -64,47 +64,47 @@ flowchart TB
 - Sin sesión, cualquier ruta protegida redirige a `/login` (HU-002).
 - Un voluntario sin comunidad ve en Inicio una tarjeta grande «Crea o únete a una comunidad»; las demás secciones del huerto muestran un estado vacío que lo explica.
 - Las acciones de edición del huerto y de la comunidad solo aparecen para el **responsable**; «Retirar» en el foro solo para el **moderador**. El servidor igualmente verifica cada permiso.
-- **Móvil (v1):** barra inferior con 4 destinos: Inicio, Mi huerto, **Registrar** y Huerto virtual. **Escritorio:** menú lateral con los mismos destinos. Las secciones de v2 y v3 se suman al menú cuando existan.
+- **Móvil (v1.0.0):** barra inferior con 4 destinos: Inicio, Mi huerto, **Registrar** y Huerto virtual. **Escritorio:** menú lateral con los mismos destinos. Las demás secciones se suman al menú en v2.0.0. Después de la release v2.0.0, el celular usa solo el menú desplegable de arriba, sin barra inferior.
 
-El diagrama muestra el mapa completo de las tres versiones; la columna «Versión» del inventario indica cuándo llega cada pantalla.
+El diagrama muestra el mapa completo; la columna «Versión» del inventario indica en qué versión llega cada pantalla (lo que se había planeado para una tercera versión se integró en v2.0.0).
 
 ## 4. Inventario de pantallas
 
 | # | Pantalla | Ruta | Historia | Quién | Versión | Estados a diseñar |
 |---|---|---|---|---|:-:|---|
-| 1 | Registro | `/registro` | 001, 036 | Sin sesión | v1 | Campos obligatorios, correo inválido o repetido, contraseña corta, fecha inválida, consentimiento sin marcar, éxito |
-| 2 | Inicio de sesión | `/login` | 002 | Sin sesión | v1 | Campos vacíos, credenciales incorrectas (mensaje genérico) |
-| 3 | Política de privacidad | `/privacidad` | 036 | Todos | v1 | Solo lectura |
-| 4 | Inicio | `/` | 002, 017, 030 | Con sesión | v1 | Sin comunidad; con comunidad (recomendación del día, puntos, consejos) |
-| 5 | Crear comunidad | `/comunidad/nueva` | 004 | Voluntario | v1 | Campos faltantes, contacto inválido |
-| 6 | Ficha de comunidad | `/comunidad/:id` | 007 | Con sesión | v2 | Sin miembros adicionales; no encontrada |
-| 7 | Editar comunidad | `/comunidad/:id/editar` | 005 | Responsable | v2 | Ranking de solo lectura; sin permiso |
-| 8 | Agregar miembros | `/comunidad/:id/miembros` | 006 | Responsable | v2 | No registrado; ya es miembro |
-| 9 | Mi huerto: ubicación y plantas | `/huerto` | 010, 014 | Responsable | v1 | Provincia → parroquia, ubicación del navegador o manual, permiso denegado; plantas vacías y campos obligatorios. El mapa y las fotos llegan en v2 |
-| 10 | Huerto · Diseño | `/huerto/diseno` | 011 | Responsable | v2 | Sin selección; tipo sin variante |
-| 11 | Huerto · Cerca | `/huerto/cerca` | 012 | Responsable | v2 | Sin selección |
-| 12 | Huerto · Recursos | `/huerto/recursos` | 013 | Responsable | v2 | Área inválida; falta suelo, agua o abono |
-| 13 | Huerto · Bodega | `/huerto/bodega` | 015 | Responsable | v3 | Sin espacios; falta descripción |
-| 14 | **Huerto virtual** | `/huerto/virtual` | 016 | Miembro | v1 | Sin actividades; sin plantas; progreso |
-| 15 | Calendario lunar mensual | `/lunar` | 017 | Con sesión | v2 | Fase no disponible. En v1 la fase del día se muestra en Inicio |
-| 16 | **Registrar actividad** | `/actividades/nueva` | 018, 021, 023, 025 (v1); 019–027 | Miembro | v1 | Errores por campo; **diálogo de advertencias**; puntos. Los demás tipos llegan en v2 |
-| 17 | Calendario de actividades | `/actividades` | 029 | Miembro | v3 | Sin actividades |
-| 18 | Historia visual de la planta | `/plantas/:id/historia` | 028 | Miembro | v3 | Sin archivos; archivo inválido |
-| 19 | Mi progreso | `/progreso` | 033, 034 | Con sesión | v3 | Sin progreso (cero puntos, aprendiz) |
-| 20 | Insignias | `/progreso/insignias` | 031 | Con sesión | v3 | Todas bloqueadas con su condición |
-| 21 | Misiones | `/progreso/misiones` | 032 | Con sesión | v3 | Pendiente, en progreso, completada |
-| 22 | Ranking | `/ranking` | 035 | Con sesión | v2 | Sin comunidades; comunidad propia destacada |
-| 23 | Foro | `/foro` | 008, 009 | Con sesión | v3 | Sin aportes; aporte vacío; vista del moderador |
-| 24 | Perfil | `/perfil` | 003 | Con sesión | v2 | Campos de solo lectura (nivel y talentos) |
+| 1 | Registro | `/registro` | 001, 036 | Sin sesión | v1.0.0 | Campos obligatorios, correo inválido o repetido, contraseña corta, fecha inválida, consentimiento sin marcar, éxito |
+| 2 | Inicio de sesión | `/login` | 002 | Sin sesión | v1.0.0 | Campos vacíos, credenciales incorrectas (mensaje genérico) |
+| 3 | Política de privacidad | `/privacidad` | 036 | Todos | v1.0.0 | Solo lectura |
+| 4 | Inicio | `/` | 002, 017, 030 | Con sesión | v1.0.0 | Sin comunidad; con comunidad (recomendación del día, puntos, consejos) |
+| 5 | Crear comunidad | `/comunidad/nueva` | 004 | Voluntario | v1.0.0 | Campos faltantes, contacto inválido |
+| 6 | Ficha de comunidad | `/comunidad/:id` | 007 | Con sesión | v2.0.0 | Sin miembros adicionales; no encontrada |
+| 7 | Editar comunidad | `/comunidad/:id/editar` | 005 | Responsable | v2.0.0 | Ranking de solo lectura; sin permiso |
+| 8 | Agregar miembros | `/comunidad/:id/miembros` | 006 | Responsable | v2.0.0 | No registrado; ya es miembro |
+| 9 | Mi huerto: ubicación y plantas | `/huerto` | 010, 014 | Responsable | v1.0.0 | Provincia → parroquia, ubicación del navegador o manual, permiso denegado; plantas vacías y campos obligatorios. El mapa y las fotos llegan en v2.0.0 |
+| 10 | Huerto · Diseño | `/huerto/diseno` | 011 | Responsable | v2.0.0 | Sin selección; tipo sin variante |
+| 11 | Huerto · Cerca | `/huerto/cerca` | 012 | Responsable | v2.0.0 | Sin selección |
+| 12 | Huerto · Recursos | `/huerto/recursos` | 013 | Responsable | v2.0.0 | Área inválida; falta suelo, agua o abono |
+| 13 | Huerto · Bodega | `/huerto/bodega` | 015 | Responsable | v2.0.0 | Sin espacios; falta descripción |
+| 14 | **Huerto virtual** | `/huerto/virtual` | 016 | Miembro | v1.0.0 | Sin actividades; sin plantas; progreso |
+| 15 | Calendario lunar mensual | `/lunar` | 017 | Con sesión | v2.0.0 | Fase no disponible. En v1.0.0 la fase del día se muestra en Inicio |
+| 16 | **Registrar actividad** | `/actividades/nueva` | 018, 021, 023, 025 (v1.0.0); 019–027 | Miembro | v1.0.0 | Errores por campo; **diálogo de advertencias**; puntos. Los demás tipos llegan en v2.0.0 |
+| 17 | Calendario de actividades | `/actividades` | 029 | Miembro | v2.0.0 | Sin actividades |
+| 18 | Historia visual de la planta | `/plantas/:id/historia` | 028 | Miembro | v2.0.0 | Sin archivos; archivo inválido |
+| 19 | Mi progreso | `/progreso` | 033, 034 | Con sesión | v2.0.0 | Sin progreso (cero puntos, aprendiz) |
+| 20 | Insignias | `/progreso/insignias` | 031 | Con sesión | v2.0.0 | Todas bloqueadas con su condición |
+| 21 | Misiones | `/progreso/misiones` | 032 | Con sesión | v2.0.0 | Pendiente, en progreso, completada |
+| 22 | Ranking | `/ranking` | 035 | Con sesión | v2.0.0 | Sin comunidades; comunidad propia destacada |
+| 23 | Foro | `/foro` (dentro del panel: `/panel/foro`) | 008, 009 | Con sesión | v2.0.0 | Sin aportes; aporte vacío; vista del moderador |
+| 24 | Perfil | `/perfil` | 003 | Con sesión | v2.0.0 | Campos de solo lectura (nivel y talentos) |
 
 ## 5. Interfaces
 
-Las pantallas de v1 están en dos lugares, en lugar de wireframes de baja fidelidad:
+Las pantallas de v1.0.0 están en dos lugares, en lugar de wireframes de baja fidelidad:
 
 - **Figma:** [Nexo — MVP v1](https://www.figma.com/design/5lN9PIqZZV9XJsqGy1yaiI), con variables, estilos, componentes y las 6 pantallas móviles (390 px). Las pantallas de escritorio (1440 px) están pendientes.
 - **Capturas de la app real** en móvil y escritorio: [`docs/capturas/`](../capturas/).
 
-Las pantallas de v2 y v3 se diseñan en Figma al empezar cada versión.
+Las pantallas de v2.0.0 están en las capturas de la app real; Figma tiene las de v1.0.0.
 
 ## 6. Huerto virtual: especificación visual
 
@@ -121,7 +121,7 @@ Las pantallas de v2 y v3 se diseñan en Figma al empezar cada versión.
 - **Diseño de la parcela:** una tarjeta por planta (2 columnas en móvil, 4 en escritorio) con el dibujo de su etapa, el nombre común y el nombre de la etapa en texto.
 - **Barra superior:** porcentaje del huerto con `ProgressBar` (valor numérico siempre visible).
 - **Transición («brotar»):** tras registrar una actividad, la planta trabajada muestra 600 ms el dibujo de su etapa anterior y luego la nueva etapa entra con un salto breve (520 ms). Con `prefers-reduced-motion` se cambia sin animación. Detalle en `DESIGN.md`.
-- **Etapas:** v1 ya dibuja las 7; las etapas 5 y 6 se alcanzan cuando existan el secado y el empaquetado (v2).
+- **Etapas:** v1.0.0 ya dibuja las 7; las etapas 5 y 6 se alcanzan cuando existan el secado y el empaquetado (v2.0.0).
 - **Estados:** *sin actividades* (todas en estado inicial, sin errores); *sin plantas* (parcela vacía con el mensaje «Registra tus plantas» y botón de acción).
 
 
@@ -141,11 +141,11 @@ Las pantallas de v2 y v3 se diseñan en Figma al empezar cada versión.
 | **Archivo inválido** | El cargador rechaza y explica el motivo (formato, tamaño o máximo de 5) antes de subir | 014, 028 |
 | **Carga** | Esqueletos en tono tierra; botones con texto «Guardando…» y deshabilitados | Todas |
 
-**Advertencias del diálogo.** En v1, `@nexo/shared` genera dos: fase lunar (`FASE_LUNAR`) y rocío, cuando se cosecha antes de las 8:00 (`ROCIO`). Las demás llegan con sus actividades en v2: espera de 15 días, falta de preparación, ritual previo, horario del ritual de gratitud (5:00 a 7:00) y duración del secado (10 a 15 días).
+**Advertencias del diálogo.** En v1.0.0, `@nexo/shared` genera dos: fase lunar (`FASE_LUNAR`) y rocío, cuando se cosecha antes de las 8:00 (`ROCIO`). Las demás llegan con sus actividades en v2.0.0: espera de 15 días, falta de preparación, ritual previo, horario del ritual de gratitud (5:00 a 7:00) y duración del secado (10 a 15 días).
 
 ## 8. Responsive y accesibilidad
 
-- **Móvil primero (360 px):** una columna, barra inferior de navegación, objetivos táctiles de 44 px como mínimo (botones y campos de 48 px), tablas convertidas en tarjetas.
+- **Móvil primero (360 px):** una columna, menú desplegable arriba, objetivos táctiles de 44 px como mínimo (botones y campos de 48 px), tablas convertidas en tarjetas.
 - **Escritorio (desde 768 px):** menú lateral, formularios en dos columnas cuando son largos, huerto virtual en 4 columnas.
 - **Accesibilidad:** foco visible en todos los elementos (`:focus-visible`), etiquetas en todos los campos, mensajes de error asociados al campo, `aria-live` en los toasts, contraste verificado, el color nunca es la única señal (la cualidad lleva texto «Caliente» o «Fría», la insignia bloqueada lleva su condición escrita), y animaciones desactivadas con `prefers-reduced-motion`.
 - **Idioma:** español; fechas se muestran `dd/mm/aaaa` y viajan como `AAAA-MM-DD`.

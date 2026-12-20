@@ -1,4 +1,4 @@
-# Cómo ejecutar Nexo en tu computadora
+# Cómo ejecutar Hampi Yura en tu computadora
 
 Esta guía sirve para Windows, macOS y Linux. No necesitas instalar Node.js ni PostgreSQL: Docker se encarga de todo.
 
@@ -58,7 +58,7 @@ La primera vez tarda unos minutos porque descarga imágenes e instala dependenci
 | Qué | Dirección |
 |---|---|
 | Aplicación | <http://localhost:5173> |
-| Bandeja de correos de prueba (Mailpit) | <http://localhost:8025> |
+| Bandeja de correos de prueba (Mailpit, solo en desarrollo) | <http://localhost:8025> |
 | Documentación de la API (Swagger) | <http://localhost:3000/api/docs> |
 
 La parte pública no necesita cuenta. Para entrar a los paneles usa las **cuentas de demostración** de tu archivo `.env`, todas con la contraseña `DEMO_PASSWORD`:
@@ -102,9 +102,10 @@ docker compose down -v
 | La página no carga en <http://localhost:5173> | La aplicación aún está arrancando | Espera un minuto y recarga; revisa la terminal |
 | `container nexo-huertos-nexo-backend-1 is unhealthy` | La base de datos tardó en arrancar | Ejecuta `docker compose up` otra vez |
 | Cambiaste código y no ves el cambio | La imagen no se reconstruyó | Ejecuta `docker compose up --build` |
-| La cuenta demo no entra | Cambiaste `.env` después de crear la base, o vienes de la v1 | Ejecuta `docker compose down -v` y luego `docker compose up --build` |
+| La cuenta demo no entra | Cambiaste `.env` después de crear la base, o vienes de la v1.0.0 | Ejecuta `docker compose down -v` y luego `docker compose up --build` |
 | No llega el correo con la contraseña | Mailpit no está corriendo | Revisa <http://localhost:8025>; ejecuta `docker compose up -d nexo-mail` |
 | `port is already allocated` en 8025 o 1025 | Otro Mailpit o servidor de correo local | Detén ese programa y repite el paso 4 |
+| Desplegada, no llega el correo con la contraseña | Falta el SMTP real en `.env` | Define `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM` (ver `.env.example`) y reinicia con `docker compose up -d` |
 
 ## Para quienes desarrollan
 
@@ -121,3 +122,8 @@ Los comandos de pruebas y el frontend con recarga en vivo están en el [README](
 | Revisar el estilo del código | `pnpm lint` |
 | Capturas de pantalla para presentar (con la app levantada) | `node e2e/capturas.mjs docs/capturas` |
 | Recorrido del flujo básico con capturas (sobre datos demo recién cargados) | `node e2e/capturas-flujo.mjs` |
+
+## Publicar en Internet
+
+Para desplegar en Railway (base de datos, API e interfaz, con correo real) sigue
+[desplegar-en-railway.md](desplegar-en-railway.md).

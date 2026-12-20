@@ -1,6 +1,102 @@
 # Changelog
 
-Todos los cambios importantes de Nexo se registran aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
+Todos los cambios importantes de Hampi Yura se registran aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
+
+## [Sin publicar] — correcciones de v2.0.0
+
+Correcciones sobre la release v2.0.0 para la entrega del 21/12/2026. No abren una versión nueva: el proyecto sigue en v2.0.0.
+
+### Cambiado
+
+- Solicitud de huerto: la altitud se calcula sola al marcar el punto, usar el GPS o escribir las coordenadas, con el servicio de elevación de Open-Meteo (solo se envían las coordenadas; `apps/frontend/src/altitud.ts`). Si no hay conexión, el campo queda para escribirla a mano y lo dice. La política de privacidad menciona este servicio.
+- Se quitan las ayudas «10 dígitos…» bajo Cédula y Celular (los mensajes de error conservan el ejemplo) y «Sirve para sugerir plantas.» bajo la altitud.
+- Las reglas del foro son una sección de los términos: la solicitud y el primer ingreso piden una sola casilla, «Acepto los términos y condiciones de Hampi Yura.», que acepta también las reglas del foro. La API sigue guardando las dos aceptaciones por separado (HU-057 y HU-058).
+- El foro ya no muestra el cuadro «Reglas de participación» con «Ver la versión completa»: las reglas están en Términos y condiciones. La casilla que se pide al publicar a una cuenta anterior enlaza a esa sección.
+- Fuentes: las tarjetas de saberes y la ficha de cada planta muestran solo el enlace «Fuente» (o «Fuente 1», «Fuente 2»), del mismo tamaño en todas, que abre la fuente en otra pestaña. La cita completa queda en el título del enlace y en su nombre accesible. Los lineamientos del MSP (2017) ahora tienen enlace al PDF oficial.
+- Nombres unificados: «Términos y condiciones» y «Política de privacidad» en el pie, en el título de cada página, en las casillas y en los mensajes (antes «Términos de uso», «Privacidad» y «Política de tratamiento de datos»).
+- Se quitan «Versión del …» de los términos y de la política, la nota «Proyecto académico de la materia Calidad de Software (EPN).» y el «(2017)» del subtítulo de Saberes.
+- El mes del calendario lunar empieza con mayúscula («Diciembre de 2026»).
+- El buscador del catálogo de plantas («Buscar por nombre») ya no muestra el texto de ejemplo «Ejemplo: manzanilla», en ningún idioma. Era el único buscador con texto de ejemplo.
+- Cabecera pública: a la derecha van primero «Ingresar», luego «Solicitar huerto» y al final la rueda «Idioma y tema», igual en los tres idiomas. En celular quedan «Menú» y la rueda, y dentro del menú «Ingresar» va antes de «Solicitar huerto».
+- El botón «Ingresar» lleva un ícono de usuario a la izquierda del texto (decorativo: el nombre accesible sigue siendo «Ingresar»), en la barra, en el menú de celular y en «Ingresa para responder» del foro. «Mi panel» usa el mismo ícono.
+- Menú del panel simétrico: «Registrar» ya no es un botón verde con más espacio debajo; tiene el mismo estilo que los demás enlaces del menú lateral y del menú de celular.
+- El foro se abre dentro del panel (`/panel/foro` y `/panel/foro/:id`) y conserva el menú lateral; antes «Foro» llevaba a la parte pública. Desde «Moderación del foro», «Ver en el foro» también abre dentro del panel.
+- Bloque de la cuenta del panel: separado del menú por una línea, con las iniciales en un círculo, el nombre y el rol, y «Cerrar sesión» con ícono y el mismo estilo que los enlaces del menú (antes un recuadro con texto verde).
+- Panel en el celular: una sola navegación. Se quita la barra inferior (Inicio, Actividades, Registrar, Voluntarios) y queda el botón «Menú» de arriba, que muestra todos los destinos y «Cerrar sesión». «Menú» va antes de la rueda, como en la cabecera pública, y la página ya no reserva espacio abajo para la barra.
+- Actividades: «Empezar un ciclo con la planta» queda simétrico. El selector y el botón «Empezar ciclo» van en la misma fila y con el mismo alto, y la ayuda y el error van debajo del selector sin mover el botón. En celular el botón va al final, a todo el ancho. `Selector` acepta un botón al lado (`accion`).
+- Panel del técnico del MSP: «Estadísticas» se abre dentro del panel (`/panel/estadisticas`) y conserva el menú lateral, como el foro; ahí no aparece la invitación «Solicita el primero». Ningún destino del menú del panel saca a la parte pública (lo revisa la prueba e2e del técnico).
+- «Moderación del foro» ya no muestra la frase «Aportes reportados por la comunidad. Revisa las reglas de participación.» bajo el título.
+- Estado del sistema (administrador): se quita «Versión 2.0.0 · en línea desde…», el aviso de Mailpit y «(SQL de PostgreSQL)» del texto del respaldo. Las filas de cada tabla se cuentan exactas (antes eran estimaciones de PostgreSQL que podían marcar 0).
+- Correo configurable para el despliegue: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM` en `.env` (Docker Compose las pasa a la API). Sin ellas, los correos siguen yendo a Mailpit en desarrollo.
+- Revisión de las traducciones: en kichwa, «Mapa» pasa a «Pampa rikuchik» (como «Mapa de huertos» en el resto del diccionario), «Pala» a «Lampa», «Foto:» a «Siqi:», «Parroquia» a «Llakta» y las fechas de los cuatro raymi usan los meses kichwa; el aviso «La nueva contraseña debe tener al menos 8 caracteres.» ya se traduce. Los enlaces de la barra pública son un poco más compactos (mismo diseño en los tres idiomas) para que el kichwa quepa sin partirse. Una prueba unitaria nueva falla si una traducción al inglés o al kichwa queda igual al español sin estar en la lista de excepciones (nombres propios, siglas y términos por revisar).
+- Pie de página centrado y simétrico: los tres enlaces en una fila y la descripción debajo, igual en los tres idiomas, en claro y oscuro y en celular.
+- La aplicación se llama **Hampi Yura** («planta medicinal» en kichwa). **Nexo** queda como el nombre de la empresa que la desarrolla. Cambian la cabecera, el pie, el título de la página, el logo, los correos, el título de la API en Swagger y la documentación. Los identificadores internos (`@nexo/shared`, servicios `nexo-*` de Docker, cuentas `@nexo.test`) se mantienen.
+- Los iconos del menú público aparecen desde 1600 px, porque el nombre nuevo es más largo y la cabecera se desbordaba 4 px a 1536 px.
+- `docs/arquitectura-y-diseno/arquitectura.md` describe la arquitectura construida en v2.0.0 (antes describía v1.0.0).
+- `docs/herramientas-y-tecnologias/herramientas-y-tecnologias.md` actualiza los estados, las versiones y los servicios.
+
+### Agregado
+
+- Preparación para desplegar en Railway: guía `docs/desplegar-en-railway.md`, `apps/backend/railway.json` y `apps/frontend/railway.json` (Dockerfile y verificación de salud), el frontend usa el puerto `PORT` y acepta el dominio público en `vite preview`, `HOST` para escuchar por IPv6, `TRUST_PROXY` acepta un número de saltos, `SEED_DEMO=false` crea solo el administrador y el técnico, y `PG_VERSION` elige la versión de `pg_dump`/`psql` de la imagen. `.env.example` documenta también `DATABASE_URL` y `API_PROXY`.
+- Estado del sistema (administrador): «Enviar correo de prueba» comprueba el servidor de correo y dice a qué servidor fue el correo o por qué falló (usuario o contraseña rechazados, sin conexión, remitente no permitido). Si va a Mailpit, avisa que no sale a Internet.
+- Los correos se envían en texto plano y HTML (la contraseña temporal resaltada y el enlace se puede tocar). README y `.env.example` explican cómo enviar a cualquier dominio con un proveedor transaccional (Brevo o Resend) y SPF/DKIM, y los límites de Gmail.
+- La contraseña del correo también se lee de `SMTP_PASSWORD` si falta `SMTP_PASS` (con un aviso en los registros), y se avisa si hay `SMTP_USER` sin contraseña.
+- La API escribe en sus registros qué servidor de correo usa al iniciar y el resultado de cada envío con su causa. Si falta `SMTP_FROM`, el remitente es `SMTP_USER` (muchos proveedores, como Gmail, solo permiten ese).
+- «Restaurar respaldo» en Estado del sistema (RNF-006): el administrador sube el .sql de «Descargar respaldo», confirma en un diálogo que avisa que se reemplazan todos los datos y marca que ya descargó un respaldo de los actuales. La API (`POST /api/admin/restaurar`, solo ADMIN) revisa que sea un volcado de Hampi Yura sin órdenes peligrosas de psql ni `PROGRAM`, lo aplica con psql en una sola transacción, aplica las migraciones pendientes y lo registra en la bitácora («Restauró un respaldo de la base de datos»). Una prueba de API nueva.
+- Foto real de cada planta en el catálogo y en la ficha (42 de 44): fotos con licencia libre de Wikimedia Commons, revisadas por especie y guardadas en el proyecto (`apps/frontend/public/plantas/`, WebP de 800 px) para no depender de internet. La ficha muestra el autor, la licencia y el enlace al original; todas tienen texto alternativo. Matico y Escancel siguen con el ícono porque no hay foto libre en la que la especie sea segura. Si el MSP sube una foto propia, se usa esa. Créditos en `docs/creditos-de-imagenes.md`.
+- Rueda «Idioma y tema»: un ícono arriba a la derecha en la cabecera pública, en la pantalla de ingreso, en la cabecera del panel en celular y junto al logo del menú lateral en escritorio (nombre accesible «Idioma y tema»). Abre un panel para elegir el idioma (Español, English o Kichwa) y el tema claro u oscuro. Ambas elecciones se guardan en el navegador; sin elección, el tema sigue al sistema operativo. Reemplaza al selector de idioma, que decía «Runa shimi (Kichwa)».
+- Tema oscuro en todas las pantallas de los cuatro perfiles: los mismos colores de la marca con valores para fondo oscuro (`styles.css`), contraste WCAG AA revisado con axe en todas las pantallas (RNF-004).
+- Prueba e2e de la rueda (idiomas, tema guardado y axe en oscuro) y dos criterios nuevos en `e2e/rnf-interfaz.mjs`.
+- Requisitos de calidad ISO/IEC 25010 (`docs/requisitos-de-calidad/requisitos-de-calidad.md`) y requisitos no funcionales RNF-001 a RNF-017 (`requisitos-no-funcionales.md`).
+- Matriz de trazabilidad (`docs/trazabilidad.md`).
+- Casos de prueba P-026 a P-052: historias que no tenían caso (HU-011 a HU-013, HU-015, HU-016, HU-017, HU-029, HU-031, HU-032, HU-034 y HU-050) y un caso por cada requisito no funcional.
+- Cinco pruebas de API (datos del huerto, bodega, puntos y misiones, registro centralizado y ficha pública de la planta) y una prueba unitaria de `hoyEcuador`.
+- Scripts de verificación de los RNF: `apps/backend/test/rnf.verificacion.mjs` (API) y `e2e/rnf-interfaz.mjs` (interfaz en cinco anchos, zoom 200 % y axe en todas las pantallas).
+- `docs/generar-docx.py` llena las dos ejecuciones de la plantilla y acepta casos de requisitos no funcionales.
+- Historias HU-057 a HU-059 (retroalimentación de v1.0.0) y sus casos P-053 a P-055.
+- Términos y condiciones (HU-057): página pública `/terminos`, versión guardada al aceptar, casillas obligatorias en la solicitud de huerto y en el primer ingreso, y aceptación en `/panel/terminos` para las cuentas anteriores a la versión vigente (`POST /api/auth/aceptaciones`). El panel no abre sin aceptar la versión vigente.
+- Reglas del foro al registrarse (HU-058): se aceptan una vez en la solicitud o en el primer ingreso; quien no las aceptó las acepta al publicar su primer aporte. Al retirar un aporte, el moderador elige la regla incumplida y el aviso la cita.
+- Huerto virtual con tipo, cerca y plantas (HU-059): el huerto virtual y la ficha pública dibujan el fondo según el tipo de huerto y la cerca registrada, con una leyenda en texto para lectores de pantalla.
+- Migración `20261219000000_terminos_y_reglas_foro` (columnas de aceptación en `usuarios` y `solicitudes_huerto`, y regla incumplida en `aportes`). En los datos demo, `ambato@nexo.test` representa una cuenta anterior que aún no aceptó los términos.
+- README «Para desarrolladores» (requisitos, instalación, estructura del código, pruebas y cómo contribuir), scripts `pnpm format` y `pnpm format:check` y paso de formato en CI.
+- Cuatro pruebas unitarias, cuatro de API y un flujo de interfaz para HU-057 a HU-059.
+- Bitácora de decisiones (RNF-010): cada aprobación, rechazo, cambio del catálogo, de un huerto o de una cuenta, restablecimiento de contraseña y moderación del foro guarda quién la hizo, cuándo, el registro, el huerto y el motivo. El técnico del MSP y el administrador la consultan en «Bitácora» (`/panel/bitacora`, `GET /api/msp/auditoria`) con filtros por huerto, persona, acción y fecha. Un disparador de PostgreSQL impide editarla, borrarla o vaciarla. Migración `20261218000000_bitacora_y_novedades`; los datos demo incluyen las revisiones históricas.
+- Aviso «Novedades desde tu último ingreso» en el panel del responsable (RNF-003): puntos ganados, evidencias revisadas con el motivo del rechazo, insignias nuevas y voluntarios que sumaron puntos, hasta que pulsa «Entendido» (`GET` y `POST /api/huertos/:id/novedades`).
+- Pruebas de API P-038 (novedades) y P-045 (bitácora), y pasos e2e que abren la bitácora y ven el aviso de novedades.
+
+### Corregido
+
+- «Restaurar respaldo»: un archivo cortado a mitad de los datos de una tabla se restauraba a medias (psql termina el COPY al llegar al final sin error y la transacción se confirmaba), por ejemplo con la tabla de usuarios vacía. Ahora se exige la marca final de pg_dump y se rechaza sin tocar la base. La prueba de API corta el respaldo en cuatro puntos.
+- Formularios: después de un error, cada tecla quitaba el foco del campo y la página subía al aviso «Revisa estos datos», así que había que escribir y borrar carácter por carácter. El aviso ahora recibe el foco solo al enviar el formulario (`ResumenErrores` en `ui.tsx`). Prueba e2e nueva que escribe y borra seguido.
+- Al abrir una página desde el pie o desde cualquier enlace, la página nueva empieza arriba (antes se abría a la altura de la página anterior). Un enlace con ancla, como `/terminos#reglas-foro`, baja hasta su sección y el botón «Atrás» no mueve la vista (`apps/frontend/src/desplazamiento.tsx`, prueba e2e nueva).
+- El enlace del ranking decía «Cómo se calcula»; ahora dice «Cómo funcionan los puntos», igual que el pie, y lleva a la misma página `/puntos`.
+- El pie de página es más delgado (unos 97 px en escritorio, antes unos 140 px), con los enlaces de 44 px de alto.
+- El texto del pie dice solo «© 2026 Hampi Yura · Nexo», igual en los tres idiomas (antes «Hampi Yura · Huertos medicinales comunitarios con el Ministerio de Salud Pública del Ecuador. Un producto de Nexo.»).
+- El README indicaba conteos de pruebas y de historias de la entrega anterior.
+- Los mensajes de validación de la API salen siempre en español y uno por campo: antes, un campo vacío podía recibir «nombreResponsable must be shorter than or equal to 120 characters». La regla elegida es la más útil (obligatorio, luego tipo de dato, luego la regla propia) en `apps/backend/src/errores.ts` (RNF-002).
+- El kichwa traduce la navegación de los tres roles y las acciones principales. Las 50 traducciones nuevas están marcadas «qu: por revisar» en `traducciones.ts` hasta que las revise una persona hablante.
+- El traductor ya no cambia datos de la base: el patrón general «{t} de {n}» convertía «Huerto de las Abuelas de Paute» en «Garden – las Abuelas de Paute».
+- La ficha de la planta dice «En 1 huerto» en singular, y la ficha y «Saberes» muestran arriba el aviso «Esta información es educativa y no reemplaza la consulta con un profesional de salud…», traducido (RNF-017).
+- `.env.example` documenta `CORS_ORIGIN`, `PORT`, `SMTP_FROM`, `SMTP_HOST`, `SMTP_PORT` y `UPLOADS_DIR` (RNF-012), y la configuración de diseño de `.impeccable` usa el nombre Hampi Yura.
+- Seguridad (RNF-009): la sesión dura 8 horas (antes 7 días); tras 5 intentos fallidos con el mismo correo, o 20 desde el mismo origen, el ingreso se bloquea 15 minutos con un aviso; la API envía las cabeceras de `helmet`, ya no expone `X-Powered-By` y CORS solo acepta `CORS_ORIGIN` o `APP_URL`.
+- Un huerto inexistente responde 403, igual que uno ajeno, para no revelar si existe (RNF-007).
+- Las fotos y videos se revisan por su firma (primeros bytes): un archivo de texto con nombre «.png» se rechaza (RNF-008).
+- `/api/salud` revisa la base de datos y responde 503 si no contesta; los servicios de Docker Compose se reinician solos (RNF-006).
+- Los mensajes de la solicitud de huerto dicen la regla y un ejemplo, y son los mismos en la interfaz y en la API (`MENSAJES_SOLICITUD` en `@nexo/shared`) (RNF-002).
+- El foro, las evidencias, las solicitudes y el registro centralizado aceptan `?pagina=N&porPagina=M` (RNF-015).
+- La cédula y el celular siguen el formato de Ecuador en la solicitud, en los voluntarios y en el cambio de responsable, en la interfaz y en la API: cada mensaje dice qué regla falla (longitud, provincia, tercer dígito, dígito verificador o teléfono fijo), el campo solo admite dígitos, se revisa al salir de él y el celular acepta «+593» y se guarda como 09xxxxxxxx. El cambio de responsable del MSP antes solo contaba 10 dígitos.
+- Los campos de una misma fila quedan alineados: la ayuda va debajo del campo en lugar de empujarlo hacia abajo. El borde al pasar el mouse es verde suave, para que no parezca otro estilo de campo.
+- Todo el código queda formateado con Prettier (antes 29 archivos sin formato) y con comentarios de cabecera en los módulos (RNF-011).
+- Días del calendario lunar, logo de la cabecera, casillas y botones del mapa con zona táctil de 44 px; sin desbordes a 768 px en «Misiones y puntos» ni en el catálogo del MSP (RNF-004, RNF-014).
+- La matriz de trazabilidad y los casos P-001, P-002, P-008, P-024 y P-033 ahora citan las mismas historias en ambos lados.
+- La longitud mínima de la contraseña citaba HU-001, que fue reemplazada; ahora cita HU-039.
+- La ficha pública de una planta (`/plantas/:id`) quedaba en blanco: la API no enviaba sus fuentes (HU-056).
+- Registrar un paso de noche se rechazaba con «La fecha no puede ser futura» cuando el navegador no estaba en la hora de Ecuador. La fecha de hoy se calcula ahora con `hoyEcuador()` de `@nexo/shared` en la API, el formulario y el calendario lunar (HU-044).
+- En kichwa la interfaz quedaba mezclada con español: solo la navegación tenía kichwa (102 de 1.129 textos). Ahora están en kichwa los textos de todas las pantallas de los cuatro perfiles (público, responsable, técnico del MSP y administrador) en `apps/frontend/src/traducciones-kichwa.ts`, marcados «por revisar» hasta que los revise una persona hablante (RNF-004). Los datos que vienen de la base (nombres y usos de las plantas, saberes, aportes del foro, nombres de huertos, personas y lugares) siguen en español, igual que en inglés.
+- Las fechas en kichwa usan los meses kichwa («19 kapak killa 2026»); antes el navegador las escribía en español. El calendario de «Saberes» usa también los días de la semana en kichwa.
+- Textos armados en el código que no se traducían en ningún idioma: subtítulo de la ficha del huerto, aviso de novedades, voluntarios que sumaron puntos, detalles de la bitácora, «Ranking en piso», «Segundo intento (50 %)», «Clave temporal» y el texto alternativo de las fotos de evidencia («Preparación de la tierra de Cedrón» se traducía a medias).
+- El traductor prueba primero el patrón más específico y el corte más largo, y traduce las palabras que el código pasa a minúsculas («luna creciente», «aprendiz»).
+- La barra superior pública es igual en español, inglés y kichwa, en escritorio y en celular: los mismos enlaces, botones y tamaños. Para que el kichwa quepa en una fila a 1280 px, los nombres del menú son más cortos («Mapa», «Yupay», «Yachay», «Rimay», «Akllana»; por revisar). Por debajo de 400 px el botón «Menú» muestra solo su icono en los tres idiomas.
 
 ## [2.0.0] · 2026-12-05
 
@@ -35,13 +131,13 @@ Versión para la entrega del 21/12/2026. Reúne el modelo acordado con el MSP (d
 
 Versión completa con el modelo acordado con el MSP en la reunión del 06/11/2026.
 
-#### Cambiado (incompatible con v1)
+#### Cambiado (incompatible con v1.0.0)
 
 - Ya no hay auto-registro ni comunidades libres: el público **solicita un huerto** y el **técnico del MSP** lo aprueba; la cuenta del responsable y su contraseña temporal llegan por correo y deben cambiarse en el primer ingreso (HU-037 a HU-039).
 - Roles `RESPONSABLE`, `TECNICO_MSP` y `ADMIN`. Los voluntarios no tienen cuenta: los registra el responsable (HU-040).
 - Las plantas pasan a un **catálogo global** del MSP filtrado por altitud (HU-042, HU-043).
 - Los puntos son **por hora trabajada** y se otorgan cuando el MSP **valida la evidencia** (HU-045).
-- La migración `20261109000000_modelo_msp` reemplaza las tablas de v1; los datos demo se vuelven a cargar.
+- La migración `20261109000000_modelo_msp` reemplaza las tablas de v1.0.0; los datos demo se vuelven a cargar.
 
 #### Agregado
 

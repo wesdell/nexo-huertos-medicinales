@@ -1,286 +1,341 @@
-# Arquitectura
+# Arquitectura · Hampi Yura v2.0.0
+
+Hampi Yura es el producto; Nexo es la empresa que lo desarrolla. Este documento describe la arquitectura **tal como está construida en v2.0.0** (con el modelo acordado con el MSP el 06/11/2026). Los diagramas también están como fuentes Mermaid en [`diagramas/`](diagramas/).
 
 ## 1. Visión general
 
-**Arquitectura Cliente-Servidor desacoplada (SPA + API REST)** con backend modular en capas, dentro de un monorepo en contenedores Docker Compose.
+**Arquitectura cliente-servidor desacoplada (SPA + API REST)**, con un monorepo pnpm de tres paquetes y despliegue en contenedores con Docker Compose.
 
-Este documento describe la arquitectura objetivo de las tres versiones. Lo que ya existe en v1.0.0 se indica en cada sección.
+| Paquete | Tecnología | Responsabilidad |
+| --- | --- | --- |
+| `apps/frontend` | React 19, Vite 7, Tailwind 4, React Router 7, Leaflet | Vista: parte pública, paneles por rol, idiomas e interacción |
+| `apps/backend` | NestJS 11, Prisma 6, PostgreSQL 16 | Controlador y modelo: API REST bajo `/api`, autenticación, autorización, persistencia, correo y archivos |
+| `packages/shared` (`@nexo/shared`) | TypeScript puro | Reglas de dominio que usan el frontend y el backend: 13 pasos, validaciones, puntos, niveles, misiones, ranking, fase lunar, catálogos y fuentes |
 
-> **Estado en v2.0.0 (09/11/2026).** La arquitectura objetivo está completa, con el modelo acordado con el MSP ([reunión](../reunion-msp-2026-11-06.md)):
->
-> - **Contenedores:** PostgreSQL 16, API NestJS, SPA React y **Mailpit** (SMTP de prueba, bandeja en el puerto 8025). Las evidencias se guardan en el volumen `uploads` y se sirven en `/api/archivos/`.
-> - **API, un archivo por dominio:** `auth.ts` (JWT, `AuthGuard` con roles y clave temporal), `publico.ts` (solicitud, mapa, ficha, ranking, estadísticas, catálogo), `huertos.ts` (responsable: voluntarios, plantas, ciclos, actividades multipart, bodega, producción), `msp.ts` (técnico: solicitudes, evidencias, catálogo, niveles, registro), `admin.ts` (estado, respaldo `pg_dump`, cuentas), `foro.ts`, `gamificacion.ts` (acreditación de puntos, niveles, ranking, misiones y espejo digital), `correo.ts` y `archivos.ts`.
-> - **Dominio en `@nexo/shared`:** `pasos.ts` (13 pasos y su orden), `actividades.ts` (validación de cada paso y de los participantes), `gamificacion.ts` (puntos por hora, niveles, talentos, ranking, misiones), `validaciones.ts` (cédula, celular, coordenadas, altitud), `catalogos.ts` y `lunar.ts`.
-> - **Flujo de puntos:** el responsable registra el paso con horas y evidencia → queda `PENDIENTE` → el técnico aprueba → en una transacción se crean los movimientos de puntos por voluntario, se actualizan los cachés, el nivel y el ranking. Si rechaza, el responsable tiene una segunda oportunidad al 50 %.
-> - **Roles:** `RESPONSABLE`, `TECNICO_MSP` y `ADMIN`; los voluntarios no tienen cuenta. El público usa `/api/publico/*` y `/api/foro` sin token.
->
-> Los diagramas de v2.0.0 (contenedores, modelo de datos, secuencia, despliegue, flujo básico y navegación por rol) están en [`diagramas/`](diagramas/) como fuentes Mermaid. Los diagramas de abajo describen la v1.
+Principios de diseño:
 
-Tres principios guían el diseño:
-
-1. **Las reglas del dominio viven en `@nexo/shared`** — validación de actividades, fase lunar, puntos y huerto virtual (v1); gamificación y ranking se suman en v2 y v3. Backend y frontend consumen el mismo paquete; el backend es la autoridad.
-2. **Advertir, confirmar y guardar** — las actividades fuera de la práctica recomendada generan advertencias que el usuario confirma; los errores de datos sí bloquean.
-3. **Lo derivado no se guarda** — el huerto virtual, el progreso de misiones y el ranking se calculan al consultar.
+1. **Las reglas del dominio viven en `@nexo/shared`.** El frontend las usa para avisar antes de enviar; el backend las vuelve a aplicar y es la autoridad.
+2. **Error bloquea, advertencia se confirma.** Un dato inválido devuelve 400 con los errores por campo; una práctica fuera de lo recomendado (fase lunar, altitud, horario) devuelve 409 y el usuario decide si guarda.
+3. **Los puntos solo existen después de la validación del MSP.** El responsable registra con evidencia; el técnico aprueba y, en una transacción, se crean los movimientos de puntos, los niveles y el ranking.
+4. **Lo derivado se calcula al consultar.** El huerto virtual, el progreso de las misiones y el ranking normalizado no se guardan aparte, para que nunca se desincronicen.
 
 ## 2. Diagrama de contenedores
 
 ```mermaid
 flowchart LR
-    U["Usuario<br/>voluntario, miembro,<br/>responsable o moderador"]
+    P["Público sin cuenta<br/>(invitado)"]
+    R["Responsable del huerto"]
+    T["Técnico del MSP"]
+    A["Administrador técnico"]
 
     subgraph DOCKER["Docker Compose (red interna)"]
-        FE["Frontend (Vista)<br/>React + Tailwind<br/>:5173"]
-        BE["Backend (Controlador + Modelo)<br/>NestJS API REST<br/>:3000, prefijo /api"]
-        DB[("PostgreSQL<br/>:5432")]
-        FS[/"Volumen uploads (v2)<br/>fotos y videos"/]
+        FE["nexo-frontend<br/>React 19 + Tailwind 4<br/>:5173"]
+        BE["nexo-backend<br/>NestJS 11, API REST<br/>:3000, prefijo /api"]
+        DB[("nexo-db<br/>PostgreSQL 16<br/>:5432")]
+        MAIL["nexo-mail<br/>Mailpit (SMTP de prueba)<br/>:1025 y bandeja :8025"]
+        FS[/"Volumen uploads<br/>fotos y videos de evidencia"/]
     end
 
     SH["@nexo/shared<br/>enums y reglas de dominio"]
+    OSM["OpenStreetMap<br/>mosaicos del mapa"]
+    ELEV["Open-Meteo<br/>altitud por coordenadas"]
 
-    U -->|HTTPS| FE
+    P & R & T & A -->|HTTP| FE
     FE -->|"JSON + JWT"| BE
+    FE -->|"mosaicos"| OSM
+    FE -->|"solo latitud y longitud"| ELEV
     BE -->|"Prisma (SQL)"| DB
-    BE -->|"lee y escribe archivos"| FS
-    FE -. "usa" .-> SH
-    BE -. "usa" .-> SH
+    BE -->|"SMTP: credenciales"| MAIL
+    BE -->|"guarda y sirve /api/archivos"| FS
+    FE -. usa .-> SH
+    BE -. usa .-> SH
 ```
 
-## 3. Arquitectura modular en capas
+## 3. Backend: dominios y capas
 
-Cada módulo de NestJS aplica tres capas internas:  
-**Controlador** (rutas HTTP, DTOs, guards)  
-**Servicio** (lógica de negocio, reglas del dominio, transacciones)  
-**Acceso a datos** (`PrismaService`). Los controladores nunca acceden directamente a la base de datos.
+El backend es un único `AppModule` de NestJS. Cada archivo de `apps/backend/src/` es un dominio con su **controlador** (rutas, DTO y guard de rol) y su **servicio** (reglas, transacciones y acceso a datos con `PrismaService`). Los controladores no acceden directamente a la base de datos.
+
+| Archivo | Ruta base | Rol que lo usa | Responsabilidad | HU |
+| --- | --- | --- | --- | --- |
+| `auth.ts` | `/api/auth` | Todos con cuenta | Ingreso con JWT, `AuthGuard` con roles, cuenta activa y contraseña temporal | HU-002, HU-039 |
+| `publico.ts` | `/api/publico` | Público | Solicitud de huerto, mapa, ficha, ranking, estadísticas y catálogo | HU-037, HU-048, HU-049 |
+| `geografia.ts` | `/api/provincias` | Público | Provincias y parroquias | HU-010 |
+| `huertos.ts` | `/api/huertos`, `/api/ciclos`, `/api/actividades` | `RESPONSABLE` | Datos del huerto, voluntarios, plantas, ciclos, actividades con archivos, bodega y producción | HU-011 a HU-015, HU-040 a HU-046, HU-055 |
+| `msp.ts` | `/api/msp` | `TECNICO_MSP` | Solicitudes, evidencias, catálogo, niveles, registro centralizado | HU-038, HU-041, HU-043, HU-045, HU-050 |
+| `admin.ts` | `/api/admin` | `ADMIN` | Estado del sistema, respaldo con `pg_dump` y cuentas de técnicos | HU-051 |
+| `foro.ts` | `/api/foro` | Público lee; con cuenta publica; `TECNICO_MSP` modera | Aportes, respuestas, reglas, reportes y moderación | HU-008, HU-009 |
+| `gamificacion.ts` | (servicio) | — | Acreditación de puntos, niveles, misiones, ranking y espejo digital | HU-016, HU-031, HU-032, HU-045, HU-047 |
+| `correo.ts` | (servicio) | — | Envío SMTP de claves temporales y avisos | HU-038 |
+| `archivos.ts` | `/api/archivos` | — | Validación de tipo, firma y tamaño, y almacenamiento de fotos y videos | HU-028 |
+| `bitacora.ts` | `/api/msp/auditoria` | `TECNICO_MSP`, `ADMIN` | Decorador `@Bitacora` e interceptor que registran cada decisión, y consulta de la bitácora con filtros (RNF-010) | — |
+| `errores.ts` | — | — | Mensajes de validación en español, uno por campo (RNF-002) | — |
+| `paginacion.ts` | — | — | `?pagina` y `porPagina` de los listados que crecen (RNF-015) | — |
+| `dto.ts` | — | — | DTO con `class-validator` | — |
+| `app.module.ts` | `/api/salud` | — | Composición de la app y estado del servicio | — |
 
 ```mermaid
 flowchart TB
-    subgraph NEST["apps/backend (NestJS)"]
-        AUTH["auth<br/>HU-001, HU-002"]
-        USU["usuarios<br/>HU-003, HU-034"]
-        COM["comunidades<br/>membresías<br/>HU-004 a HU-007"]
-        GEO["geografia<br/>provincias y parroquias<br/>HU-010"]
-        HUE["huertos<br/>HU-010 a HU-013, HU-016"]
-        PLA["plantas<br/>HU-014"]
-        BOD["bodega<br/>HU-015"]
-        LUN["calendario-lunar<br/>HU-017"]
-        ACT["actividades<br/>HU-018 a HU-027, HU-029"]
-        ARC["archivos<br/>HU-014, HU-028"]
-        GAM["gamificacion<br/>HU-030 a HU-033, HU-035"]
-        FOR["foro<br/>HU-008, HU-009"]
-        PRI["prisma<br/>PrismaService global"]
+    subgraph CTRL["Capa de controlador (rutas, DTO, AuthGuard)"]
+        C1["AuthController"]
+        C2["PublicoController"]
+        C3["HuertosController"]
+        C4["MspController"]
+        C5["AdminController"]
+        C6["ForoController"]
+        C7["GeografiaController"]
     end
-
-    COM --> USU
-    HUE --> COM
-    HUE --> GEO
-    PLA --> HUE
-    BOD --> HUE
-    ACT --> HUE
-    ACT --> PLA
-    ACT --> LUN
-    ACT --> ARC
-    ACT --> GAM
-    GAM --> USU
-    GAM --> COM
-    FOR --> USU
-    ACT --> PRI
-    GAM --> PRI
-    COM --> PRI
+    subgraph SERV["Capa de servicio (reglas y transacciones)"]
+        S1["AuthService"]
+        S2["PublicoService"]
+        S3["HuertosService"]
+        S4["MspService"]
+        S5["AdminService"]
+        S6["ForoService"]
+        G["GamificacionService"]
+        M["CorreoService"]
+    end
+    SH["@nexo/shared<br/>reglas de dominio"]
+    P["PrismaService"]
+    DB[("PostgreSQL")]
+    C1 --> S1
+    C2 --> S2
+    C3 --> S3
+    C4 --> S4
+    C5 --> S5
+    C6 --> S6
+    S3 --> G
+    S4 --> G
+    S4 --> M
+    S5 --> M
+    S2 & S3 & S4 & G -.-> SH
+    S1 & S2 & S3 & S4 & S5 & S6 & G --> P
+    P --> DB
 ```
 
-| Módulo | Responsabilidad | En v1.0.0 |
-|---|---|---|
-| `auth` | Registro, inicio y cierre de sesión; JWT; guards de rol y pertenencia | `auth.ts` |
-| `usuarios` | Perfil editable; nivel y talentos de solo lectura; progreso personal | v2 |
-| `comunidades` | Crear y editar comunidad; membresías; ficha con ranking | `comunidades.ts` (solo crear) |
-| `geografia` | Catálogo de provincias (con región) y parroquias | `comunidades.ts` (`GeografiaController`) |
-| `huertos` | Ubicación, diseño, cerca, recursos y huerto virtual derivado | `huertos.ts` (ubicación y huerto virtual) |
-| `plantas` | Plantas del huerto con información botánica y fotos | `huertos.ts` (sin fotos) |
-| `bodega` | Tres espacios: herramientas, semillas/plántulas y abonos | v3 |
-| `calendario-lunar` | Fase de una fecha o de un mes; actividades recomendadas por fase | `@nexo/shared` (fase del día) |
-| `actividades` | Un solo servicio para los 13 tipos: valida, guarda, adjunta archivos y dispara gamificación | `huertos.ts` (4 tipos) |
-| `archivos` | Validación y almacenamiento de fotos y videos | v2 |
-| `gamificacion` | Puntos, insignias, misiones, talentos, niveles y ranking | `huertos.ts` (solo puntos) |
-| `foro` | Aportes y moderación | v3 |
+**Deuda técnica conocida:** `huertos.ts` (751 líneas) y, en el frontend, `pages/Msp.tsx` (1.040 líneas) concentran varios dominios. El requisito RNF-011 pide separarlos en módulos con controlador y servicio propios en esta iteración.
 
-**Estado en v1.0.0.** El backend es un solo `AppModule` con un archivo por dominio (`auth.ts`, `comunidades.ts`, `huertos.ts`), cada uno con su controlador y su servicio, más `dto.ts` y `prisma.service.ts`. Las capas se respetan: los controladores llaman a servicios y los servicios usan `PrismaService`. La única excepción es `GeografiaController`, que lee directamente el catálogo estático de provincias; pasa a un servicio si gana lógica. Los módulos de la tabla se separan en carpetas cuando un dominio crezca (v2).
+## 4. Frontend
 
-## 4. Modelo de datos
+| Carpeta o archivo | Responsabilidad |
+| --- | --- |
+| `main.tsx` | Rutas: parte pública, `/login`, `/panel/*` con rutas por rol (`solo('RESPONSABLE', …)`) |
+| `Layout.tsx` | Cabecera pública, menú del panel y pie con la marca Hampi Yura |
+| `api.ts`, `sesion.tsx` | Cliente `fetch` con el token JWT y estado de la sesión |
+| `idioma.tsx`, `traducciones.ts` | Español, inglés y kichwa; el diccionario se carga solo al cambiar de idioma |
+| `ui.tsx`, `formulario.ts` | Componentes comunes (campos, diálogos, `BotonConfirmar`) y manejo de errores por campo |
+| `Mapa.tsx`, `Luna.tsx`, `Juego.tsx` | Mapa con Leaflet y OpenStreetMap, fase lunar y huerto interactivo |
+| `altitud.ts` | Altitud del punto con el servicio de elevación de Open-Meteo; si falla, se escribe a mano |
+| `pages/` | Una página por grupo de pantallas: `Publico`, `Solicitar`, `Saberes`, `Jugar`, `Foro`, `Acceso`, `Panel`, `Ciclos`, `Registrar`, `Equipo`, `Gestion`, `Msp`, `Admin`, `Estaticas` |
 
-El esquema completo está definido en `apps/backend/prisma/schema.prisma`.
+Navegación por rol:
+
+```mermaid
+flowchart LR
+    subgraph PUB["Parte pública (sin cuenta)"]
+        P0["Portada"] --- P1["Mapa"] --- P2["Ficha del huerto<br/>y espejo digital"]
+        P0 --- P3["Ranking"] --- P4["Estadísticas"]
+        P0 --- P5["Plantas"] --- P6["Saberes y<br/>calendario lunar"]
+        P0 --- P7["Foro"] --- P8["Solicitar huerto"]
+    end
+    L["/login"] --> CL["Cambio de clave<br/>(primer ingreso)"]
+    CL --> RES & MSP & ADM
+    subgraph RES["Responsable"]
+        R0["Inicio: paso siguiente"] --- R1["Actividades"] --- R2["Registrar"]
+        R0 --- R3["Voluntarios"] --- R4["Plantas"]
+        R0 --- R5["Huerto virtual"] --- R6["Misiones y puntos"]
+        R0 --- R7["Bodega"] --- R8["Producción"] --- R9["Datos del huerto"]
+    end
+    subgraph MSP["Técnico del MSP"]
+        T0["Resumen"] --- T1["Solicitudes"] --- T2["Evidencias"]
+        T0 --- T3["Catálogo"] --- T4["Niveles"]
+        T0 --- T5["Registro de huertos"] --- T6["Moderación"]
+        T0 --- T7["Bitácora"]
+    end
+    subgraph ADM["Administrador"]
+        A0["Estado y respaldo"] --- A1["Cuentas"] --- A2["Bitácora"]
+    end
+    PUB --> L
+```
+
+## 5. Modelo de datos
+
+El esquema completo está en `apps/backend/prisma/schema.prisma`, con cuatro migraciones (`20261105000000_inicial`, `20261109000000_modelo_msp`, `20261205000000_fuentes_plantas` y, sin publicar, `20261218000000_bitacora_y_novedades`, que agrega la tabla `bitacora` con su disparador de solo inserción y los campos del aviso de novedades en `huertos`).
 
 ```mermaid
 erDiagram
-    PROVINCIA ||--o{ PARROQUIA : "contiene"
-    PROVINCIA ||--o{ HUERTO : "ubica"
-    PARROQUIA ||--o{ HUERTO : "ubica"
-    USUARIO ||--o{ MEMBRESIA : "participa"
-    COMUNIDAD ||--o{ MEMBRESIA : "agrupa"
-    COMUNIDAD ||--o{ HUERTO : "posee"
-    USUARIO ||--o{ TALENTO_MIEMBRO : "certifica"
-    USUARIO ||--o{ INSIGNIA_MIEMBRO : "gana"
-    USUARIO ||--o{ MISION_MIEMBRO : "completa"
-    USUARIO ||--o{ ACTIVIDAD : "registra"
-    USUARIO ||--o{ MOVIMIENTO_PUNTOS : "acumula"
-    COMUNIDAD ||--o{ MOVIMIENTO_PUNTOS : "acumula"
-    USUARIO ||--o{ APORTE : "escribe"
-    HUERTO ||--o{ HUERTO_DISENO : "combina"
-    HUERTO ||--o{ BODEGA_ESPACIO : "tiene"
-    HUERTO ||--o{ PLANTA : "cultiva"
-    HUERTO ||--o{ ACTIVIDAD : "recibe"
-    PLANTA ||--o{ FOTO_PLANTA : "muestra"
-    PLANTA ||--o{ ACTIVIDAD : "involucra"
-    PLANTA ||--o{ PAQUETE : "produce"
-    ACTIVIDAD ||--o{ ARCHIVO_ACTIVIDAD : "adjunta"
-    ACTIVIDAD ||--o| PAQUETE : "genera"
-    ACTIVIDAD ||--o{ MOVIMIENTO_PUNTOS : "otorga"
+    PROVINCIA ||--o{ PARROQUIA : contiene
+    PARROQUIA ||--o{ HUERTO : ubica
+    SOLICITUD_HUERTO |o--o| HUERTO : "origina"
+    USUARIO ||--o{ HUERTO : "es responsable"
+    HUERTO ||--o{ HISTORIAL_RESPONSABLE : registra
+    HUERTO ||--o{ VOLUNTARIO_HUERTO : agrupa
+    VOLUNTARIO ||--o{ VOLUNTARIO_HUERTO : participa
+    VOLUNTARIO ||--o{ SOLICITUD_NIVEL : pide
+    PLANTA ||--o{ HUERTO_PLANTA : "se elige en"
+    HUERTO ||--o{ HUERTO_PLANTA : cultiva
+    HUERTO ||--o{ CICLO : tiene
+    PLANTA ||--o{ CICLO : "se cultiva en"
+    CICLO ||--o{ ACTIVIDAD : "13 pasos"
+    ACTIVIDAD ||--o{ PARTICIPACION : "horas por voluntario"
+    VOLUNTARIO ||--o{ PARTICIPACION : trabaja
+    ACTIVIDAD ||--o{ ARCHIVO_ACTIVIDAD : evidencia
+    ACTIVIDAD ||--o| PAQUETE : genera
+    VOLUNTARIO ||--o{ MOVIMIENTO_PUNTOS : acumula
+    HUERTO ||--o{ MOVIMIENTO_PUNTOS : acumula
+    HUERTO ||--o{ BODEGA_ITEM : guarda
+    USUARIO ||--o{ APORTE : escribe
 
-    USUARIO {
-        uuid id PK
+    USUARIO { uuid id PK
         string email
         enum rol
-        enum nivel
-        int puntos
-    }
-    COMUNIDAD {
-        uuid id PK
+        bool debeCambiarClave
+        bool activo }
+    HUERTO { uuid id PK
         string nombre
-        int puntosTotales
-        datetime ultimoCambioPuntos
-    }
-    MEMBRESIA {
-        uuid usuarioId PK
-        uuid comunidadId PK
-        boolean esResponsable
-    }
-    HUERTO {
-        uuid id PK
-        decimal latitud
-        decimal longitud
-        decimal areaM2
-        enum tipoSuelo
-    }
-    PLANTA {
-        uuid id PK
-        string nombreComun
-        enum ciclo
-        enum cualidad
-    }
-    ACTIVIDAD {
-        uuid id PK
+        enum tipo
+        enum_array subtipos
+        int altitud
+        int puntosTotales }
+    VOLUNTARIO { uuid id PK
+        string cedula
+        enum nivel
+        int horasValidadas
+        int puntos }
+    PLANTA { uuid id PK
+        string nombreCientifico
+        int altitudMin
+        int altitudMax
+        enum estado }
+    CICLO { uuid id PK
+        enum estado
+        enum causaFracaso }
+    ACTIVIDAD { uuid id PK
         enum tipo
         date fecha
-        string hora
-        enum faseLunar
-        json detalle
-        string_array advertencias
-    }
-    MOVIMIENTO_PUNTOS {
-        uuid id PK
-        int puntos
-        string motivo
-    }
+        bool cumplida
+        enum estadoEvidencia
+        int intento
+        int puntosOtorgados }
 ```
 
-Decisiones de datos relevantes:
-
-- **`esResponsable` en membresía**, no un rol global. El único rol global adicional es `MODERADOR`.
-- **Una sola tabla `ACTIVIDAD`** para los 13 tipos; lo específico de cada una va en `detalle` (JSON). Las advertencias confirmadas se guardan en `advertencias[]`.
-- **`MovimientoPuntos`** es el libro de auditoría; `Usuario.puntos` y `Comunidad.puntosTotales` son cachés actualizados en la misma transacción.
-- **Catálogos en código** (`@nexo/shared`, v3): insignias, misiones y talentos. La base solo guarda lo ya logrado por cada miembro.
-- **`fecha`** es `@db.Date` local Ecuador y **`hora`** es texto `HH:mm`, para evitar errores de zona horaria.
-
-## 5. Flujo de comunicación entre capas: registrar actividad
-
-El mismo endpoint y flujo sirven para los 13 tipos de actividades. En v1 el pipeline de gamificación solo suma puntos y no hay paquetes (llegan con el empaquetado en v2). Si existen advertencias sin confirmar, el servidor solicita confirmación antes de persistir la transacción:
+## 6. Flujo principal: registrar un paso y validar la evidencia
 
 ```mermaid
 sequenceDiagram
-    actor M as Miembro
-    participant FE as Vista (React)
-    participant API as Controlador (NestJS)
-    participant SV as Servicio (NestJS)
-    participant DOM as Dominio (@nexo/shared)
-    participant DB as Base de Datos (PostgreSQL)
+    actor R as Responsable
+    participant FE as Frontend (React)
+    participant API as API (NestJS)
+    participant DOM as Reglas (@nexo/shared)
+    participant DB as PostgreSQL
+    actor T as Técnico MSP
 
-    M->>FE: Completa el formulario del tipo de actividad
-    FE->>API: POST /api/huertos/{id}/actividades
-    API->>API: JwtGuard y verificación de pertenencia a la comunidad
-    API->>SV: registrar(datos, usuario)
-    SV->>DB: Lee contexto (diseños, planta, última preparación, rituales del día)
-    SV->>DOM: validarActividad(entrada, contexto)
-    DOM-->>SV: errores, advertencias, fase lunar
-    alt Hay errores de validación
-        SV-->>FE: Rechaza la petición con la lista de errores
-    else Hay advertencias sin confirmar
-        SV-->>FE: Devuelve las advertencias preventivas
-        FE-->>M: Diálogo: confirmar y guardar de todas formas
-        M->>FE: Confirma
-        FE->>API: Reenvía con confirmarAdvertencias = true
+    R->>FE: Elige el paso que sigue, voluntarios, horas y fotos
+    FE->>API: POST /api/ciclos/{id}/actividades (multipart)
+    API->>API: AuthGuard: rol RESPONSABLE y huerto propio
+    API->>DB: Lee ciclo, pasos previos y horas del día
+    API->>DOM: puedeRegistrar() y validarActividad()
+    alt Error (paso fuera de orden, más de 24 h, fecha futura)
+        API-->>FE: 400 con los errores por campo
+    else Advertencias (fase lunar, horario)
+        API-->>FE: 409 con advertencias
+        FE-->>R: Diálogo «¿Guardar de todas formas?»
+        R->>FE: Confirma
+        FE->>API: Reenvía con confirmarAdvertencias
     end
-    SV->>DB: BEGIN
-    SV->>DB: INSERT actividad (con advertencias confirmadas)
-    SV->>DB: INSERT paquete si es EMPAQUETADO
-    SV->>SV: Ejecuta pipeline de gamificación
-    SV->>DB: COMMIT
-    SV-->>FE: Confirma registro con puntos, nivel y logros nuevos
-    FE-->>M: Mensaje de felicitación y huerto virtual actualizado
+    API->>DB: Guarda actividad, participaciones y archivos (evidencia PENDIENTE)
+    API-->>FE: 201, se muestra el paso siguiente
+    T->>FE: Abre la bandeja de evidencias
+    FE->>API: POST /api/msp/evidencias/{id}/aprobar
+    API->>DB: BEGIN
+    API->>DOM: puntosParticipacion() por voluntario
+    API->>DB: Movimientos de puntos, niveles y ranking
+    API->>DB: COMMIT
+    API-->>FE: Puntos otorgados
+    Note over T,API: Si rechaza con motivo, el responsable reenvía la evidencia (2.º intento al 50 %)
 ```
 
-## 6. Diagrama de despliegue
+Flujo completo del huerto, de la solicitud a la producción:
 
 ```mermaid
 flowchart TB
-    subgraph HOST["Equipo del desarrollador o servidor"]
-        subgraph NET["Red interna de Docker Compose"]
-            C1["nexo-frontend<br/>node:22-alpine, Vite<br/>puerto 5173"]
-            C2["nexo-backend<br/>node:22-alpine, NestJS<br/>puerto 3000"]
+    subgraph ALTA["Alta del huerto"]
+        direction LR
+        A["Paso 1<br/>Una persona llena<br/>«Solicitar huerto»<br/>sin cuenta"] --> B{"Paso 2<br/>El técnico del MSP<br/>revisa"}
+        B -->|Aprueba| C["Paso 3<br/>Se crea el huerto y<br/>llega un correo con<br/>la clave temporal"]
+        C --> D["Paso 4<br/>El responsable ingresa<br/>y cambia la clave"]
+        D --> E["Paso 5<br/>Registra voluntarios y<br/>elige plantas por altitud"]
+        B -->|Rechaza con motivo| X["Solicitud archivada<br/>y aviso por correo"]
+    end
+    subgraph CICLO["Ciclo de cultivo y puntos"]
+        direction LR
+        F["Paso 6<br/>Registra cada paso en<br/>orden con voluntarios,<br/>horas y evidencia"] --> G{"Paso 7<br/>El técnico del MSP<br/>valida la evidencia"}
+        G -->|Aprueba| I["Paso 8<br/>Puntos por hora, niveles,<br/>misiones y ranking"]
+        I --> J["Paso 9<br/>Empaquetado:<br/>producción y<br/>ciclo completo"]
+        J --> K["Paso 10<br/>El público ve mapa,<br/>ficha, ranking y<br/>estadísticas"]
+        G -->|Rechaza| H["Segundo intento<br/>al 50 % de puntos"]
+        H --> G
+    end
+    ALTA --> CICLO
+```
+
+## 7. Despliegue
+
+Ambiente local y de evaluación con Docker Compose. Para el despliegue público se usa la misma imagen de cada servicio; el enlace se publica en el README cuando esté disponible.
+
+```mermaid
+flowchart TB
+    subgraph HOST["Equipo con Docker Desktop"]
+        subgraph NET["Red interna de Docker Compose (proyecto nexo-huertos)"]
+            C1["nexo-frontend<br/>node:22-alpine, vite preview<br/>puerto 5173"]
+            C2["nexo-backend<br/>node:22-alpine, NestJS + pg_dump<br/>puerto 3000"]
             C3["nexo-db<br/>postgres:16-alpine<br/>puerto 5432"]
+            C4["nexo-mail<br/>axllent/mailpit<br/>puertos 1025 y 8025"]
         end
         V1[("volumen pgdata")]
-        V2[("volumen uploads (v2)")]
+        V2[("volumen uploads")]
     end
     NAV["Navegador"] -->|":5173"| C1
-    NAV -->|":3000/api"| C2
-    C2 -->|"DATABASE_URL"| C3
+    NAV -->|":3000/api y /api/docs"| C2
+    NAV -->|":8025 bandeja de correo"| C4
+    C2 -->|"DATABASE_URL<br/>migraciones y seed al iniciar"| C3
+    C2 -->|"SMTP_HOST:1025"| C4
     C3 --- V1
     C2 --- V2
 ```
 
-## 7. Roles y permisos
+## 8. Roles y permisos
 
-Todos los permisos se verifican en el servidor mediante guards en la capa de Controlador:
+Los voluntarios no tienen cuenta: los registra el responsable de su huerto. Todos los permisos se verifican en el servidor con `@Auth(rol)` y `AuthGuard`, que además rechaza cuentas desactivadas y obliga a cambiar la contraseña temporal.
 
-| Funcionalidad | Sin sesión | Voluntario | Miembro | Responsable | Moderador |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Registrarse e iniciar sesión (HU-001, 002) | ✔ | | | | |
-| Editar mis datos personales (HU-003) | | ✔ | ✔ | ✔ | ✔ |
-| Crear comunidad (HU-004) | | ✔ | | | |
-| Consultar comunidades y ranking (HU-007, 035) | | ✔ | ✔ | ✔ | ✔ |
-| Editar comunidad y agregar miembros (HU-005, 006) | | | | ✔ | |
-| Registrar huerto, plantas y bodega (HU-010 a 015) | | | | ✔ | |
-| Ver huerto virtual y calendario (HU-016, 029) | | | ✔ | ✔ | |
-| Registrar actividades y archivos (HU-018 a 028) | | | ✔ | ✔ | |
-| Consultar fase lunar (HU-017) | | ✔ | ✔ | ✔ | ✔ |
-| Ver progreso, insignias y misiones (HU-031 a 034) | | ✔ | ✔ | ✔ | ✔ |
-| Publicar y leer en el foro (HU-008) | | ✔ | ✔ | ✔ | ✔ |
-| Retirar aportes del foro (HU-009) | | | | | ✔ |
+| Funcionalidad | Público | Responsable | Técnico del MSP | Administrador |
+| --- | :-: | :-: | :-: | :-: |
+| Ver portada, mapa, ficha, ranking, estadísticas, plantas, saberes y juego (HU-048, HU-049, HU-052, HU-054) | ✔ | ✔ | ✔ | ✔ |
+| Solicitar un huerto y aceptar el tratamiento de datos (HU-036, HU-037) | ✔ | | | |
+| Leer el foro (HU-008) | ✔ | ✔ | ✔ | ✔ |
+| Publicar, editar y reportar aportes (HU-008, HU-055) | | ✔ | ✔ | ✔ |
+| Ingresar y cambiar la contraseña (HU-002, HU-039) | | ✔ | ✔ | ✔ |
+| Datos del huerto, voluntarios, plantas, bodega y producción (HU-011 a HU-015, HU-040, HU-042) | | ✔ | | |
+| Registrar pasos con evidencia y ver huerto virtual y misiones (HU-016, HU-031, HU-032, HU-044, HU-046) | | ✔ | | |
+| Aprobar solicitudes, validar evidencias y aprobar niveles (HU-038, HU-041, HU-045) | | | ✔ | |
+| Catálogo, registro centralizado y moderación (HU-009, HU-043, HU-050) | | | ✔ | |
+| Estado, respaldo y cuentas de técnicos (HU-051) | | | | ✔ |
 
-## 8. Decisiones de arquitectura
+## 9. Decisiones de arquitectura
 
 | # | Decisión | Motivo |
-|---|---|---|
-| D1 | SPA + API REST desacoplada | Stack acordado; permite trabajo en paralelo entre frontend y backend en cada Sprint |
-| D2 | TypeScript en todo el proyecto | Tipos compartidos y reducción de errores de contrato entre capas |
-| D3 | NestJS modular en capas | Módulos alineados al dominio con guards y DTOs integrados |
-| D4 | Prisma 6 con PostgreSQL | Migraciones versionadas y cliente tipado |
-| D5 | Reglas en `@nexo/shared` con pruebas | Una sola fuente de verdad para frontend y backend |
-| D6 | Un endpoint y tabla para los 13 tipos de actividad | Estructura compartida; se agrega un formulario por tipo en cada incremento sin crear nuevos módulos |
-| D7 | Fase lunar por algoritmo (1900–2100) | Sin dependencia de internet ni claves externas; precisión ±1 día |
-| D8 | JWT con guards de rol y pertenencia | Integración directa y sin estado con React |
-| D9 | Error bloquea; advertencia se confirma | Coherente con las historias HU-018 a 027 |
-| D10 | Huerto virtual, misiones y ranking derivados | Nunca se desincronizan de la realidad registrada |
-| D11 | Libro de puntos con totales en caché | Auditable y recalculable dentro de la misma transacción |
-| D12 | Catálogos de insignias, misiones y talentos en código | Versionados y probados sin requerir pantallas de administración |
-| D13 | Fecha local como `Date` y hora como texto `HH:mm` | Evita desfases de zona horaria (Ecuador UTC−5) |
-| D14 | Monorepo con pnpm y Docker Compose | Entorno estandarizado y reproducible para todo el equipo |
+| --- | --- | --- |
+| D1 | SPA + API REST desacoplada | Frontend y backend se desarrollan y prueban por separado |
+| D2 | TypeScript en todo el proyecto | Tipos compartidos y menos errores de contrato entre capas |
+| D3 | NestJS con controlador y servicio por dominio | Guards, DTO e inyección de dependencias integrados |
+| D4 | Prisma 6 con PostgreSQL | Migraciones versionadas y cliente tipado; Prisma 7 no admite `url` en el schema |
+| D5 | Reglas en `@nexo/shared` con pruebas | Una sola fuente de verdad para la interfaz y la API |
+| D6 | Un endpoint y una tabla para los 13 pasos | Mismo flujo de validación, evidencia y puntos para todos los pasos |
+| D7 | Fase lunar por algoritmo (1900–2100) | Sin dependencia de internet; precisión de ±1 día |
+| D8 | JWT sin estado con guard de rol | Integración directa con la SPA y posibilidad de varias instancias de la API |
+| D9 | Error bloquea, advertencia se confirma | Respeta los saberes ancestrales sin impedir el trabajo real |
+| D10 | Puntos por hora, otorgados solo tras la validación del MSP | Acordado con el MSP; evita puntos por registros falsos |
+| D11 | Libro de movimientos de puntos con totales en caché | Auditable y recalculable dentro de la misma transacción |
+| D12 | Huerto virtual, misiones y ranking derivados | Nunca se desincronizan de lo registrado |
+| D13 | Archivos en el volumen `uploads` con nombres aleatorios | Simple para v2.0.0; el almacenamiento se puede cambiar por configuración (RNF-015) |
+| D14 | Mailpit como servidor de correo de prueba | Las claves temporales se ven en una bandeja local sin enviar correos reales. Al desplegar, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM` apuntan al correo real |
+| D15 | Monorepo con pnpm y Docker Compose | Entorno reproducible para todo el equipo y para el CI |
