@@ -1,23 +1,27 @@
-import { SelectorIdioma } from '../idioma';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
-import { CONTRASENA_MIN } from '@nexo/shared';
+import { CONTRASENA_MIN, MENSAJES_ACEPTACION } from '@nexo/shared';
 import { api } from '../api';
+import { Ajustes } from '../ajustes';
 import { useEnvio } from '../formulario';
 import { Marca } from '../Layout';
 import { useSesion } from '../sesion';
 import { Banner, Boton, Campo, Casilla, ResumenErrores, Tarjeta } from '../ui';
+import { CasillasAceptacion } from './Terminos';
 
 export function PaginaPublica({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="min-h-dvh px-4 py-8 sm:py-14">
+    <div className="relative min-h-dvh px-4 py-8 sm:py-14">
+      {/* La rueda de idioma y tema va arriba a la derecha, como en la cabecera pública. */}
+      <div className="absolute right-4 top-4">
+        <Ajustes lugar="acceso" />
+      </div>
       <main id="contenido" className="mx-auto max-w-md">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <Link to="/" aria-label="Nexo, ir a la portada">
+          <Link to="/" aria-label="Hampi Yura, ir a la portada">
             <Marca />
           </Link>
           <p className="text-luna-600">Saberes ancestrales para huertos medicinales comunitarios</p>
-          <SelectorIdioma />
         </div>
         <Tarjeta>
           <h1 className="mb-6 text-2xl">{titulo}</h1>
@@ -108,20 +112,34 @@ function CampoContrasena(p: {
   );
 }
 
-/** Reunión MSP: la clave inicial llega por correo y debe cambiarse en el primer ingreso. */
+/**
+ * Reunión MSP: la clave inicial llega por correo y debe cambiarse en el primer ingreso.
+ * Si la cuenta aún no aceptó los términos o las reglas del foro, se aceptan aquí mismo (HU-057 y HU-058).
+ */
 export function CambioClave() {
   const { yo, recargar } = useSesion();
   const navegar = useNavigate();
   const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
-  const [d, setD] = useState({ actual: '', nueva: '', repetir: '' });
+  const [d, setD] = useState({ actual: '', nueva: '', repetir: '', aceptaTerminos: false, aceptaReglasForo: false });
+  const pedir = { terminos: !!yo?.debeAceptarTerminos, reglas: !!yo && !yo.reglasForoAceptadas };
 
   async function alEnviar(e: FormEvent) {
     e.preventDefault();
-    if (d.nueva.length < CONTRASENA_MIN)
-      return setErrores({ nueva: `La nueva contraseña debe tener al menos ${CONTRASENA_MIN} caracteres.` });
-    if (d.nueva !== d.repetir) return setErrores({ repetir: 'Las contraseñas no coinciden.' });
+    const f: Record<string, string> = {};
+    if (d.nueva.length < CONTRASENA_MIN) f.nueva = `La nueva contraseña debe tener al menos ${CONTRASENA_MIN} caracteres.`;
+    else if (d.nueva !== d.repetir) f.repetir = 'Las contraseñas no coinciden.';
+    if (pedir.terminos && !d.aceptaTerminos) f.aceptaTerminos = MENSAJES_ACEPTACION.terminos;
+    else if (pedir.reglas && !d.aceptaReglasForo) f.aceptaReglasForo = MENSAJES_ACEPTACION.reglasForo;
+    if (Object.keys(f).length) return setErrores(f);
     await enviar(async () => {
-      await api('/auth/clave', { body: { actual: d.actual, nueva: d.nueva } });
+      await api('/auth/clave', {
+        body: {
+          actual: d.actual,
+          nueva: d.nueva,
+          ...(pedir.terminos ? { aceptaTerminos: true } : {}),
+          ...(pedir.reglas ? { aceptaReglasForo: true } : {}),
+        },
+      });
       await recargar();
       navegar('/panel', { replace: true });
     });
@@ -159,6 +177,7 @@ export function CambioClave() {
           error={errores.repetir}
           onChange={(e) => setD({ ...d, repetir: e.target.value })}
         />
+        <CasillasAceptacion valores={d} errores={errores} pedir={pedir} onCambio={(c) => setD({ ...d, ...c })} />
         <Boton type="submit" cargando={enviando}>
           Guardar contraseña
         </Boton>

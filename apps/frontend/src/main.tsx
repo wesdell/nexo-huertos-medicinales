@@ -1,13 +1,16 @@
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { DesplazamientoAlNavegar } from './desplazamiento';
 import type { Rol } from '@nexo/shared';
 import { Layout, LayoutPublico } from './Layout';
 import { CambioClave, Login } from './pages/Acceso';
 import { Usuarios } from './pages/Admin';
+import { Bitacora } from './pages/Bitacora';
 import { Ciclos } from './pages/Ciclos';
 import { PlantasHuerto, Voluntarios } from './pages/Equipo';
 import { NoEncontrada, Privacidad } from './pages/Estaticas';
+import { AceptarTerminos, Terminos } from './pages/Terminos';
 import { Foro, Hilo } from './pages/Foro';
 import { Bodega, DatosHuerto, Misiones, Produccion, Virtual } from './pages/Gestion';
 import { Catalogo, Evidencias, Moderacion, Niveles, Registro, Solicitudes } from './pages/Msp';
@@ -18,15 +21,23 @@ import { Registrar } from './pages/Registrar';
 import { PlantaDetalle, Plantas, Saberes } from './pages/Saberes';
 import { Solicitar } from './pages/Solicitar';
 import { ProveedorIdioma } from './idioma';
+import { aplicarTemaInicial } from './tema';
 import { ProveedorSesion, Protegida } from './sesion';
 import { ProveedorToast } from './ui';
 import './styles.css';
 
+/**
+ * Punto de entrada de la interfaz y mapa de rutas: la parte pública (sin cuenta), el primer ingreso
+ * (cambio de clave y aceptación de términos) y el panel de cada rol.
+ */
 const solo = (rol: Rol, el: ReactNode) => <Protegida roles={[rol]}>{el}</Protegida>;
+
+aplicarTemaInicial();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <DesplazamientoAlNavegar />
       <ProveedorIdioma>
         <ProveedorSesion>
           <ProveedorToast>
@@ -37,6 +48,14 @@ createRoot(document.getElementById('root')!).render(
                 element={
                   <Protegida>
                     <CambioClave />
+                  </Protegida>
+                }
+              />
+              <Route
+                path="/panel/terminos"
+                element={
+                  <Protegida>
+                    <AceptarTerminos />
                   </Protegida>
                 }
               />
@@ -56,6 +75,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="solicitar" element={<Solicitar />} />
                 <Route path="puntos" element={<ComoPuntos />} />
                 <Route path="privacidad" element={<Privacidad />} />
+                <Route path="terminos" element={<Terminos />} />
               </Route>
               <Route
                 path="/panel"
@@ -77,6 +97,10 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="bodega" element={solo('RESPONSABLE', <Bodega />)} />
                 <Route path="produccion" element={solo('RESPONSABLE', <Produccion />)} />
                 <Route path="huerto" element={solo('RESPONSABLE', <DatosHuerto />)} />
+                {/* Foro y estadísticas dentro del panel, para no salir del menú lateral */}
+                <Route path="foro" element={<Foro />} />
+                <Route path="foro/:id" element={<Hilo />} />
+                <Route path="estadisticas" element={<Estadisticas />} />
                 {/* Técnico del MSP */}
                 <Route path="solicitudes/:estado?" element={solo('TECNICO_MSP', <Solicitudes />)} />
                 <Route path="evidencias/:estado?" element={solo('TECNICO_MSP', <Evidencias />)} />
@@ -86,6 +110,14 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="moderacion" element={solo('TECNICO_MSP', <Moderacion />)} />
                 {/* Administrador del sistema */}
                 <Route path="usuarios" element={solo('ADMIN', <Usuarios />)} />
+                <Route
+                  path="bitacora"
+                  element={
+                    <Protegida roles={['TECNICO_MSP', 'ADMIN']}>
+                      <Bitacora />
+                    </Protegida>
+                  }
+                />
               </Route>
               <Route path="*" element={<NoEncontrada />} />
             </Routes>

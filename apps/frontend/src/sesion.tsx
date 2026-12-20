@@ -10,6 +10,10 @@ export interface Yo {
   email: string;
   rol: Rol;
   debeCambiarClave: boolean;
+  /** HU-057: aún no aceptó la versión vigente de los términos; sin eso no usa el panel. */
+  debeAceptarTerminos: boolean;
+  /** HU-058: ya aceptó las reglas del foro (al registrarse o en su primer aporte). */
+  reglasForoAceptadas: boolean;
   huertos: { id: string; nombre: string; tipo: string; puntosTotales: number }[];
 }
 
@@ -82,13 +86,18 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   return <Contexto.Provider value={{ yo, cargando, huertoId, elegirHuerto, entrar, salir, recargar }}>{children}</Contexto.Provider>;
 }
 
-/** Sin sesión redirige a /login; con clave temporal, a cambiarla; con otro rol, al panel. */
+/**
+ * Sin sesión redirige a /login; con clave temporal, a cambiarla (allí también se aceptan los términos);
+ * sin la versión vigente de los términos, a aceptarlos; con otro rol, al panel.
+ */
 export function Protegida({ children, roles }: { children: ReactNode; roles?: Rol[] }) {
   const { yo, cargando } = useSesion();
   const loc = useLocation();
   if (cargando) return <Cargando />;
   if (!yo) return <Navigate to="/login" replace state={{ desde: loc.pathname }} />;
   if (yo.debeCambiarClave && loc.pathname !== '/panel/clave') return <Navigate to="/panel/clave" replace />;
+  if (!yo.debeCambiarClave && yo.debeAceptarTerminos && loc.pathname !== '/panel/terminos')
+    return <Navigate to="/panel/terminos" replace />;
   if (roles && !roles.includes(yo.rol)) return <Navigate to="/panel" replace />;
   return children;
 }

@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { NOMBRE_DISENO, type Paso, type TipoDiseno } from '@nexo/shared';
-import { Award, ChevronRight, Leaf, Plus, ShieldAlert, Users } from 'lucide-react';
-import { useDatos, numero } from '../datos';
+import { NOMBRE_DISENO, NOMBRE_NIVEL, type NivelMiembro, type Paso, type TipoDiseno } from '@nexo/shared';
+import { Award, ChevronRight, Leaf, Plus, ShieldAlert, Sparkles, Users } from 'lucide-react';
+import { api } from '../api';
+import { fechaHora, numero, useDatos } from '../datos';
 import { Luna } from '../Luna';
 import { useSesion } from '../sesion';
-import { Banner, Cargando, Cifra, EnlaceBoton, Encabezado, EstadoVacio, Tarjeta } from '../ui';
+import { Banner, Boton, Cargando, Cifra, EnlaceBoton, Encabezado, EstadoVacio, Tarjeta } from '../ui';
 import { PanelAdmin } from './Admin';
 import { ResumenMsp } from './Msp';
 import { Espejo, type EspejoDatos } from './Publico';
@@ -61,6 +63,8 @@ function InicioResponsable() {
         titulo={`Hola, ${yo?.nombre.split(' ')[0]}`}
         texto={`${h.nombre} · ${NOMBRE_DISENO[h.tipo]} · ${h.parroquia.nombre}, ${h.provincia.nombre} · ${numero(h.altitud)} m`}
       />
+
+      <Novedades huertoId={id} />
 
       {h.evidencias.rechazadas > 0 && (
         <Banner tipo="aviso">
@@ -162,9 +166,99 @@ function InicioResponsable() {
               Ver <ChevronRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
-          <Espejo espejo={espejo.datos} />
+          <Espejo espejo={espejo.datos} editable />
         </Tarjeta>
       )}
     </div>
+  );
+}
+
+interface NovedadesDatos {
+  desde: string;
+  puntos: number;
+  evidenciasAprobadas: number;
+  evidenciasRechazadas: { id: string; paso: string; motivo: string | null; puedeReenviar: boolean }[];
+  voluntarios: { nombre: string; nivel: NivelMiembro; puntos: number }[];
+  insignias: { codigo: string; nombre: string; insignia: string }[];
+  hayNovedades: boolean;
+}
+
+/**
+ * Aviso de lo nuevo desde que el responsable lo vio por última vez (RNF-003): puntos, evidencias
+ * revisadas, voluntarios que sumaron puntos e insignias ganadas. Se queda hasta que lo cierra.
+ */
+function Novedades({ huertoId }: { huertoId: string }) {
+  const { datos: n } = useDatos<NovedadesDatos>(`/huertos/${huertoId}/novedades`);
+  const [cerrado, setCerrado] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  if (!n?.hayNovedades || cerrado) return null;
+
+  async function entendido() {
+    setGuardando(true);
+    try {
+      await api(`/huertos/${huertoId}/novedades/vistas`, { method: 'POST' });
+      setCerrado(true);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <Tarjeta className="space-y-4 border-2 border-primary-600">
+      <div className="flex items-start gap-3">
+        <Sparkles aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary-700" />
+        <div>
+          <h2 className="text-2xl">Novedades desde tu último ingreso</h2>
+          <p className="text-luna-600">{`Desde el ${fechaHora(n.desde, false)}`}</p>
+        </div>
+      </div>
+      <ul className="space-y-2 text-lg">
+        {n.puntos > 0 && (
+          <li>
+            {n.evidenciasAprobadas === 0
+              ? `Tu huerto ganó ${numero(n.puntos)} puntos.`
+              : n.evidenciasAprobadas === 1
+                ? `Tu huerto ganó ${numero(n.puntos)} puntos porque el MSP aprobó una evidencia.`
+                : `Tu huerto ganó ${numero(n.puntos)} puntos porque el MSP aprobó ${n.evidenciasAprobadas} evidencias.`}
+          </li>
+        )}
+        {n.puntos === 0 && n.evidenciasAprobadas > 0 && (
+          <li>{n.evidenciasAprobadas === 1 ? 'El MSP aprobó una evidencia.' : `El MSP aprobó ${n.evidenciasAprobadas} evidencias.`}</li>
+        )}
+        {n.insignias.map((i) => (
+          <li key={i.codigo} className="flex items-center gap-2">
+            <Award aria-hidden="true" className="size-5 shrink-0 text-primary-700" />
+            <span>
+              Nueva insignia: <strong>{i.insignia}</strong>
+              {i.nombre !== i.insignia && <> ({`misión «${i.nombre}»`})</>}
+            </span>
+          </li>
+        ))}
+        {n.evidenciasRechazadas.map((r) => (
+          <li key={r.id}>
+            {`El MSP no aprobó la evidencia de «${r.paso}».`}
+            {r.motivo && <> {`Motivo: ${r.motivo}`}</>} {r.puedeReenviar && 'Puedes volver a subirla y ganar el 50 % de los puntos.'}
+          </li>
+        ))}
+      </ul>
+      {n.voluntarios.length > 0 && (
+        <div>
+          <h3 className="text-lg font-bold">Voluntarios que sumaron puntos</h3>
+          <ul className="mt-1 space-y-1">
+            {n.voluntarios.map((v) => (
+              <li key={v.nombre}>{`${v.nombre}: +${numero(v.puntos)} puntos · nivel ${NOMBRE_NIVEL[v.nivel].toLowerCase()}`}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Boton variante="secundario" cargando={guardando} textoCargando="Guardando…" onClick={() => void entendido()}>
+          Entendido
+        </Boton>
+        <EnlaceBoton to="/panel/misiones" variante="texto">
+          Ver misiones y puntos
+        </EnlaceBoton>
+      </div>
+    </Tarjeta>
   );
 }

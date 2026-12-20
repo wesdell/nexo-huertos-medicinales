@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { NOMBRE_CATEGORIA, NOMBRE_ROL, REGLAS_FORO, type Rol } from '@nexo/shared';
-import { ChevronLeft, Flag, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { MENSAJES_ACEPTACION, NOMBRE_CATEGORIA, NOMBRE_ROL, REGLAS_FORO, type Rol } from '@nexo/shared';
+import { ChevronLeft, Flag, MessageCircle, ShieldCheck, UserRound } from 'lucide-react';
 import { api } from '../api';
 import { fechaCorta, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { useSesion } from '../sesion';
+import { ELECCION_REGLA } from './Terminos';
 import {
   AreaTexto,
   Banner,
@@ -33,6 +34,8 @@ interface Aporte {
   creadoEn: string;
   retirado: boolean;
   motivoRetiro: string | null;
+  /** Regla del foro incumplida, desde 1 (HU-058). */
+  reglaRetiro: number | null;
   reportes: number;
   autorId: string;
   autor: { nombre: string; rol: Rol; huertos: { nombre: string }[] };
@@ -58,25 +61,30 @@ function Autor({ a }: { a: Aporte }) {
 }
 
 function Cuerpo({ a }: { a: Aporte }) {
-  if (a.retirado)
-    return <p className="italic text-luna-600">Aporte retirado por moderación{a.motivoRetiro ? `: ${a.motivoRetiro}` : '.'}</p>;
+  if (a.retirado) {
+    const regla = a.reglaRetiro ? REGLAS_FORO[a.reglaRetiro - 1] : undefined;
+    return (
+      <div className="space-y-1 italic text-luna-600">
+        <p>Aporte retirado por moderación.</p>
+        {regla && (
+          <p>
+            Incumple la regla {a.reglaRetiro}: «{regla}»
+          </p>
+        )}
+        {a.motivoRetiro && <p>Motivo: {a.motivoRetiro}</p>}
+      </div>
+    );
+  }
   return <p className="whitespace-pre-line">{a.contenido}</p>;
 }
 
-function Reglas() {
-  return (
-    <Tarjeta className="space-y-2">
-      <h2 className="text-xl">Reglas de participación</h2>
-      <ul className="list-disc space-y-1 pl-5 text-sm">
-        {REGLAS_FORO.map((r) => (
-          <li key={r}>{r}</li>
-        ))}
-      </ul>
-    </Tarjeta>
-  );
-}
-
+/**
+ * Formulario de aporte o respuesta. Las reglas del foro se aceptan una sola vez (HU-058): la casilla
+ * aparece solo para una cuenta anterior que aún no las aceptó.
+ */
 function Publicar({ padreId, onListo }: { padreId?: string; onListo: () => void }) {
+  const { yo, recargar } = useSesion();
+  const pedirReglas = !yo?.reglasForoAceptadas;
   const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
   const [d, setD] = useState({ categoria: '', titulo: '', contenido: '', aceptaReglas: false });
   async function alEnviar(e: FormEvent) {
@@ -85,11 +93,21 @@ function Publicar({ padreId, onListo }: { padreId?: string; onListo: () => void 
     if (!padreId && !d.categoria) f.categoria = 'Elige la categoría.';
     if (!padreId && !d.titulo.trim()) f.titulo = 'El título es obligatorio.';
     if (d.contenido.trim().length < 10) f.contenido = 'Escribe al menos 10 caracteres.';
-    if (!d.aceptaReglas) f.aceptaReglas = 'Acepta las reglas de participación para publicar.';
+    if (pedirReglas && !d.aceptaReglas) f.aceptaReglas = MENSAJES_ACEPTACION.reglasParaPublicar;
     if (Object.keys(f).length) return setErrores(f);
     await enviar(async () => {
-      await api('/foro', { body: { ...d, categoria: d.categoria || 'SABERES', padreId, titulo: padreId ? undefined : d.titulo } });
+      const { aceptaReglas, ...aporte } = d;
+      await api('/foro', {
+        body: {
+          ...aporte,
+          categoria: d.categoria || 'SABERES',
+          padreId,
+          titulo: padreId ? undefined : d.titulo,
+          ...(pedirReglas ? { aceptaReglas } : {}),
+        },
+      });
       setD({ categoria: '', titulo: '', contenido: '', aceptaReglas: false });
+      if (pedirReglas) await recargar();
       onListo();
     });
   }
@@ -121,12 +139,23 @@ function Publicar({ padreId, onListo }: { padreId?: string; onListo: () => void 
         maxLength={4000}
         onChange={(e) => setD({ ...d, contenido: e.target.value })}
       />
-      <Casilla
-        etiqueta="Acepto las reglas de participación del foro"
-        checked={d.aceptaReglas}
-        error={errores.aceptaReglas}
-        onChange={(e) => setD({ ...d, aceptaReglas: e.target.checked })}
-      />
+      {pedirReglas && (
+        <Casilla
+          etiqueta={
+            <>
+              Acepto las{' '}
+              <Link to="/terminos#reglas-foro" target="_blank" className="font-bold text-primary-700 underline decoration-2">
+                reglas de participación del foro
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </Link>
+              . Solo te lo pedimos una vez.
+            </>
+          }
+          checked={d.aceptaReglas}
+          error={errores.aceptaReglas}
+          onChange={(e) => setD({ ...d, aceptaReglas: e.target.checked })}
+        />
+      )}
       <Boton type="submit" cargando={enviando} textoCargando="Publicando…">
         Publicar
       </Boton>
@@ -134,8 +163,17 @@ function Publicar({ padreId, onListo }: { padreId?: string; onListo: () => void 
   );
 }
 
+/**
+ * Ruta base del foro: dentro del panel (`/panel/foro`) se conserva el menú lateral;
+ * desde la parte pública, `/foro`.
+ */
+function useBaseForo() {
+  return useLocation().pathname.startsWith('/panel') ? '/panel/foro' : '/foro';
+}
+
 /** Foro para compartir prácticas, saberes y sentires. Lectura pública; publican responsables y técnicos. */
 export function Foro() {
+  const base = useBaseForo();
   const { yo } = useSesion();
   const [params, setParams] = useSearchParams();
   const categoria = params.get('categoria') ?? '';
@@ -144,7 +182,8 @@ export function Foro() {
   return (
     <div className="space-y-6">
       <Encabezado titulo="Foro de saberes" texto="Prácticas, saberes y sentires sobre el cultivo y el uso de las plantas medicinales." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      {/* Las reglas de participación están en Términos y condiciones (/terminos#reglas-foro). */}
+      <div className="max-w-4xl">
         <div className="space-y-4">
           <div role="group" aria-label="Categoría" className="flex flex-wrap gap-2">
             {[['', 'Todo'], ...Object.entries(NOMBRE_CATEGORIA)].map(([c, t]) => (
@@ -152,7 +191,7 @@ export function Foro() {
                 key={c}
                 onClick={() => setParams(c ? { categoria: c } : {})}
                 aria-pressed={categoria === c}
-                className={`presionable min-h-11 rounded-full border-2 px-4 font-bold ${categoria === c ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-tierra-300 bg-white text-luna-600'}`}
+                className={`presionable min-h-11 rounded-full border-2 px-4 font-bold ${categoria === c ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-tierra-300 bg-papel text-luna-600'}`}
               >
                 {t}
               </button>
@@ -188,13 +227,13 @@ export function Foro() {
                       <Chip>{NOMBRE_CATEGORIA[a.categoria]}</Chip>
                     </div>
                     <h2 className="text-xl">
-                      <Link to={`/foro/${a.id}`} className="hover:underline">
+                      <Link to={`${base}/${a.id}`} className="hover:underline">
                         {a.retirado ? 'Aporte retirado' : a.titulo}
                       </Link>
                     </h2>
                     <Autor a={a} />
                     {!a.retirado && <p className="line-clamp-3">{a.contenido}</p>}
-                    <Link to={`/foro/${a.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary-700 underline">
+                    <Link to={`${base}/${a.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary-700 underline">
                       <MessageCircle aria-hidden="true" className="size-4" />
                       {a._count?.respuestas ?? 0} respuestas
                     </Link>
@@ -204,15 +243,13 @@ export function Foro() {
             </ul>
           )}
         </div>
-        <aside className="order-first lg:sticky lg:top-24 lg:order-none lg:self-start">
-          <Reglas />
-        </aside>
       </div>
     </div>
   );
 }
 
 export function Hilo() {
+  const base = useBaseForo();
   const { id } = useParams();
   const { yo } = useSesion();
   const toast = useToast();
@@ -265,7 +302,7 @@ export function Hilo() {
                 onConfirmar={async () => {
                   await api(`/foro/${x.id}`, { method: 'DELETE' });
                   toast('Aporte borrado.');
-                  if (x.id === a.id) navegar('/foro');
+                  if (x.id === a.id) navegar(base);
                   else await recargar();
                 }}
               >
@@ -287,7 +324,7 @@ export function Hilo() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link to="/foro" className="inline-flex min-h-11 items-center gap-1 font-bold text-primary-700 underline">
+      <Link to={base} className="inline-flex min-h-11 items-center gap-1 font-bold text-primary-700 underline">
         <ChevronLeft aria-hidden="true" className="size-4" /> Foro
       </Link>
       <Tarjeta className="space-y-3">
@@ -322,7 +359,12 @@ export function Hilo() {
           />
         </Tarjeta>
       ) : (
-        !yo && <EnlaceBoton to="/login">Ingresa para responder</EnlaceBoton>
+        !yo && (
+          <EnlaceBoton to="/login" className="pl-4">
+            <UserRound aria-hidden="true" className="size-5 shrink-0" />
+            Ingresa para responder
+          </EnlaceBoton>
+        )
       )}
       <Dialogo
         abierto={!!editar}
@@ -361,11 +403,12 @@ export function Hilo() {
       <DialogoMotivo
         abierto={!!retirar}
         titulo="Retirar aporte"
-        texto="El aporte dejará de verse. El motivo queda visible para todas las personas."
+        texto="El aporte dejará de verse. La regla y el motivo quedan visibles para todas las personas."
         accion="Retirar"
+        eleccion={ELECCION_REGLA}
         onCerrar={() => setRetirar(null)}
-        onConfirmar={async (motivo) => {
-          await api(`/foro/${retirar}/retirar`, { body: { motivo } });
+        onConfirmar={async (motivo, regla) => {
+          await api(`/foro/${retirar}/retirar`, { body: { motivo, regla: Number(regla) } });
           setRetirar(null);
           toast('Aporte retirado.');
           await recargar();

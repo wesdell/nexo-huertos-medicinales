@@ -1,18 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { NOMBRE_ROL, type Rol } from '@nexo/shared';
-import { Database, Download, HardDrive, Mail, Server, UserPlus } from 'lucide-react';
+import { Database, Download, HardDrive, Mail, Server, Upload, UserPlus } from 'lucide-react';
 import { api, ApiError, token } from '../api';
-import { fechaCorta, formato, numero, useDatos } from '../datos';
+import { formato, numero, useDatos } from '../datos';
 import { useEnvio } from '../formulario';
 import { useSesion } from '../sesion';
-import { Banner, Boton, Campo, Cargando, Chip, Cifra, Dialogo, Encabezado, ResumenErrores, Tarjeta, useToast } from '../ui';
+import { Banner, Boton, Campo, Cargando, Casilla, Chip, Cifra, Dialogo, Encabezado, ResumenErrores, Tarjeta, useToast } from '../ui';
 
 interface EstadoSistema {
-  version: string;
   baseDatos: { latenciaMs: number; bytes: number; tablas: { tabla: string; filas: number }[] };
   archivos: { cantidad: number; bytes: number };
   memoriaMb: number;
-  activoDesde: string;
 }
 const mb = (b: number) => `${(b / 1048576).toLocaleString(formato(), { maximumFractionDigits: 1 })} MB`;
 
@@ -21,6 +19,58 @@ export function PanelAdmin() {
   const { datos: e, error, recargar } = useDatos<EstadoSistema>('/admin/estado');
   const [descargando, setDescargando] = useState(false);
   const [errorRespaldo, setErrorRespaldo] = useState('');
+  const toast = useToast();
+  const { yo, salir } = useSesion();
+  // Correo de prueba: revisa la configuración SMTP sin aprobar ninguna solicitud.
+  const [paraPrueba, setParaPrueba] = useState(yo?.email ?? '');
+  const [probando, setProbando] = useState(false);
+  const [resultadoCorreo, setResultadoCorreo] = useState<{ tipo: 'exito' | 'aviso' | 'error'; texto: string } | null>(null);
+  // Restaurar: archivo elegido, diálogo de confirmación y casilla «ya descargué un respaldo».
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [confirmar, setConfirmar] = useState(false);
+  const [descargado, setDescargado] = useState(false);
+  const [restaurando, setRestaurando] = useState(false);
+  const [errorRestaurar, setErrorRestaurar] = useState('');
+
+  async function restaurar() {
+    if (!archivo) return;
+    setRestaurando(true);
+    setErrorRestaurar('');
+    const f = new FormData();
+    f.append('respaldo', archivo);
+    try {
+      await api('/admin/restaurar', { body: f });
+      setConfirmar(false);
+      setArchivo(null);
+      toast('Respaldo restaurado. Vuelve a ingresar para seguir.');
+      // Las cuentas ahora son las del respaldo: se cierra la sesión para ingresar con ellas.
+      salir();
+    } catch (x) {
+      setConfirmar(false);
+      setErrorRestaurar(
+        x instanceof ApiError ? (x.errores.find((c) => c.campo === 'respaldo')?.mensaje ?? x.message) : (x as Error).message,
+      );
+    } finally {
+      setRestaurando(false);
+    }
+  }
+
+  async function correoPrueba(ev: FormEvent) {
+    ev.preventDefault();
+    setProbando(true);
+    setResultadoCorreo(null);
+    try {
+      const r = await api<{ prueba: boolean; mensaje: string }>('/admin/correo-prueba', { body: { email: paraPrueba.trim() } });
+      setResultadoCorreo({ tipo: r.prueba ? 'aviso' : 'exito', texto: r.mensaje });
+    } catch (x) {
+      setResultadoCorreo({
+        tipo: 'error',
+        texto: x instanceof ApiError ? (x.errores.find((c) => c.campo === 'email')?.mensaje ?? x.message) : (x as Error).message,
+      });
+    } finally {
+      setProbando(false);
+    }
+  }
 
   async function respaldo() {
     setDescargando(true);
@@ -48,7 +98,6 @@ export function PanelAdmin() {
     <div className="space-y-6">
       <Encabezado
         titulo="Estado del sistema"
-        texto={`Versión ${e.version} · en línea desde ${fechaCorta(e.activoDesde)}`}
         accion={
           <Boton variante="secundario" onClick={() => void recargar()}>
             Actualizar
@@ -64,18 +113,80 @@ export function PanelAdmin() {
       <Tarjeta className="space-y-3">
         <h2 className="text-2xl">Respaldo</h2>
         <p>
-          Descarga un respaldo completo de la base de datos (SQL de PostgreSQL) y guárdalo fuera del servidor. Las fotos y videos se
-          respaldan copiando el volumen de archivos.
+          Descarga un respaldo completo de la base de datos y guárdalo fuera del servidor. Las fotos y videos se respaldan copiando el
+          volumen de archivos.
         </p>
-        <Boton onClick={() => void respaldo()} cargando={descargando} textoCargando="Generando respaldo…">
-          <Download aria-hidden="true" className="size-5" />
-          Descargar respaldo
-        </Boton>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Boton onClick={() => void respaldo()} cargando={descargando} textoCargando="Generando respaldo…">
+            <Download aria-hidden="true" className="size-5" />
+            Descargar respaldo
+          </Boton>
+          <label className="presionable inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-luna-800 bg-papel px-6 font-bold text-luna-800 hover:bg-tierra-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-oro">
+            <Upload aria-hidden="true" className="size-5" />
+            Restaurar respaldo
+            <input
+              type="file"
+              accept=".sql,application/sql"
+              className="sr-only"
+              onChange={(ev) => {
+                const f = ev.target.files?.[0] ?? null;
+                ev.target.value = '';
+                if (!f) return;
+                setErrorRestaurar('');
+                setArchivo(f);
+                setDescargado(false);
+                setConfirmar(true);
+              }}
+            />
+          </label>
+        </div>
         {errorRespaldo && <Banner tipo="error">{errorRespaldo}</Banner>}
-        <p className="text-sm text-luna-600">
-          Para restaurar: <code className="rounded bg-tierra-100 px-1">psql -U nexo -d nexo -f respaldo.sql</code> sobre una base vacía.
-        </p>
+        {errorRestaurar && <Banner tipo="error">{errorRestaurar}</Banner>}
       </Tarjeta>
+      <Tarjeta className="space-y-3">
+        <h2 className="text-2xl">Correo</h2>
+        <p>Las contraseñas temporales se envían por correo. Envía una prueba para comprobar que llegan.</p>
+        <form onSubmit={correoPrueba} noValidate className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+          <Campo
+            etiqueta="Enviar a"
+            type="email"
+            autoComplete="email"
+            value={paraPrueba}
+            onChange={(ev) => setParaPrueba(ev.target.value)}
+          />
+          <Boton type="submit" cargando={probando} textoCargando="Enviando…">
+            <Mail aria-hidden="true" className="size-5" />
+            Enviar correo de prueba
+          </Boton>
+        </form>
+        {resultadoCorreo && <Banner tipo={resultadoCorreo.tipo}>{resultadoCorreo.texto}</Banner>}
+      </Tarjeta>
+      <Dialogo
+        abierto={confirmar}
+        titulo="¿Restaurar este respaldo?"
+        onCerrar={() => !restaurando && setConfirmar(false)}
+        acciones={
+          <>
+            <Boton variante="secundario" data-foco onClick={() => setConfirmar(false)} disabled={restaurando}>
+              Cancelar
+            </Boton>
+            <Boton onClick={() => void restaurar()} disabled={!descargado} cargando={restaurando} textoCargando="Restaurando…">
+              Sí, restaurar
+            </Boton>
+          </>
+        }
+      >
+        <p>
+          Se reemplazarán <strong>todos los datos actuales</strong> (huertos, cuentas, actividades y bitácora) por los del archivo{' '}
+          <strong translate="no">{archivo?.name}</strong>. No se puede deshacer. Las fotos y videos no cambian.
+        </p>
+        <p>Si el archivo no es un respaldo válido, no se cambia nada. Al terminar se cierra tu sesión.</p>
+        <Casilla
+          etiqueta="Ya descargué un respaldo de los datos actuales."
+          checked={descargado}
+          onChange={(ev) => setDescargado(ev.target.checked)}
+        />
+      </Dialogo>
       <Tarjeta className="space-y-3">
         <h2 className="text-2xl">Tablas</h2>
         <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -87,10 +198,6 @@ export function PanelAdmin() {
           ))}
         </ul>
       </Tarjeta>
-      <Banner tipo="info">
-        <Mail aria-hidden="true" className="mr-1 inline size-4" />
-        En la demo, los correos con las contraseñas temporales llegan a la bandeja de Mailpit: http://localhost:8025
-      </Banner>
     </div>
   );
 }

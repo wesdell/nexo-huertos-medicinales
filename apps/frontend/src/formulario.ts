@@ -23,6 +23,17 @@ export function useEnvio() {
     }
   }
 
+  /**
+   * Revisa un campo al salir de él (onBlur): muestra su error al momento, sin esperar al envío,
+   * y lo quita cuando ya está bien. Un campo vacío no se marca hasta que se intenta enviar.
+   */
+  const revisarCampo = (campo: string, valor: string, error: (v: string) => string | null) =>
+    setErrores((prev) => {
+      const { [campo]: _anterior, ...resto } = prev;
+      const mensaje = valor ? error(valor) : null;
+      return mensaje ? { ...resto, [campo]: mensaje } : resto;
+    });
+
   const resumen = [...Object.values(errores), ...(general ? [general] : [])];
-  return { errores, setErrores, general, enviando, enviar, resumen };
+  return { errores, setErrores, general, enviando, enviar, resumen, revisarCampo };
 }

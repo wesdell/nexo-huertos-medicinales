@@ -11,16 +11,22 @@ import {
   type NivelMiembro,
   type TipoDiseno,
   type VarianteDiseno,
+  errorCedula,
+  errorCelular,
+  normalizarCelular,
 } from '@nexo/shared';
 import { Check, ClipboardCheck, Download, Flag, KeyRound, Leaf, Medal, ShieldCheck, Sprout, Upload, UserCog, X } from 'lucide-react';
 import { api, ApiError, token } from '../api';
 import { fechaCorta, numero, useDatos, type PlantaCatalogo } from '../datos';
 import { useEnvio } from '../formulario';
+import { ELECCION_REGLA } from './Terminos';
 import {
   AreaTexto,
   Banner,
   Boton,
   Campo,
+  CampoCelular,
+  CampoCedula,
   Cargando,
   Chip,
   Cifra,
@@ -68,7 +74,7 @@ export function ResumenMsp() {
           <li key={a}>
             <Link
               to={a}
-              className={`presionable flex h-full items-center gap-4 rounded-tarjeta p-5 shadow-tarjeta ${n ? 'bg-white hover:bg-tierra-50' : 'bg-tierra-100'}`}
+              className={`presionable flex h-full items-center gap-4 rounded-tarjeta p-5 shadow-tarjeta ${n ? 'bg-papel hover:bg-tierra-50' : 'bg-tierra-100'}`}
             >
               <Icono aria-hidden="true" className={`size-8 shrink-0 ${n ? 'text-primary-700' : 'text-luna-600'}`} />
               <span>
@@ -793,7 +799,7 @@ export function Registro() {
   const toast = useToast();
   const [q, setQ] = useState('');
   const [cambio, setCambio] = useState<HuertoRegistro | null>(null);
-  const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
+  const { errores, setErrores, enviando, enviar, resumen, revisarCampo } = useEnvio();
   const [r, setR] = useState({ nombre: '', email: '', cedula: '', celular: '', motivo: '' });
 
   async function descargar() {
@@ -809,11 +815,15 @@ export function Registro() {
     const f: Record<string, string> = {};
     if (!r.nombre.trim()) f.nombre = 'El nombre es obligatorio.';
     if (!/^\S+@\S+\.\S+$/.test(r.email)) f.email = 'Escribe un correo válido.';
-    if (!/^\d{10}$/.test(r.cedula)) f.cedula = 'La cédula tiene 10 dígitos.';
-    if (!/^09\d{8}$/.test(r.celular)) f.celular = 'El celular debe tener 10 dígitos y empezar con 09.';
+    const cedula = errorCedula(r.cedula);
+    if (cedula) f.cedula = cedula;
+    const celular = errorCelular(r.celular);
+    if (celular) f.celular = celular;
     if (Object.keys(f).length) return setErrores(f);
     await enviar(async () => {
-      await api(`/msp/huertos/${cambio!.id}/responsable`, { body: { ...r, motivo: r.motivo || undefined } });
+      await api(`/msp/huertos/${cambio!.id}/responsable`, {
+        body: { ...r, celular: normalizarCelular(r.celular), motivo: r.motivo || undefined },
+      });
       setCambio(null);
       toast('Responsable cambiado. Se le envió su acceso por correo.');
       void recargar();
@@ -936,19 +946,17 @@ export function Registro() {
           onChange={(e) => setR({ ...r, email: e.target.value })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo
-            etiqueta="Cédula"
-            inputMode="numeric"
-            value={r.cedula}
+          <CampoCedula
+            valor={r.cedula}
             error={errores.cedula}
-            onChange={(e) => setR({ ...r, cedula: e.target.value })}
+            alCambiar={(cedula) => setR((x) => ({ ...x, cedula }))}
+            alSalir={(v) => revisarCampo('cedula', v, errorCedula)}
           />
-          <Campo
-            etiqueta="Celular"
-            inputMode="numeric"
-            value={r.celular}
+          <CampoCelular
+            valor={r.celular}
             error={errores.celular}
-            onChange={(e) => setR({ ...r, celular: e.target.value })}
+            alCambiar={(celular) => setR((x) => ({ ...x, celular }))}
+            alSalir={(v) => revisarCampo('celular', v, errorCelular)}
           />
         </div>
         <Campo etiqueta="Motivo (opcional)" value={r.motivo} onChange={(e) => setR({ ...r, motivo: e.target.value })} />
@@ -972,18 +980,7 @@ export function Moderacion() {
   const [retirar, setRetirar] = useState<Reportado | null>(null);
   return (
     <div className="space-y-6">
-      <Encabezado
-        titulo="Moderación del foro"
-        texto={
-          <>
-            Aportes reportados por la comunidad. Revisa las{' '}
-            <Link to="/foro" className="font-bold text-primary-700 underline">
-              reglas de participación
-            </Link>
-            .
-          </>
-        }
-      />
+      <Encabezado titulo="Moderación del foro" />
       {cargando && !datos ? (
         <Cargando />
       ) : !datos?.length ? (
@@ -1013,7 +1010,7 @@ export function Moderacion() {
                   >
                     Descartar reportes
                   </Boton>
-                  <EnlaceBoton to={`/foro/${a.padreId ?? a.id}`} variante="texto">
+                  <EnlaceBoton to={`/panel/foro/${a.padreId ?? a.id}`} variante="texto">
                     Ver en el foro
                   </EnlaceBoton>
                 </div>
@@ -1025,11 +1022,12 @@ export function Moderacion() {
       <DialogoMotivo
         abierto={!!retirar}
         titulo="Retirar aporte"
-        texto="El motivo queda visible en lugar del aporte."
+        texto="La regla y el motivo quedan visibles en lugar del aporte."
         accion="Retirar"
+        eleccion={ELECCION_REGLA}
         onCerrar={() => setRetirar(null)}
-        onConfirmar={async (motivo) => {
-          await api(`/foro/${retirar!.id}/retirar`, { body: { motivo } });
+        onConfirmar={async (motivo, regla) => {
+          await api(`/foro/${retirar!.id}/retirar`, { body: { motivo, regla: Number(regla) } });
           setRetirar(null);
           toast('Aporte retirado.');
           void recargar();

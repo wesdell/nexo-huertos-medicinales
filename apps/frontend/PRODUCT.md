@@ -21,20 +21,20 @@ No es un registro genérico de jardinería: cada recomendación viene de la prá
 ## Contexto de uso
 
 - Recorrido principal: abrir la app en el huerto → ver la recomendación del día según la fase lunar → registrar una actividad → ver los puntos y el avance del huerto virtual.
-- Roles: voluntario, miembro de la comunidad, responsable de la comunidad (crea la comunidad, el huerto y las plantas) y moderador (v3).
+- Roles: voluntario, miembro de la comunidad, responsable de la comunidad (crea la comunidad, el huerto y las plantas) y moderador (v2.0.0).
 - Idioma: español (Ecuador). Las fechas se muestran como dd/mm/aaaa.
 - Se evalúa como proyecto universitario de la materia Calidad de Software: se califican la usabilidad, la accesibilidad, el comportamiento responsive y la evidencia de pruebas.
 - Versiones: v1.0.0 MVP (publicada el 06/11/2026) y v2.0.0 (publicada el 05/12/2026). Ver `docs/bitacora.md`.
 
 ## Capacidades y restricciones
 
-- v1: registro con consentimiento de datos personales (LOPDP Ecuador), inicio de sesión, crear comunidad, registrar el huerto (provincia, parroquia y coordenadas), plantas, 4 tipos de actividad con errores frente a advertencias confirmables, puntos, huerto virtual con 7 etapas (0 a 6), recomendación lunar del día y consejos ancestrales.
+- v1.0.0: registro con consentimiento de datos personales (LOPDP Ecuador), inicio de sesión, crear comunidad, registrar el huerto (provincia, parroquia y coordenadas), plantas, 4 tipos de actividad con errores frente a advertencias confirmables, puntos, huerto virtual con 7 etapas (0 a 6), recomendación lunar del día y consejos ancestrales.
 - Stack fijo: SPA con React + Vite + Tailwind v4, API NestJS, PostgreSQL y Docker Compose.
 - Las versiones siguientes suman mapa, foro, insignias, misiones, ranking y fotos.
 
 ## Compromisos de marca
 
-- Nombre: **Nexo**. Obligatorio.
+- Nombre del producto: **Hampi Yura** («planta medicinal» en kichwa). Obligatorio. **Nexo** es el nombre de la empresa que lo desarrolla.
 - Logo y favicon propios: un brote de dos hojas sobre una línea de tierra en un cuadro verde raíz (`apps/frontend/public/logo.svg`).
 - El sistema de diseño vigente es `apps/frontend/DESIGN.md`; `docs/arquitectura-y-diseno/diseno.md` lo resume y remite a él.
 

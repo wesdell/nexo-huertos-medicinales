@@ -1,4 +1,4 @@
-import { useParams, useSearchParams, Link } from 'react-router';
+import { useLocation, useParams, useSearchParams, Link } from 'react-router';
 import {
   BONO_SABER,
   FACTOR_INTENTO,
@@ -18,6 +18,7 @@ import {
   PARTICIPACIONES_TALENTO,
   TipoDiseno,
   type Etapa,
+  type FormaHuerto,
   type TipoActividad,
   type VarianteDiseno,
 } from '@nexo/shared';
@@ -25,6 +26,7 @@ import { Award, Leaf, MapPin, Mountain, Package, Sprout, Trophy, Users } from 'l
 import { fechaCorta, numero, useDatos } from '../datos';
 import { Luna } from '../Luna';
 import { MapaHuertos, type PinHuerto, COLOR_TIPO } from '../Mapa';
+import { EscenaHuerto } from '../HuertoEscena';
 import { Banner, BarraProgreso, Cargando, Chip, Cifra, EnlaceBoton, Encabezado, Tarjeta } from '../ui';
 
 interface Resumen {
@@ -99,7 +101,7 @@ export function Portada() {
             ['Siembra con los saberes', 'Elige plantas del catálogo según tu altitud y sigue cada paso con su fase lunar.'],
             ['Registra y suma', 'Registra quién trabajó y cuántas horas, con fotos reales. El MSP valida y suben los puntos y niveles.'],
           ].map(([t, d], i) => (
-            <li key={t} className="rounded-tarjeta bg-white p-5 shadow-tarjeta">
+            <li key={t} className="rounded-tarjeta bg-papel p-5 shadow-tarjeta">
               <span className="grid size-10 place-items-center rounded-full bg-primary-600 font-black text-white" aria-hidden="true">
                 {i + 1}
               </span>
@@ -155,7 +157,7 @@ export function PaginaMapa() {
               <li key={h.id}>
                 <Link
                   to={`/huertos/${h.id}`}
-                  className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50"
+                  className="presionable block h-full rounded-tarjeta bg-papel p-5 shadow-tarjeta hover:bg-tierra-50"
                 >
                   <p className="font-display text-lg font-extrabold">{h.nombre}</p>
                   <p className="text-luna-600">
@@ -201,7 +203,7 @@ interface Ficha {
   historia: { id: string; url: string; actividad: { tipo: TipoActividad; fecha: string; ciclo: { planta: { nombreComun: string } } } }[];
 }
 
-export interface EspejoDatos {
+export interface EspejoDatos extends FormaHuerto {
   progreso: number;
   plantas: {
     cicloId: string;
@@ -214,28 +216,53 @@ export interface EspejoDatos {
   }[];
 }
 
-/** Espejo digital: cada planta muestra la etapa de su ciclo actual. */
-export function Espejo({ espejo, brota }: { espejo: EspejoDatos; brota?: string }) {
-  if (!espejo.plantas.length) return <p className="text-luna-600">Aún no hay ciclos de siembra.</p>;
+/**
+ * Espejo digital: el huerto dibujado con su tipo y su cerca (HU-059), y cada planta en la etapa de su
+ * ciclo actual (HU-016). Lo usan la ficha pública y el panel del responsable.
+ */
+export function Espejo({
+  espejo,
+  brota,
+  editable,
+  escena = true,
+}: {
+  espejo: EspejoDatos;
+  brota?: string;
+  /** Panel del responsable: avisa qué datos faltan para completar el dibujo. */
+  editable?: boolean;
+  /** Sin escena: solo las parcelas, sin dibujo ni barra (por ejemplo, los ciclos terminados bajo el huerto interactivo). */
+  escena?: boolean;
+}) {
+  const parcelas = espejo.plantas.length ? (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {espejo.plantas.map((p) => (
+        <li key={p.cicloId} className="flex flex-col items-center rounded-tarjeta bg-tierra-50/95 p-3 text-center">
+          <img
+            src={`/etapas/${p.etapa.recurso}`}
+            alt=""
+            className={`aspect-square w-full max-w-32 ${brota === p.cicloId ? 'brotar' : ''}`}
+          />
+          <p className="mt-2 font-bold">{p.planta.nombreComun}</p>
+          <p className="text-sm text-luna-600">
+            Etapa {p.etapa.nivel}: {p.etapa.nombre}
+          </p>
+          {p.siguiente && <p className="mt-1 text-sm">Sigue: {p.siguiente}</p>}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="rounded-tarjeta bg-papel/90 p-4 text-center text-luna-600">Aún no hay ciclos de siembra.</p>
+  );
   return (
     <div className="space-y-4">
-      <BarraProgreso valor={espejo.progreso} etiqueta="Avance del huerto" />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {espejo.plantas.map((p) => (
-          <li key={p.cicloId} className="flex flex-col items-center rounded-tarjeta bg-tierra-50 p-3 text-center">
-            <img
-              src={`/etapas/${p.etapa.recurso}`}
-              alt=""
-              className={`aspect-square w-full max-w-32 ${brota === p.cicloId ? 'brotar' : ''}`}
-            />
-            <p className="mt-2 font-bold">{p.planta.nombreComun}</p>
-            <p className="text-sm text-luna-600">
-              Etapa {p.etapa.nivel}: {p.etapa.nombre}
-            </p>
-            {p.siguiente && <p className="mt-1 text-sm">Sigue: {p.siguiente}</p>}
-          </li>
-        ))}
-      </ul>
+      {escena && espejo.plantas.length > 0 && <BarraProgreso valor={espejo.progreso} etiqueta="Avance del huerto" />}
+      {escena ? (
+        <EscenaHuerto huerto={espejo} editable={editable}>
+          {parcelas}
+        </EscenaHuerto>
+      ) : (
+        parcelas
+      )}
     </div>
   );
 }
@@ -322,7 +349,7 @@ export function FichaHuerto() {
                 <figure>
                   <img
                     src={f.url}
-                    alt={`${NOMBRE_ACTIVIDAD[f.actividad.tipo]} de ${f.actividad.ciclo.planta.nombreComun}`}
+                    alt={`Evidencia: ${NOMBRE_ACTIVIDAD[f.actividad.tipo]} de ${f.actividad.ciclo.planta.nombreComun}`}
                     className="aspect-[4/3] w-full rounded-xl object-cover"
                     loading="lazy"
                   />
@@ -375,7 +402,7 @@ export function Ranking() {
             Un ranking por tipo de huerto. El índice divide los puntos de los últimos 12 meses entre la raíz de los voluntarios activos más
             uno, para que huertos grandes y pequeños compitan en igualdad.{' '}
             <Link to="/puntos" className="font-bold text-primary-700 underline">
-              Cómo se calcula
+              Cómo funcionan los puntos
             </Link>
           </>
         }
@@ -386,7 +413,7 @@ export function Ranking() {
             key={t}
             onClick={() => setParams({ tipo: t })}
             aria-pressed={tipo === t}
-            className={`presionable min-h-11 rounded-full border-2 px-4 font-bold ${tipo === t ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-tierra-300 bg-white text-luna-600'}`}
+            className={`presionable min-h-11 rounded-full border-2 px-4 font-bold ${tipo === t ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-tierra-300 bg-papel text-luna-600'}`}
           >
             {NOMBRE_DISENO[t]}
           </button>
@@ -443,7 +470,7 @@ export function Ranking() {
         {p.datos?.length ? (
           <ol className="grid gap-2 sm:grid-cols-2">
             {p.datos.map((f) => (
-              <li key={f.id} className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-tarjeta">
+              <li key={f.id} className="flex items-center justify-between rounded-2xl bg-papel px-4 py-3 shadow-tarjeta">
                 <span>
                   <span className="mr-2 font-black tabular-nums">{f.posicion}.</span>
                   <Link to={`/huertos/${f.id}`} className="font-bold text-primary-700 underline">
@@ -497,6 +524,8 @@ function Barras({ titulo, filas }: { titulo: string; filas: { etiqueta: string; 
 }
 
 export function Estadisticas() {
+  // Dentro del panel (técnico del MSP) no se invita a solicitar un huerto.
+  const enPanel = useLocation().pathname.startsWith('/panel');
   const { datos: s, cargando, error } = useDatos<Stats>('/publico/estadisticas');
   if (error) return <Banner tipo="error">{error}</Banner>;
   if (cargando || !s) return <Cargando />;
@@ -530,11 +559,16 @@ export function Estadisticas() {
       </div>
       {sin.length > 0 && (
         <Banner tipo="info">
-          Provincias que aún no tienen huerto: {sin.map((p) => p.nombre).join(', ')}.{' '}
-          <Link to="/solicitar" className="font-bold underline">
-            Solicita el primero
-          </Link>
-          .
+          Provincias que aún no tienen huerto: {sin.map((p) => p.nombre).join(', ')}.
+          {!enPanel && (
+            <>
+              {' '}
+              <Link to="/solicitar" className="font-bold underline">
+                Solicita el primero
+              </Link>
+              .
+            </>
+          )}
         </Banner>
       )}
     </div>

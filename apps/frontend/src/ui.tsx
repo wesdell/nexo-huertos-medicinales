@@ -13,6 +13,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { Link, NavLink } from 'react-router';
+import { normalizarCelular, soloDigitos } from '@nexo/shared';
 import { AlertCircle, CheckCircle2, ChevronDown, Info, Sprout, TriangleAlert, XCircle, type LucideIcon } from 'lucide-react';
 
 // Componentes base. Alto mínimo 44 px, foco visible y estados con texto e icono (nunca solo color).
@@ -20,8 +21,8 @@ import { AlertCircle, CheckCircle2, ChevronDown, Info, Sprout, TriangleAlert, XC
 
 type Variante = 'primario' | 'secundario' | 'texto';
 const VARIANTES: Record<Variante, string> = {
-  primario: 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 disabled:bg-tierra-300 disabled:text-luna-600 disabled:shadow-none',
-  secundario: 'border-2 border-luna-800 bg-white text-luna-800 hover:bg-tierra-100 disabled:border-tierra-300 disabled:text-luna-600',
+  primario: 'bg-primary-600 text-white shadow-sm hover:bg-primary-800 disabled:bg-tierra-300 disabled:text-luna-600 disabled:shadow-none',
+  secundario: 'border-2 border-luna-800 bg-papel text-luna-800 hover:bg-tierra-100 disabled:border-tierra-300 disabled:text-luna-600',
   texto: 'text-primary-700 underline decoration-2 hover:decoration-primary-600',
 };
 const BASE_BOTON =
@@ -86,27 +87,45 @@ function MensajeError({ id, texto }: { id: string; texto: string }) {
   );
 }
 
-function Envoltura({ id, etiqueta, error, ayuda, children }: PropsCampo & { id: string; children: ReactNode }) {
+function Envoltura({ id, etiqueta, error, ayuda, accion, children }: PropsCampo & { id: string; children: ReactNode; accion?: ReactNode }) {
+  const avisos = (
+    <>
+      {/* La ayuda va debajo del campo: así los campos de una misma fila quedan alineados aunque solo uno la tenga. */}
+      {ayuda && (
+        <p id={`${id}-ayuda`} className="text-sm text-luna-600">
+          {ayuda}
+        </p>
+      )}
+      {error && <MensajeError id={`${id}-error`} texto={error} />}
+    </>
+  );
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="font-bold">
         {etiqueta}
       </label>
-      {ayuda && (
-        <p id={`${id}-ayuda`} className="-mt-1 text-sm text-luna-600">
-          {ayuda}
-        </p>
+      {accion ? (
+        // Campo y botón en la misma fila y con el mismo alto; la ayuda y el error van debajo del campo.
+        // En celular el botón baja al final, a todo el ancho.
+        <div className="grid gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+          {children}
+          <div className="order-last mt-1.5 grid sm:order-none sm:col-start-2 sm:row-start-1 sm:mt-0">{accion}</div>
+          <div className="flex flex-col gap-1.5 sm:col-start-1">{avisos}</div>
+        </div>
+      ) : (
+        <>
+          {children}
+          {avisos}
+        </>
       )}
-      {children}
-      {error && <MensajeError id={`${id}-error`} texto={error} />}
     </div>
   );
 }
 
 const describe = (id: string, p: PropsCampo) => [p.ayuda && `${id}-ayuda`, p.error && `${id}-error`].filter(Boolean).join(' ') || undefined;
 const CLASE_INPUT = (error?: string) =>
-  `min-h-12 w-full rounded-xl border-2 bg-white px-4 py-2 text-base text-luna-800 transition-colors placeholder:text-luna-600 disabled:bg-tierra-100 disabled:text-luna-600 ${
-    error ? 'border-error-800' : 'border-tierra-300 hover:border-luna-600'
+  `min-h-12 w-full rounded-xl border-2 bg-papel px-4 py-2 text-base text-luna-800 transition-colors placeholder:text-luna-600 disabled:bg-tierra-100 disabled:text-luna-600 ${
+    error ? 'border-error-800' : 'border-tierra-300 hover:border-primary-600/50'
   } focus:border-primary-600 focus:outline-none focus-visible:outline-3 focus-visible:outline-oro`;
 
 export function Campo({ etiqueta, error, ayuda, ...props }: PropsCampo & InputHTMLAttributes<HTMLInputElement>) {
@@ -121,6 +140,55 @@ export function Campo({ etiqueta, error, ayuda, ...props }: PropsCampo & InputHT
         {...props}
       />
     </Envoltura>
+  );
+}
+
+interface PropsCampoEcuador {
+  etiqueta?: string;
+  ayuda?: string;
+  error?: string;
+  valor: string;
+  alCambiar: (valor: string) => void;
+  /** Se llama al salir del campo con el valor ya limpio, para revisarlo en el momento. */
+  alSalir?: (valor: string) => void;
+}
+
+/** Cédula ecuatoriana: solo admite dígitos y hasta 10. La regla está en `errorCedula` de `@nexo/shared`. */
+export function CampoCedula({ etiqueta = 'Cédula', ayuda, valor, alCambiar, alSalir, error }: PropsCampoEcuador) {
+  return (
+    <Campo
+      etiqueta={etiqueta}
+      ayuda={ayuda}
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={10}
+      value={valor}
+      error={error}
+      onChange={(e) => alCambiar(soloDigitos(e.target.value))}
+      onBlur={() => alSalir?.(valor)}
+    />
+  );
+}
+
+/** Celular ecuatoriano: acepta «+593 99 123 4567» y al salir lo deja como «0991234567» (`errorCelular`). */
+export function CampoCelular({ etiqueta = 'Celular', ayuda, valor, alCambiar, alSalir, error }: PropsCampoEcuador) {
+  return (
+    <Campo
+      etiqueta={etiqueta}
+      ayuda={ayuda}
+      type="tel"
+      autoComplete="tel"
+      inputMode="tel"
+      maxLength={16}
+      value={valor}
+      error={error}
+      onChange={(e) => alCambiar(e.target.value.replace(/[^\d+ -]/g, ''))}
+      onBlur={() => {
+        const limpio = normalizarCelular(valor);
+        alCambiar(limpio);
+        alSalir?.(limpio);
+      }}
+    />
   );
 }
 
@@ -145,14 +213,17 @@ export function Selector({
   error,
   ayuda,
   opciones,
+  accion,
   ...props
 }: PropsCampo &
   SelectHTMLAttributes<HTMLSelectElement> & {
     opciones: Record<string, string>;
+    /** Botón que va junto al selector, en la misma fila y con el mismo alto. */
+    accion?: ReactNode;
   }) {
   const id = useId();
   return (
-    <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
+    <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda} accion={accion}>
       <div className="relative">
         <select
           id={id}
@@ -185,7 +256,8 @@ export function Casilla({
   const id = useId();
   return (
     <div>
-      <div className="flex min-h-11 items-start gap-3 py-1">
+      {/* Toda la fila (casilla y texto) es la zona táctil, de al menos 44 px de alto (RNF-004). */}
+      <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
         <input
           id={id}
           type="checkbox"
@@ -194,10 +266,8 @@ export function Casilla({
           className="mt-0.5 size-6 shrink-0 cursor-pointer rounded-md accent-primary-600"
           {...props}
         />
-        <label htmlFor={id} className="cursor-pointer">
-          {etiqueta}
-        </label>
-      </div>
+        <span>{etiqueta}</span>
+      </label>
       {error && (
         <div className="ml-9">
           <MensajeError id={`${id}-error`} texto={error} />
@@ -216,9 +286,10 @@ const BANNER: Record<'exito' | 'aviso' | 'error' | 'info', { clase: string; Icon
 
 export function Banner({ tipo, children, enfocar }: { tipo: keyof typeof BANNER; children: ReactNode; enfocar?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Solo al aparecer: si dependiera de `children` (JSX nuevo en cada render), robaría el foco con cada tecla.
   useEffect(() => {
     if (enfocar) ref.current?.focus();
-  }, [enfocar, children]);
+  }, [enfocar]);
   const { clase, Icono } = BANNER[tipo];
   return (
     <div
@@ -233,23 +304,59 @@ export function Banner({ tipo, children, enfocar }: { tipo: keyof typeof BANNER;
   );
 }
 
-/** Resumen de errores arriba del formulario (recibe el foco para lectores de pantalla). */
+/**
+ * Resumen de errores arriba del formulario. Recibe el foco (para lectores de pantalla) solo después de enviar
+ * el formulario, nunca mientras la persona escribe o pasa de un campo a otro: así no se pierde el cursor
+ * ni la página salta hacia arriba.
+ */
 export function ResumenErrores({ errores }: { errores: string[] }) {
-  if (!errores.length) return null;
+  const ancla = useRef<HTMLSpanElement>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  const pendiente = useRef(false);
+  const [envios, setEnvios] = useState(0);
+  useEffect(() => {
+    const form = ancla.current?.closest('form');
+    if (!form) return;
+    const alEnviar = () => {
+      pendiente.current = true;
+      setEnvios((n) => n + 1);
+    };
+    const alEscribir = () => (pendiente.current = false);
+    form.addEventListener('submit', alEnviar, true);
+    form.addEventListener('input', alEscribir, true);
+    return () => {
+      form.removeEventListener('submit', alEnviar, true);
+      form.removeEventListener('input', alEscribir, true);
+    };
+  }, []);
+  const clave = errores.join('\n');
+  useEffect(() => {
+    if (pendiente.current && clave) {
+      pendiente.current = false;
+      caja.current?.focus();
+    }
+  }, [envios, clave]);
   return (
-    <Banner tipo="error" enfocar>
-      <p className="font-bold">Revisa estos datos:</p>
-      <ul className="mt-1 list-disc pl-5">
-        {errores.map((e) => (
-          <li key={e}>{e}</li>
-        ))}
-      </ul>
-    </Banner>
+    <span ref={ancla} className="contents">
+      {errores.length > 0 && (
+        <div ref={caja} tabIndex={-1} role="alert" className={`flex gap-3 rounded-2xl p-4 ${BANNER.error.clase}`}>
+          <XCircle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <div>
+            <p className="font-bold">Revisa estos datos:</p>
+            <ul className="mt-1 list-disc pl-5">
+              {errores.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </span>
   );
 }
 
 export function Tarjeta({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-tarjeta bg-white p-5 shadow-tarjeta sm:p-6 ${className}`}>{children}</section>;
+  return <section className={`rounded-tarjeta bg-papel p-5 shadow-tarjeta sm:p-6 ${className}`}>{children}</section>;
 }
 
 export function BarraProgreso({ valor, etiqueta }: { valor: number; etiqueta: string }) {
@@ -278,7 +385,7 @@ export function BarraProgreso({ valor, etiqueta }: { valor: number; etiqueta: st
 
 export function EstadoVacio({ titulo, texto, accion }: { titulo: string; texto: string; accion?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-tarjeta bg-white px-6 py-10 text-center shadow-tarjeta">
+    <div className="flex flex-col items-center gap-3 rounded-tarjeta bg-papel px-6 py-10 text-center shadow-tarjeta">
       <img src="/etapas/etapa-0-inicial.svg" alt="" className="size-24" />
       <h2 className="text-xl">{titulo}</h2>
       <p className="max-w-prose text-luna-600">{texto}</p>
@@ -328,7 +435,7 @@ export function Dialogo({
       ref={ref}
       aria-labelledby={idTitulo}
       onClose={onCerrar}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-tarjeta bg-white p-0 text-luna-800 shadow-flotante"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-tarjeta bg-papel p-0 text-luna-800 shadow-flotante"
     >
       <div className="space-y-4 p-6">
         <div className="flex items-start gap-3">
@@ -363,7 +470,7 @@ export function ProveedorToast({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4">
         {texto && (
-          <p className="aparecer pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-luna-800 px-5 py-3 font-bold text-white shadow-flotante">
+          <p className="aparecer pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-luna-800 px-5 py-3 font-bold text-tierra-50 shadow-flotante">
             <Sprout aria-hidden="true" className="size-5 shrink-0 text-tierra-300" />
             {texto}
           </p>
@@ -376,12 +483,13 @@ export function ProveedorToast({ children }: { children: ReactNode }) {
 /** Encabezado de página: título, texto de apoyo y acción opcional. */
 export function Encabezado({ titulo, texto, accion }: { titulo: string; texto?: ReactNode; accion?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div>
         <h1 className="text-3xl sm:text-4xl">{titulo}</h1>
         {texto && <p className="mt-1 max-w-prose text-luna-600">{texto}</p>}
       </div>
-      {accion && <div className="shrink-0">{accion}</div>}
+      {/* Las acciones van debajo del título hasta 1024 px: en tableta, junto al menú lateral, no caben al lado (RNF-014). */}
+      {accion && <div className="lg:shrink-0">{accion}</div>}
     </header>
   );
 }
@@ -433,7 +541,7 @@ export function Filtros({ opciones, etiqueta }: { opciones: { a: string; texto: 
             `presionable inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 px-4 font-bold ${
               isActive
                 ? 'border-primary-600 bg-primary-50 text-primary-700'
-                : 'border-tierra-300 bg-white text-luna-600 hover:border-luna-600'
+                : 'border-tierra-300 bg-papel text-luna-600 hover:border-luna-600'
             }`
           }
         >
@@ -448,7 +556,7 @@ export function Filtros({ opciones, etiqueta }: { opciones: { a: string; texto: 
 /** Cifra destacada. */
 export function Cifra({ valor, etiqueta, Icono }: { valor: ReactNode; etiqueta: string; Icono?: LucideIcon }) {
   return (
-    <div className="rounded-tarjeta bg-white p-4 shadow-tarjeta">
+    <div className="rounded-tarjeta bg-papel p-4 shadow-tarjeta">
       <div className="flex items-center gap-2 text-luna-600">
         {Icono && <Icono aria-hidden="true" className="size-5" />}
         <span className="text-sm font-bold">{etiqueta}</span>
@@ -459,11 +567,16 @@ export function Cifra({ valor, etiqueta, Icono }: { valor: ReactNode; etiqueta: 
 }
 
 /** Pide un motivo antes de una acción (rechazar, retirar…). El motivo se envía a quien corresponde. */
+/**
+ * Diálogo que pide el motivo de una decisión (rechazo, retiro…). Con `eleccion` pide además elegir
+ * una opción, por ejemplo la regla del foro que incumple un aporte (HU-058).
+ */
 export function DialogoMotivo({
   abierto,
   titulo,
   texto,
   accion,
+  eleccion,
   onCerrar,
   onConfirmar,
 }: {
@@ -471,23 +584,30 @@ export function DialogoMotivo({
   titulo: string;
   texto: string;
   accion: string;
+  eleccion?: { etiqueta: string; opciones: Record<string, string>; error: string };
   onCerrar: () => void;
-  onConfirmar: (motivo: string) => Promise<void>;
+  onConfirmar: (motivo: string, eleccion: string) => Promise<void>;
 }) {
   const [motivo, setMotivo] = useState('');
-  const [error, setError] = useState('');
+  const [elegida, setElegida] = useState('');
+  const [errores, setErrores] = useState<{ motivo?: string; eleccion?: string }>({});
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
     if (abierto) {
       setMotivo('');
-      setError('');
+      setElegida('');
+      setErrores({});
     }
   }, [abierto]);
   async function confirmar() {
-    if (motivo.trim().length < 5) return setError('Escribe el motivo (al menos 5 caracteres).');
+    const e: typeof errores = {};
+    if (motivo.trim().length < 5) e.motivo = 'Escribe el motivo (al menos 5 caracteres).';
+    if (eleccion && !elegida) e.eleccion = eleccion.error;
+    setErrores(e);
+    if (e.motivo || e.eleccion) return;
     setEnviando(true);
     try {
-      await onConfirmar(motivo.trim());
+      await onConfirmar(motivo.trim(), elegida);
     } finally {
       setEnviando(false);
     }
@@ -509,7 +629,16 @@ export function DialogoMotivo({
       }
     >
       <p>{texto}</p>
-      <AreaTexto etiqueta="Motivo" value={motivo} error={error} onChange={(e) => setMotivo(e.target.value)} maxLength={500} />
+      {eleccion && (
+        <Selector
+          etiqueta={eleccion.etiqueta}
+          opciones={eleccion.opciones}
+          value={elegida}
+          error={errores.eleccion}
+          onChange={(e) => setElegida(e.target.value)}
+        />
+      )}
+      <AreaTexto etiqueta="Motivo" value={motivo} error={errores.motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={500} />
     </Dialogo>
   );
 }

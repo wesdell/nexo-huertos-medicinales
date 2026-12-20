@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
   calendarioLunar,
-  citaFuente,
-  FUENTES,
+  hoyEcuador,
   NOMBRE_CICLO,
   NOMBRE_CUALIDAD,
   NOMBRE_FASE,
@@ -13,8 +12,10 @@ import {
   type FaseLunar,
 } from '@nexo/shared';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { formato, useDatos, type PlantaCatalogo } from '../datos';
+import { DIAS_KICHWA, diaMes, formato, mesAnio, useDatos, type PlantaCatalogo } from '../datos';
+import { FotoPlanta } from '../foto-planta';
 import { Luna } from '../Luna';
+import { EnlacesFuente } from '../fuentes';
 import { Banner, Boton, Campo, Cargando, Chip, Encabezado, Guia, Tarjeta } from '../ui';
 
 const ETAPAS = {
@@ -27,10 +28,10 @@ const ETAPAS = {
 
 /** Calendario lunar del mes: cada día con su fase y, al elegirlo, lo que conviene hacer. */
 export function CalendarioLunar() {
-  const hoy = new Date();
-  const [mes, setMes] = useState({ anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 });
+  // «Hoy» en la hora de Ecuador, la misma que usa la API.
+  const hoyIso = hoyEcuador();
+  const [mes, setMes] = useState({ anio: Number(hoyIso.slice(0, 4)), mes: Number(hoyIso.slice(5, 7)) });
   const dias = calendarioLunar(mes.anio, mes.mes);
-  const hoyIso = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const [elegido, setElegido] = useState(hoyIso);
   const fase = dias.find((d) => d.fecha === elegido)?.fase;
   const blancos = (new Date(Date.UTC(mes.anio, mes.mes - 1, 1)).getUTCDay() + 6) % 7; // semana desde el lunes
@@ -39,10 +40,11 @@ export function CalendarioLunar() {
     setMes({ anio: d.getUTCFullYear(), mes: d.getUTCMonth() + 1 });
   };
   return (
-    <Tarjeta className="space-y-4">
+    // En celular la tarjeta usa menos margen para que cada día mida al menos 44 px (RNF-004).
+    <Tarjeta className="space-y-4 max-sm:px-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-2xl" aria-live="polite">
-          {new Date(mes.anio, mes.mes - 1, 1).toLocaleDateString(formato(), { month: 'long', year: 'numeric' })}
+          {mesAnio(mes.anio, mes.mes - 1)}
         </h2>
         <div className="flex gap-2">
           <Boton variante="secundario" onClick={() => mover(-1)} className="px-3" aria-label="Mes anterior">
@@ -53,12 +55,16 @@ export function CalendarioLunar() {
           </Boton>
         </div>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-sm font-bold text-luna-600" aria-hidden="true">
-        {Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(formato(), { weekday: 'narrow' })).map((d, i) => (
+      <div className="grid grid-cols-7 gap-0 text-center text-sm font-bold text-luna-600 sm:gap-1" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) =>
+          document.documentElement.lang === 'qu'
+            ? DIAS_KICHWA[i]!.slice(0, 1).toUpperCase()
+            : new Date(2024, 0, 1 + i).toLocaleDateString(formato(), { weekday: 'narrow' }),
+        ).map((d, i) => (
           <span key={i}>{d}</span>
         ))}
       </div>
-      <ul className="grid grid-cols-7 gap-1">
+      <ul className="grid grid-cols-7 gap-0 sm:gap-1">
         {Array.from({ length: blancos }, (_, i) => (
           <li key={`b${i}`} aria-hidden="true" />
         ))}
@@ -67,7 +73,7 @@ export function CalendarioLunar() {
             <button
               onClick={() => setElegido(d.fecha)}
               aria-pressed={elegido === d.fecha}
-              aria-label={`${new Date(`${d.fecha}T12:00:00`).toLocaleDateString(formato(), { day: 'numeric', month: 'long' })}${d.fase ? `: ${NOMBRE_FASE[d.fase]}` : ''}`}
+              aria-label={`${diaMes(d.fecha)}${d.fase ? `: ${NOMBRE_FASE[d.fase]}` : ''}`}
               className={`presionable flex w-full flex-col items-center gap-1 rounded-xl py-1.5 ${elegido === d.fecha ? 'bg-primary-50 ring-2 ring-primary-600' : 'hover:bg-tierra-100'} ${d.fecha === hoyIso ? 'font-black' : ''}`}
             >
               <span className="text-sm tabular-nums">{Number(d.fecha.slice(8))}</span>
@@ -88,14 +94,19 @@ export function CalendarioLunar() {
   );
 }
 
+/** Aviso de salud de las fichas y los saberes con usos medicinales (RNF-017). */
+const AVISO_SALUD =
+  'Esta información es educativa y no reemplaza la consulta con un profesional de salud. Ante síntomas graves, acude al centro de salud más cercano.';
+
 /** Parte educativa: los pasos del huerto según los lineamientos del MSP y el calendario lunar. */
 export function Saberes() {
   return (
     <div className="space-y-8">
       <Encabezado
         titulo="Saberes ancestrales del huerto"
-        texto="Los 13 pasos de un ciclo de plantas medicinales, desde la preparación de la tierra hasta el empaquetado, según los lineamientos del Ministerio de Salud Pública (2017)."
+        texto="Los 13 pasos de un ciclo de plantas medicinales, desde la preparación de la tierra hasta el empaquetado, según los lineamientos del Ministerio de Salud Pública."
       />
+      <Banner tipo="aviso">{AVISO_SALUD}</Banner>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <ol className="space-y-4">
           {PASOS.map((p) => (
@@ -103,7 +114,7 @@ export function Saberes() {
               <Tarjeta className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <span
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-luna-800 font-black text-white"
+                    className="grid size-10 shrink-0 place-items-center rounded-full bg-luna-800 font-black text-tierra-50"
                     aria-hidden="true"
                   >
                     {p.orden}
@@ -150,21 +161,7 @@ export function Saberes() {
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
-                <p className="text-sm text-luna-600">
-                  Fuente:{' '}
-                  {s.fuentes.map((f, i) => (
-                    <span key={f}>
-                      {i > 0 && '; '}
-                      {FUENTES[f]?.url ? (
-                        <a href={FUENTES[f].url} target="_blank" rel="noreferrer" className="underline">
-                          {citaFuente(f)}
-                        </a>
-                      ) : (
-                        citaFuente(f)
-                      )}
-                    </span>
-                  ))}
-                </p>
+                <EnlacesFuente codigos={s.fuentes} />
               </Tarjeta>
             </li>
           ))}
@@ -186,13 +183,7 @@ export function Plantas() {
         texto="Lo administra el Ministerio de Salud Pública. Solo incluye plantas medicinales."
       />
       <div className="grid gap-4 sm:grid-cols-[1fr_14rem]">
-        <Campo
-          etiqueta="Buscar por nombre"
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Ejemplo: manzanilla"
-        />
+        <Campo etiqueta="Buscar por nombre" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
         <Campo
           etiqueta="Altitud de tu huerto (m)"
           inputMode="numeric"
@@ -213,19 +204,22 @@ export function Plantas() {
             <li key={p.id}>
               <Link
                 to={`/plantas/${p.id}`}
-                className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50"
+                className="presionable block h-full rounded-tarjeta bg-papel p-3 shadow-tarjeta hover:bg-tierra-50"
               >
-                <p className="font-display text-lg font-extrabold">{p.nombreComun}</p>
-                <p className="italic text-luna-600">{p.nombreCientifico}</p>
-                <p className="mt-2 line-clamp-2 text-sm">{p.usosMedicinales}</p>
-                <p className="mt-3 flex flex-wrap gap-2">
-                  <Chip tono={p.cualidad === 'CALIENTE' ? 'caliente' : 'fria'}>{NOMBRE_CUALIDAD[p.cualidad]}</Chip>
-                  <Chip>
-                    {p.altitudMin ?? 0}–{p.altitudMax ?? '…'} m
-                  </Chip>
-                  {p.apta === true && <Chip tono="exito">Apta para tu altitud</Chip>}
-                  {p.apta === false && <Chip tono="aviso">Otra altitud</Chip>}
-                </p>
+                <FotoPlanta planta={p} />
+                <div className="px-2 pb-2 pt-3">
+                  <p className="font-display text-lg font-extrabold">{p.nombreComun}</p>
+                  <p className="italic text-luna-600">{p.nombreCientifico}</p>
+                  <p className="mt-2 line-clamp-2 text-sm">{p.usosMedicinales}</p>
+                  <p className="mt-3 flex flex-wrap gap-2">
+                    <Chip tono={p.cualidad === 'CALIENTE' ? 'caliente' : 'fria'}>{NOMBRE_CUALIDAD[p.cualidad]}</Chip>
+                    <Chip>
+                      {p.altitudMin ?? 0}–{p.altitudMax ?? '…'} m
+                    </Chip>
+                    {p.apta === true && <Chip tono="exito">Apta para tu altitud</Chip>}
+                    {p.apta === false && <Chip tono="aviso">Otra altitud</Chip>}
+                  </p>
+                </div>
               </Link>
             </li>
           ))}
@@ -252,9 +246,10 @@ export function PlantaDetalle() {
         <Chip>
           {p.altitudMin ?? 0} a {p.altitudMax ?? '…'} m
         </Chip>
-        <Chip tono="info">En {p._count.huertos} huertos</Chip>
+        <Chip tono="info">{p._count.huertos === 1 ? 'En 1 huerto' : `En ${p._count.huertos} huertos`}</Chip>
       </div>
-      {p.fotoUrl && <img src={p.fotoUrl} alt={`Foto de ${p.nombreComun}`} className="max-h-80 w-full rounded-tarjeta object-cover" />}
+      <Banner tipo="aviso">{AVISO_SALUD}</Banner>
+      <FotoPlanta planta={p} ficha />
       <Tarjeta className="space-y-3">
         <dl className="space-y-3">
           {[
@@ -274,28 +269,8 @@ export function PlantaDetalle() {
               </div>
             ))}
         </dl>
+        <EnlacesFuente codigos={p.fuentes} />
       </Tarjeta>
-      {p.fuentes.length > 0 && (
-        <Tarjeta className="space-y-2">
-          <h2 className="text-xl">Fuentes</h2>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-luna-600">
-            {p.fuentes.map((f) => (
-              <li key={f}>
-                {citaFuente(f)}
-                {FUENTES[f]?.url && (
-                  <>
-                    {' '}
-                    <a href={FUENTES[f].url} target="_blank" rel="noreferrer" className="font-bold text-primary-700 underline">
-                      Ver fuente
-                    </a>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Tarjeta>
-      )}
-      <Banner tipo="aviso">Esta información es educativa. Ante síntomas graves, acude al centro de salud más cercano.</Banner>
     </div>
   );
 }
