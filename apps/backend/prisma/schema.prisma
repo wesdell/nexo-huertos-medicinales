@@ -1,4 +1,4 @@
-// Nexo - Huertos Medicinales Comunitarios (v2: modelo acordado con el MSP el 06/11/2026)
+// Hampi Yura - Huertos Medicinales Comunitarios (desarrollado por Nexo) (v2.0.0: modelo acordado con el MSP el 06/11/2026)
 // Requiere Prisma 6 (NO usar Prisma 7: ya no admite `url` dentro del schema).
 // Los enums se replican en packages/shared/src/enums.ts (una prueba verifica que coincidan).
 
@@ -217,6 +217,11 @@ model Usuario {
   /// Consentimiento LOPDP (se acepta al enviar la solicitud de huerto).
   consentimientoDatosEn DateTime?
   versionPolitica       String?
+  /// HU-057: términos y condiciones de uso aceptados (fecha y versión). Sin la versión vigente no se usa el panel.
+  terminosAceptadosEn   DateTime?
+  versionTerminos       String?
+  /// HU-058: reglas del foro aceptadas al registrarse; sin ellas no se publica en el foro.
+  reglasForoAceptadasEn DateTime?
   creadoEn         DateTime @default(now())
 
   huertos          Huerto[]               @relation("Responsable")
@@ -226,6 +231,7 @@ model Usuario {
   solicitudesRevisadas SolicitudHuerto[]
   aportes          Aporte[]               @relation("AutorAporte")
   aportesRetirados Aporte[]               @relation("RetiradoPor")
+  bitacora         RegistroBitacora[]
 
   @@map("usuarios")
 }
@@ -250,6 +256,11 @@ model SolicitudHuerto {
   celular           String
   consentimientoDatosEn DateTime
   versionPolitica   String
+  /// HU-057 y HU-058: se copian a la cuenta del responsable al aprobar la solicitud.
+  /// Opcionales solo por las solicitudes anteriores a la versión vigente de los términos; las nuevas siempre los traen.
+  terminosAceptadosEn   DateTime?
+  versionTerminos       String?
+  reglasForoAceptadasEn DateTime?
   estado            EstadoSolicitud @default(PENDIENTE)
   motivo            String?         // obligatorio al rechazar
   revisadaPorId     String?
@@ -294,6 +305,9 @@ model Huerto {
 
   puntosTotales      Int         @default(0) // caché; fuente de verdad: MovimientoPuntos
   ultimoCambioPuntos DateTime?               // desempate del ranking
+  /// Aviso de novedades (RNF-003): hasta cuándo vio el responsable sus puntos e insignias nuevas.
+  novedadesVistasEn  DateTime?
+  insigniasVistas    String[]    @default([])
   creadoEn      DateTime         @default(now())
 
   responsable   Usuario          @relation("Responsable", fields: [responsableId], references: [id])
@@ -596,6 +610,8 @@ model Aporte {
   reportes      Int             @default(0)
   retirado      Boolean         @default(false)
   motivoRetiro  String?
+  /// HU-058: número de la regla del foro (desde 1) que incumplió el aporte retirado.
+  reglaRetiro   Int?
   retiradoPorId String?
   retiradoEn    DateTime?
   creadoEn      DateTime        @default(now())
@@ -608,4 +624,28 @@ model Aporte {
   @@index([creadoEn(sort: Desc)])
   @@index([padreId])
   @@map("aportes")
+}
+
+// ═════════════════════════ BITÁCORA ═════════════════════════
+
+/// Bitácora de decisiones del MSP y del administrador (RNF-010). Solo admite inserciones:
+/// un disparador de la base de datos rechaza cualquier UPDATE, DELETE o TRUNCATE.
+model RegistroBitacora {
+  id        String   @id @default(uuid())
+  usuarioId String
+  rol       Rol
+  accion    String
+  entidad   String
+  entidadId String?
+  huertoId  String?
+  motivo    String?
+  detalle   Json?
+  creadoEn  DateTime @default(now())
+
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@index([creadoEn(sort: Desc)])
+  @@index([huertoId, creadoEn])
+  @@index([usuarioId, creadoEn])
+  @@map("bitacora")
 }

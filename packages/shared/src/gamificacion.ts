@@ -40,7 +40,11 @@ const cumple = (a: Avance, r: Avance) => a.horas >= r.horas && a.tipos >= r.tipo
 
 /** Reunión MSP: el ascenso es automático y nunca se baja de nivel. */
 export function nivelPorAvance(a: Avance, actual: NivelMiembro = 'APRENDIZ'): NivelMiembro {
-  const ganado: NivelMiembro = cumple(a, REQUISITOS_NIVEL.MAESTRO) ? 'MAESTRO' : cumple(a, REQUISITOS_NIVEL.OFICIAL) ? 'OFICIAL' : 'APRENDIZ';
+  const ganado: NivelMiembro = cumple(a, REQUISITOS_NIVEL.MAESTRO)
+    ? 'MAESTRO'
+    : cumple(a, REQUISITOS_NIVEL.OFICIAL)
+      ? 'OFICIAL'
+      : 'APRENDIZ';
   return ORDEN_NIVEL.indexOf(ganado) > ORDEN_NIVEL.indexOf(actual) ? ganado : actual;
 }
 
@@ -52,7 +56,12 @@ export function siguienteNivel(a: Avance, actual: NivelMiembro) {
   return {
     nivel,
     faltan: { horas: Math.max(0, r.horas - a.horas), tipos: Math.max(0, r.tipos - a.tipos), ciclos: Math.max(0, r.ciclos - a.ciclos) },
-    progreso: Math.min(100, Math.round(((Math.min(a.horas / r.horas, 1) + Math.min(a.tipos / r.tipos, 1) + (r.ciclos ? Math.min(a.ciclos / r.ciclos, 1) : 1)) / 3) * 100)),
+    progreso: Math.min(
+      100,
+      Math.round(
+        ((Math.min(a.horas / r.horas, 1) + Math.min(a.tipos / r.tipos, 1) + (r.ciclos ? Math.min(a.ciclos / r.ciclos, 1) : 1)) / 3) * 100,
+      ),
+    ),
   };
 }
 
@@ -78,7 +87,8 @@ export function talentosCertificados(participacionesPorTipo: Partial<Record<Tipo
  * Índice = puntos de los últimos 12 meses ÷ √(voluntarios activos + 1).
  * La raíz evita que un huerto de una persona gane solo por dividir entre 1, sin castigar a los grupos grandes.
  */
-export const indiceRanking = (puntos: number, voluntarios: number) => Math.round((puntos / Math.sqrt(Math.max(0, voluntarios) + 1)) * 10) / 10;
+export const indiceRanking = (puntos: number, voluntarios: number) =>
+  Math.round((puntos / Math.sqrt(Math.max(0, voluntarios) + 1)) * 10) / 10;
 
 export interface FilaRanking {
   id: string;
@@ -120,16 +130,86 @@ export interface Mision {
 
 /** Misiones del huerto: al cumplir la meta se gana la insignia. Se calculan con los datos, no se guardan. */
 export const MISIONES: Mision[] = [
-  { codigo: 'PRIMERA_SIEMBRA', nombre: 'Primera siembra', insignia: 'Semilla despierta', descripcion: 'Registra la primera siembra del huerto.', meta: 1, medida: 'siembras' },
-  { codigo: 'GUARDIAN_SEMILLA', nombre: 'Guardián de la semilla', insignia: 'Guardián de la semilla', descripcion: 'Registra 5 siembras en el huerto.', meta: 5, medida: 'siembras' },
-  { codigo: 'HUERTO_DIVERSO', nombre: 'Huerto diverso', insignia: 'Chakra diversa', descripcion: 'Cultiva 5 plantas medicinales distintas.', meta: 5, medida: 'plantasDistintas' },
-  { codigo: 'MINKA', nombre: 'Minka', insignia: 'Manos unidas', descripcion: 'Suma 5 voluntarios activos al huerto.', meta: 5, medida: 'voluntariosActivos' },
-  { codigo: 'SABER_RITUAL', nombre: 'Saber ritual', insignia: 'Pago a la tierra', descripcion: 'Realiza 3 rituales de siembra o de gratitud.', meta: 3, medida: 'rituales' },
-  { codigo: 'EVIDENCIA_CLARA', nombre: 'Evidencia clara', insignia: 'Ojo del huerto', descripcion: 'Logra 10 evidencias aprobadas por el MSP.', meta: 10, medida: 'evidenciasAprobadas' },
-  { codigo: 'SUPERAR_SECADO', nombre: 'Superar el secado', insignia: 'Sombra sabia', descripcion: 'Completa un secado de plantas a la sombra.', meta: 1, medida: 'secados' },
-  { codigo: 'CICLO_COMPLETO', nombre: 'Ciclo completo', insignia: 'Ciclo de vida', descripcion: 'Completa un ciclo desde la preparación hasta el empaquetado.', meta: 1, medida: 'ciclosCompletos' },
-  { codigo: 'CICLO_LUNAR_PERFECTO', nombre: 'Ciclo lunar perfecto', insignia: 'Hija e hijo de la luna', descripcion: 'Completa un ciclo siguiendo todas las fases lunares recomendadas.', meta: 1, medida: 'ciclosLunaPerfecta' },
-  { codigo: 'BOTICA_COMUNITARIA', nombre: 'Botica comunitaria', insignia: 'Botica comunitaria', descripcion: 'Entrega 20 paquetes de plantas secas.', meta: 20, medida: 'paquetes' },
+  {
+    codigo: 'PRIMERA_SIEMBRA',
+    nombre: 'Primera siembra',
+    insignia: 'Semilla despierta',
+    descripcion: 'Registra la primera siembra del huerto.',
+    meta: 1,
+    medida: 'siembras',
+  },
+  {
+    codigo: 'GUARDIAN_SEMILLA',
+    nombre: 'Guardián de la semilla',
+    insignia: 'Guardián de la semilla',
+    descripcion: 'Registra 5 siembras en el huerto.',
+    meta: 5,
+    medida: 'siembras',
+  },
+  {
+    codigo: 'HUERTO_DIVERSO',
+    nombre: 'Huerto diverso',
+    insignia: 'Chakra diversa',
+    descripcion: 'Cultiva 5 plantas medicinales distintas.',
+    meta: 5,
+    medida: 'plantasDistintas',
+  },
+  {
+    codigo: 'MINKA',
+    nombre: 'Minka',
+    insignia: 'Manos unidas',
+    descripcion: 'Suma 5 voluntarios activos al huerto.',
+    meta: 5,
+    medida: 'voluntariosActivos',
+  },
+  {
+    codigo: 'SABER_RITUAL',
+    nombre: 'Saber ritual',
+    insignia: 'Pago a la tierra',
+    descripcion: 'Realiza 3 rituales de siembra o de gratitud.',
+    meta: 3,
+    medida: 'rituales',
+  },
+  {
+    codigo: 'EVIDENCIA_CLARA',
+    nombre: 'Evidencia clara',
+    insignia: 'Ojo del huerto',
+    descripcion: 'Logra 10 evidencias aprobadas por el MSP.',
+    meta: 10,
+    medida: 'evidenciasAprobadas',
+  },
+  {
+    codigo: 'SUPERAR_SECADO',
+    nombre: 'Superar el secado',
+    insignia: 'Sombra sabia',
+    descripcion: 'Completa un secado de plantas a la sombra.',
+    meta: 1,
+    medida: 'secados',
+  },
+  {
+    codigo: 'CICLO_COMPLETO',
+    nombre: 'Ciclo completo',
+    insignia: 'Ciclo de vida',
+    descripcion: 'Completa un ciclo desde la preparación hasta el empaquetado.',
+    meta: 1,
+    medida: 'ciclosCompletos',
+  },
+  {
+    codigo: 'CICLO_LUNAR_PERFECTO',
+    nombre: 'Ciclo lunar perfecto',
+    insignia: 'Hija e hijo de la luna',
+    descripcion: 'Completa un ciclo siguiendo todas las fases lunares recomendadas.',
+    meta: 1,
+    medida: 'ciclosLunaPerfecta',
+  },
+  {
+    codigo: 'BOTICA_COMUNITARIA',
+    nombre: 'Botica comunitaria',
+    insignia: 'Botica comunitaria',
+    descripcion: 'Entrega 20 paquetes de plantas secas.',
+    meta: 20,
+    medida: 'paquetes',
+  },
 ];
 
 export function misiones(e: EstadisticasHuerto) {

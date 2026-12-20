@@ -81,8 +81,8 @@ export class HuertosService {
   /** El huerto existe, está activo y el usuario es su responsable actual. */
   async propio(usuarioId: string, huertoId: string) {
     const h = await this.db.huerto.findUnique({ where: { id: huertoId } });
-    if (!h || !h.activo) throw new NotFoundException('Huerto no encontrado.');
-    if (h.responsableId !== usuarioId) throw new ForbiddenException('Solo el responsable del huerto puede hacer esto.');
+    // La misma respuesta si el huerto no existe, está inactivo o es de otra persona: no revela si existe (RNF-007).
+    if (!h || !h.activo || h.responsableId !== usuarioId) throw new ForbiddenException('Solo el responsable del huerto puede hacer esto.');
     return h;
   }
 
@@ -138,7 +138,12 @@ export class HuertosService {
             puntos: true,
             horasValidadas: true,
             _count: { select: { huertos: true } },
-            solicitudesNivel: { where: { huertoId }, orderBy: { creadaEn: 'desc' }, take: 1, select: { nivel: true, estado: true, motivo: true } },
+            solicitudesNivel: {
+              where: { huertoId },
+              orderBy: { creadaEn: 'desc' },
+              take: 1,
+              select: { nivel: true, estado: true, motivo: true },
+            },
           },
         },
       },
@@ -166,7 +171,9 @@ export class HuertosService {
     if (d.fechaNacimiento > hoyEcuador())
       throw new BadRequestException({ errores: [{ campo: 'fechaNacimiento', mensaje: 'La fecha de nacimiento no puede ser futura.' }] });
     if (d.nivelSolicitado && (d.justificacion?.trim().length ?? 0) < 20)
-      throw new BadRequestException({ errores: [{ campo: 'justificacion', mensaje: 'Explica la experiencia del voluntario (al menos 20 caracteres).' }] });
+      throw new BadRequestException({
+        errores: [{ campo: 'justificacion', mensaje: 'Explica la experiencia del voluntario (al menos 20 caracteres).' }],
+      });
     return this.db.$transaction(async (tx) => {
       // Un voluntario puede estar en varios huertos: si la cédula ya existe, se reutiliza su registro.
       let v = d.cedula ? await tx.voluntario.findUnique({ where: { cedula: d.cedula } }) : null;
@@ -178,7 +185,9 @@ export class HuertosService {
       });
       await tx.voluntarioHuerto.create({ data: { voluntarioId: v.id, huertoId } });
       if (d.nivelSolicitado)
-        await tx.solicitudNivel.create({ data: { voluntarioId: v.id, huertoId, nivel: d.nivelSolicitado as never, justificacion: d.justificacion!.trim() } });
+        await tx.solicitudNivel.create({
+          data: { voluntarioId: v.id, huertoId, nivel: d.nivelSolicitado as never, justificacion: d.justificacion!.trim() },
+        });
       return { id: v.id, reutilizado: existia };
     });
   }
@@ -194,7 +203,8 @@ export class HuertosService {
     if (d.fechaNacimiento && d.fechaNacimiento > hoyEcuador())
       throw new BadRequestException({ errores: [{ campo: 'fechaNacimiento', mensaje: 'La fecha de nacimiento no puede ser futura.' }] });
     await this.db.$transaction(async (tx) => {
-      if (d.activo !== undefined) await tx.voluntarioHuerto.update({ where: { voluntarioId_huertoId: { voluntarioId, huertoId } }, data: { activo: d.activo } });
+      if (d.activo !== undefined)
+        await tx.voluntarioHuerto.update({ where: { voluntarioId_huertoId: { voluntarioId, huertoId } }, data: { activo: d.activo } });
       const datos = {
         ...(d.nombre ? { nombre: d.nombre.trim() } : {}),
         ...(d.fechaNacimiento ? { fechaNacimiento: aFecha(d.fechaNacimiento) } : {}),
@@ -207,13 +217,20 @@ export class HuertosService {
 
   async solicitarNivel(usuarioId: string, huertoId: string, voluntarioId: string, d: SolicitudNivelDto) {
     await this.propio(usuarioId, huertoId);
-    const vh = await this.db.voluntarioHuerto.findUnique({ where: { voluntarioId_huertoId: { voluntarioId, huertoId } }, include: { voluntario: true } });
+    const vh = await this.db.voluntarioHuerto.findUnique({
+      where: { voluntarioId_huertoId: { voluntarioId, huertoId } },
+      include: { voluntario: true },
+    });
     if (!vh) throw new NotFoundException('Voluntario no encontrado en este huerto.');
     const orden = ['APRENDIZ', 'OFICIAL', 'MAESTRO'];
-    if (orden.indexOf(d.nivel) <= orden.indexOf(vh.voluntario.nivel)) throw new ConflictException('El voluntario ya tiene ese nivel o uno mayor.');
+    if (orden.indexOf(d.nivel) <= orden.indexOf(vh.voluntario.nivel))
+      throw new ConflictException('El voluntario ya tiene ese nivel o uno mayor.');
     if (await this.db.solicitudNivel.findFirst({ where: { voluntarioId, estado: 'PENDIENTE' } }))
       throw new ConflictException('Ya hay una solicitud de nivel pendiente para este voluntario.');
-    return this.db.solicitudNivel.create({ data: { voluntarioId, huertoId, nivel: d.nivel as never, justificacion: d.justificacion.trim() }, select: { id: true } });
+    return this.db.solicitudNivel.create({
+      data: { voluntarioId, huertoId, nivel: d.nivel as never, justificacion: d.justificacion.trim() },
+      select: { id: true },
+    });
   }
 
   // ─────────── Plantas ───────────
@@ -280,7 +297,9 @@ export class HuertosService {
       throw new BadRequestException({ errores: [{ campo: 'foto', mensaje: 'Adjunta una foto, no un video.' }] });
     }
     if (await this.db.planta.findUnique({ where: { nombreCientifico: d.nombreCientifico.trim() } }))
-      throw new ConflictException({ errores: [{ campo: 'nombreCientifico', mensaje: 'Esa planta ya está en el catálogo o en revisión.' }] });
+      throw new ConflictException({
+        errores: [{ campo: 'nombreCientifico', mensaje: 'Esa planta ya está en el catálogo o en revisión.' }],
+      });
     const { esMedicinal: _, ...datos } = d;
     return this.db.planta.create({
       data: {
@@ -313,7 +332,11 @@ export class HuertosService {
       const e = estadoPasos(c.actividades.map((a) => a.tipo));
       return {
         ...c,
-        actividades: c.actividades.map((a) => ({ ...a, fecha: deFecha(a.fecha), participaciones: a.participaciones.map((p) => ({ ...p, horas: Number(p.horas) })) })),
+        actividades: c.actividades.map((a) => ({
+          ...a,
+          fecha: deFecha(a.fecha),
+          participaciones: a.participaciones.map((p) => ({ ...p, horas: Number(p.horas) })),
+        })),
         siguiente: c.estado === 'ACTIVO' ? e.siguiente : null,
         repetibles: c.estado === 'ACTIVO' ? e.repetibles : [],
       };
@@ -348,7 +371,11 @@ export class HuertosService {
     if (a.ciclo.estado === 'FALLIDO') throw new ConflictException('El ciclo está cerrado como fallido.');
     if (!['PENDIENTE', 'SIN_EVIDENCIA'].includes(a.estadoEvidencia))
       throw new ConflictException('El MSP ya revisó esta actividad: no se puede anular.');
-    const ultima = await this.db.actividad.findFirst({ where: { cicloId: a.cicloId }, orderBy: [{ fecha: 'desc' }, { creadaEn: 'desc' }], select: { id: true } });
+    const ultima = await this.db.actividad.findFirst({
+      where: { cicloId: a.cicloId },
+      orderBy: [{ fecha: 'desc' }, { creadaEn: 'desc' }],
+      select: { id: true },
+    });
     if (ultima?.id !== a.id) throw new ConflictException('Solo se puede anular el último paso registrado del ciclo.');
     await this.db.$transaction(async (tx) => {
       await tx.actividad.delete({ where: { id: a.id } });
@@ -383,14 +410,23 @@ export class HuertosService {
       const { ciclo, huerto } = await this.cicloPropio(usuarioId, cicloId);
       if (ciclo.estado !== 'ACTIVO') throw new ConflictException('El ciclo ya está cerrado.');
 
-      const previas = await this.db.actividad.findMany({ where: { cicloId }, orderBy: { fecha: 'asc' }, select: { tipo: true, fecha: true } });
-      if (!puedeRegistrar(e.tipo as TipoActividad, previas.map((a) => a.tipo))) {
+      const previas = await this.db.actividad.findMany({
+        where: { cicloId },
+        orderBy: { fecha: 'asc' },
+        select: { tipo: true, fecha: true },
+      });
+      if (
+        !puedeRegistrar(
+          e.tipo as TipoActividad,
+          previas.map((a) => a.tipo),
+        )
+      ) {
         const sig = estadoPasos(previas.map((a) => a.tipo)).siguiente;
         throw new ConflictException(sig ? `Ahora corresponde: ${sig.nombre}. Registra los pasos en orden.` : 'El ciclo ya terminó.');
       }
-      const voluntarios = (await this.db.voluntarioHuerto.findMany({ where: { huertoId: huerto.id, activo: true }, select: { voluntarioId: true } })).map(
-        (v) => v.voluntarioId,
-      );
+      const voluntarios = (
+        await this.db.voluntarioHuerto.findMany({ where: { huertoId: huerto.id, activo: true }, select: { voluntarioId: true } })
+      ).map((v) => v.voluntarioId);
       const horasDelDia: Record<string, number> = {};
       if (e.fecha && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) && e.participantes?.length) {
         const ya = await this.db.participacion.groupBy({
@@ -413,7 +449,8 @@ export class HuertosService {
         },
       );
       if (r.errores.length) throw new BadRequestException({ errores: r.errores });
-      if (r.advertencias.length && !e.confirmarAdvertencias) throw new ConflictException({ requiereConfirmacion: true, advertencias: r.advertencias });
+      if (r.advertencias.length && !e.confirmarAdvertencias)
+        throw new ConflictException({ requiereConfirmacion: true, advertencias: r.advertencias });
       const evidencias = aArchivos(archivos);
 
       const tipo = e.tipo as TipoActividad;
@@ -480,7 +517,8 @@ export class HuertosService {
           estadoEvidencia: 'SIN_EVIDENCIA',
         },
       });
-      if (cicloTerminado([...previas, sig.tipo])) await tx.ciclo.update({ where: { id: cicloId }, data: { estado: 'COMPLETADO', cerradoEn: new Date() } });
+      if (cicloTerminado([...previas, sig.tipo]))
+        await tx.ciclo.update({ where: { id: cicloId }, data: { estado: 'COMPLETADO', cerradoEn: new Date() } });
     });
     return { siguiente: estadoPasos([...previas, sig.tipo]).siguiente };
   }
@@ -492,7 +530,8 @@ export class HuertosService {
       if (!a) throw new NotFoundException('Actividad no encontrada.');
       await this.propio(usuarioId, a.huertoId);
       if (a.estadoEvidencia !== 'RECHAZADA') throw new ConflictException('Solo se reenvía la evidencia de una actividad rechazada.');
-      if (a.intento >= MAX_INTENTOS) throw new ConflictException('Ya usaste la segunda oportunidad: esta actividad no suma puntos, pero el huerto puede seguir.');
+      if (a.intento >= MAX_INTENTOS)
+        throw new ConflictException('Ya usaste la segunda oportunidad: esta actividad no suma puntos, pero el huerto puede seguir.');
       const evidencias = aArchivos(archivos).map((x) => ({ ...x, intento: a.intento + 1 }));
       await this.db.actividad.update({
         where: { id: actividadId },
@@ -510,6 +549,57 @@ export class HuertosService {
     return this.gam.misiones(huertoId);
   }
 
+  /**
+   * Novedades desde la última vez que el responsable las vio (RNF-003): puntos ganados, evidencias
+   * revisadas por el MSP, voluntarios que sumaron puntos e insignias nuevas.
+   */
+  async novedades(usuarioId: string, huertoId: string) {
+    const h = await this.propio(usuarioId, huertoId);
+    const desde = h.novedadesVistasEn ?? h.creadoEn;
+    const [movimientos, revisadas, misiones] = await Promise.all([
+      this.db.movimientoPuntos.findMany({
+        where: { huertoId, creadoEn: { gt: desde } },
+        select: { puntos: true, voluntario: { select: { id: true, nombre: true, nivel: true } } },
+      }),
+      this.db.actividad.findMany({
+        where: { huertoId, revisadaEn: { gt: desde }, estadoEvidencia: { in: ['APROBADA', 'RECHAZADA'] } },
+        orderBy: { revisadaEn: 'desc' },
+        select: { id: true, tipo: true, estadoEvidencia: true, motivoRechazo: true, intento: true },
+      }),
+      this.gam.misiones(huertoId),
+    ]);
+    const porVoluntario = new Map<string, { nombre: string; nivel: string; puntos: number }>();
+    for (const m of movimientos) {
+      const v = porVoluntario.get(m.voluntario.id) ?? { nombre: m.voluntario.nombre, nivel: m.voluntario.nivel, puntos: 0 };
+      v.puntos += m.puntos;
+      porVoluntario.set(m.voluntario.id, v);
+    }
+    const insignias = misiones
+      .filter((m) => m.cumplida && !h.insigniasVistas.includes(m.codigo))
+      .map(({ codigo, nombre, insignia }) => ({ codigo, nombre, insignia }));
+    const rechazadas = revisadas
+      .filter((a) => a.estadoEvidencia === 'RECHAZADA')
+      .map((a) => ({ id: a.id, paso: PASO_POR_TIPO[a.tipo].nombre, motivo: a.motivoRechazo, puedeReenviar: a.intento < MAX_INTENTOS }));
+    const puntos = movimientos.reduce((s, m) => s + m.puntos, 0);
+    const aprobadas = revisadas.length - rechazadas.length;
+    return {
+      desde,
+      puntos,
+      evidenciasAprobadas: aprobadas,
+      evidenciasRechazadas: rechazadas,
+      voluntarios: [...porVoluntario.values()].sort((a, b) => b.puntos - a.puntos),
+      insignias,
+      hayNovedades: puntos > 0 || revisadas.length > 0 || insignias.length > 0,
+    };
+  }
+
+  /** El responsable cerró el aviso: lo siguiente que vea serán solo las novedades posteriores. */
+  async novedadesVistas(usuarioId: string, huertoId: string) {
+    await this.propio(usuarioId, huertoId);
+    const cumplidas = (await this.gam.misiones(huertoId)).filter((m) => m.cumplida).map((m) => m.codigo);
+    await this.db.huerto.update({ where: { id: huertoId }, data: { novedadesVistasEn: new Date(), insigniasVistas: cumplidas } });
+  }
+
   async espejo(usuarioId: string, huertoId: string) {
     await this.propio(usuarioId, huertoId);
     return this.gam.espejo(huertoId);
@@ -523,14 +613,24 @@ export class HuertosService {
         where: { huertoId },
         orderBy: { creadoEn: 'desc' },
         take: 30,
-        select: { puntos: true, horas: true, creadoEn: true, voluntario: { select: { nombre: true } }, actividad: { select: { tipo: true, intento: true } } },
+        select: {
+          puntos: true,
+          horas: true,
+          creadoEn: true,
+          voluntario: { select: { nombre: true } },
+          actividad: { select: { tipo: true, intento: true } },
+        },
       }),
     ]);
     const fila = ranking.find((r) => r.id === huertoId);
     return {
       puntosTotales: h.puntosTotales,
       ranking: fila ? { posicion: fila.posicion, total: ranking.length, indice: fila.indice, puntosAnio: fila.puntos } : null,
-      movimientos: movimientos.map((m) => ({ ...m, horas: Number(m.horas), paso: m.actividad ? PASO_POR_TIPO[m.actividad.tipo].nombre : null })),
+      movimientos: movimientos.map((m) => ({
+        ...m,
+        horas: Number(m.horas),
+        paso: m.actividad ? PASO_POR_TIPO[m.actividad.tipo].nombre : null,
+      })),
     };
   }
 
@@ -543,7 +643,13 @@ export class HuertosService {
 
   async guardarItem(usuarioId: string, huertoId: string, d: BodegaItemDto, itemId?: string) {
     await this.propio(usuarioId, huertoId);
-    const data = { espacio: d.espacio as never, nombre: d.nombre.trim(), cantidad: d.cantidad, unidad: d.unidad.trim(), nota: d.nota?.trim() || null };
+    const data = {
+      espacio: d.espacio as never,
+      nombre: d.nombre.trim(),
+      cantidad: d.cantidad,
+      unidad: d.unidad.trim(),
+      nota: d.nota?.trim() || null,
+    };
     if (!itemId) return this.db.bodegaItem.create({ data: { ...data, huertoId }, select: { id: true } });
     const r = await this.db.bodegaItem.updateMany({ where: { id: itemId, huertoId }, data });
     if (!r.count) throw new NotFoundException('Elemento no encontrado.');
@@ -628,7 +734,12 @@ export class HuertosController {
   @Post('huertos/:id/plantas/propuestas')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('foto', opcionesArchivos))
-  proponerPlanta(@Usuario() u: UsuarioJwt, @Param('id') id: string, @Body('datos') datos: string, @UploadedFile() foto?: Express.Multer.File) {
+  proponerPlanta(
+    @Usuario() u: UsuarioJwt,
+    @Param('id') id: string,
+    @Body('datos') datos: string,
+    @UploadedFile() foto?: Express.Multer.File,
+  ) {
     return this.svc.proponerPlanta(u.sub, id, parsearPlanta(datos), foto);
   }
 
@@ -675,7 +786,12 @@ export class HuertosController {
   @Post('ciclos/:cid/actividades')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FilesInterceptor('evidencias', MAX_EVIDENCIAS, opcionesArchivos))
-  registrar(@Usuario() u: UsuarioJwt, @Param('cid') cid: string, @Body('datos') datos: string, @UploadedFiles() archivos: Express.Multer.File[]) {
+  registrar(
+    @Usuario() u: UsuarioJwt,
+    @Param('cid') cid: string,
+    @Body('datos') datos: string,
+    @UploadedFiles() archivos: Express.Multer.File[],
+  ) {
     return this.svc.registrar(u.sub, cid, datos, archivos);
   }
 
@@ -691,6 +807,17 @@ export class HuertosController {
   @UseInterceptors(FilesInterceptor('evidencias', MAX_EVIDENCIAS, opcionesArchivos))
   reenviar(@Usuario() u: UsuarioJwt, @Param('aid') aid: string, @UploadedFiles() archivos: Express.Multer.File[]) {
     return this.svc.reenviarEvidencia(u.sub, aid, archivos);
+  }
+
+  @Get('huertos/:id/novedades')
+  novedades(@Usuario() u: UsuarioJwt, @Param('id') id: string) {
+    return this.svc.novedades(u.sub, id);
+  }
+
+  @Post('huertos/:id/novedades/vistas')
+  @HttpCode(204)
+  novedadesVistas(@Usuario() u: UsuarioJwt, @Param('id') id: string) {
+    return this.svc.novedadesVistas(u.sub, id);
   }
 
   @Get('huertos/:id/misiones')
@@ -746,6 +873,8 @@ export function parsearPlanta(datos: string) {
   const d = plainToInstance(PlantaDto, crudo);
   const errs = validateSync(d, { whitelist: true, stopAtFirstError: true });
   if (errs.length)
-    throw new BadRequestException({ errores: errs.map((e) => ({ campo: e.property, mensaje: Object.values(e.constraints ?? {})[0] ?? 'Dato inválido.' })) });
+    throw new BadRequestException({
+      errores: errs.map((e) => ({ campo: e.property, mensaje: Object.values(e.constraints ?? {})[0] ?? 'Dato inválido.' })),
+    });
   return d;
 }

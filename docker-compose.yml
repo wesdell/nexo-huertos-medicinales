@@ -1,20 +1,23 @@
 name: nexo-huertos
 
+# restart: unless-stopped en cada servicio: si un contenedor se cae, Docker lo levanta solo (RNF-006).
 services:
   nexo-db:
+    restart: unless-stopped
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-nexo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexo_local}
       POSTGRES_DB: ${POSTGRES_DB:-nexo}
-    ports: ["5432:5432"]
+    ports: ['5432:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 3s
       retries: 20
 
   nexo-backend:
+    restart: unless-stopped
     build: { context: ., dockerfile: apps/backend/Dockerfile }
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-nexo}:${POSTGRES_PASSWORD:-nexo_local}@nexo-db:5432/${POSTGRES_DB:-nexo}
@@ -23,31 +26,39 @@ services:
       TECNICO_EMAIL: ${TECNICO_EMAIL:-tecnico@nexo.test}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@nexo.test}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-HuertoDemo2026}
-      SMTP_HOST: nexo-mail
-      SMTP_PORT: 1025
+      # Correo: por defecto Mailpit (nexo-mail). Para enviar de verdad, define SMTP_* en .env (ver .env.example).
+      SMTP_HOST: ${SMTP_HOST:-nexo-mail}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       APP_URL: ${APP_URL:-http://localhost:5173}
       UPLOADS_DIR: /data/uploads
-    ports: ["3000:3000"]
+    ports: ['3000:3000']
     volumes: [uploads:/data/uploads]
     depends_on:
       nexo-db: { condition: service_healthy }
       nexo-mail: { condition: service_started }
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/salud"]
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/salud']
       interval: 5s
       start_period: 60s
       retries: 20
 
   # Servidor de correo de prueba: atrapa los correos (claves temporales) y los muestra en http://localhost:8025
   nexo-mail:
+    restart: unless-stopped
     image: axllent/mailpit:v1.27
-    ports: ["8025:8025", "1025:1025"]
+    ports: ['8025:8025', '1025:1025']
 
   nexo-frontend:
+    restart: unless-stopped
     build: { context: ., dockerfile: apps/frontend/Dockerfile }
     environment:
       API_PROXY: http://nexo-backend:3000
-    ports: ["5173:5173"]
+    ports: ['5173:5173']
     depends_on:
       nexo-backend: { condition: service_healthy }
 

@@ -9,6 +9,7 @@ export const FUENTES: Record<string, Fuente> = {
   MSP2017: {
     codigo: 'MSP2017',
     cita: 'Ministerio de Salud Pública del Ecuador (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: Dirección Nacional de Salud Intercultural.',
+    url: 'https://www.salud.gob.ec/wp-content/uploads/2022/09/MSP-Lineamientos-implementaci%D0%B2n-huertos-medicinales-PNA-2017-2.pdf',
   },
   DELATORRE2008: {
     codigo: 'DELATORRE2008',
@@ -17,7 +18,7 @@ export const FUENTES: Record<string, Fuente> = {
   },
   RIOS2017: {
     codigo: 'RIOS2017',
-    cita: 'Rios, M., Tinitana, F., Jarrín-V, P., Donoso, N. y Romero-Benavides, J. C. (2017). «Horchata» drink in Southern Ecuador: medicinal plants and people\'s wellbeing. Journal of Ethnobiology and Ethnomedicine, 13, 18.',
+    cita: "Rios, M., Tinitana, F., Jarrín-V, P., Donoso, N. y Romero-Benavides, J. C. (2017). «Horchata» drink in Southern Ecuador: medicinal plants and people's wellbeing. Journal of Ethnobiology and Ethnomedicine, 13, 18.",
     url: 'https://doi.org/10.1186/s13002-017-0145-z',
   },
   TINITANA2016: {

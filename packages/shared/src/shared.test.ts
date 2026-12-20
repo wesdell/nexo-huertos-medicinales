@@ -15,8 +15,23 @@ import {
   siguienteNivel,
   talentosCertificados,
 } from './gamificacion';
-import { altitudValida, cedulaValida, celularValido, coordenadasEnEcuador, plantaAptaAltitud } from './validaciones';
-import { huertoVirtual } from './huerto-virtual';
+import {
+  altitudValida,
+  cedulaValida,
+  celularValido,
+  coordenadasEnEcuador,
+  errorCedula,
+  errorCelular,
+  MENSAJES_CEDULA,
+  MENSAJES_CELULAR,
+  normalizarCelular,
+  plantaAptaAltitud,
+  soloDigitos,
+} from './validaciones';
+import { huertoVirtual, leyendaHuertoVirtual } from './huerto-virtual';
+import { NOMBRE_CERCA_CORTO } from './catalogos';
+import { debeAceptarTerminos, VERSION_TERMINOS } from './terminos';
+import { hoyEcuador } from './fechas';
 
 const ctx: ContextoActividad = {
   hoy: '2024-12-31',
@@ -69,7 +84,15 @@ describe('pasos secuenciales (reunión MSP)', () => {
   });
 
   it('cuidado y riego se repiten entre la siembra y el baño', () => {
-    const hasta = ['PREPARACION_TIERRA', 'ESTRUCTURA_SIEMBRA', 'RITUAL_SIEMBRA', 'SIEMBRA', 'SENALETICA', 'CUIDADO_CRECIMIENTO', 'RIEGO'] as const;
+    const hasta = [
+      'PREPARACION_TIERRA',
+      'ESTRUCTURA_SIEMBRA',
+      'RITUAL_SIEMBRA',
+      'SIEMBRA',
+      'SENALETICA',
+      'CUIDADO_CRECIMIENTO',
+      'RIEGO',
+    ] as const;
     const e = estadoPasos([...hasta]);
     expect(e.siguiente?.tipo).toBe('BANO_PREVIO_COSECHA');
     expect(e.repetibles.map((p) => p.tipo)).toEqual(['CUIDADO_CRECIMIENTO', 'RIEGO']);
@@ -122,9 +145,10 @@ describe('validarActividad', () => {
 
   it('fecha futura o anterior al paso previo: error', () => {
     expect(validarActividad({ tipo: 'LIMPIEZA', fecha: '2025-01-01', participantes: uno }, ctx).errores[0].campo).toBe('fecha');
-    expect(validarActividad({ tipo: 'LIMPIEZA', fecha: '2024-04-01', participantes: uno }, { ...ctx, fechaPasoAnterior: '2024-04-05' }).errores[0].mensaje).toMatch(
-      /anterior/,
-    );
+    expect(
+      validarActividad({ tipo: 'LIMPIEZA', fecha: '2024-04-01', participantes: uno }, { ...ctx, fechaPasoAnterior: '2024-04-05' })
+        .errores[0].mensaje,
+    ).toMatch(/anterior/);
   });
 
   it('estructura antes de 15 días: aviso de fertilización', () => {
@@ -136,7 +160,9 @@ describe('validarActividad', () => {
   });
 
   it('ritual de siembra en luna llena al amanecer: sin advertencias; al mediodía: aviso', () => {
-    expect(validarActividad({ tipo: 'RITUAL_SIEMBRA', fecha: '2024-04-23', hora: '06:00', participantes: uno }, ctx).advertencias).toEqual([]);
+    expect(validarActividad({ tipo: 'RITUAL_SIEMBRA', fecha: '2024-04-23', hora: '06:00', participantes: uno }, ctx).advertencias).toEqual(
+      [],
+    );
     const r = validarActividad({ tipo: 'RITUAL_SIEMBRA', fecha: '2024-04-23', hora: '12:00', participantes: uno }, ctx);
     expect(r.advertencias.map((a) => a.codigo)).toEqual(['AMANECER']);
   });
@@ -159,11 +185,16 @@ describe('validarActividad', () => {
     const ok = { incluyeNombres: true, incluyeUsos: true };
     expect(validarActividad({ ...base, detalle: { ...ok, color: 'ROJO' } }, ctx).errores[0].mensaje).toMatch(/verde o blanco/);
     expect(validarActividad({ ...base, detalle: { ...ok, color: 'BLANCO' } }, ctx).errores).toEqual([]);
-    expect(validarActividad({ ...base, detalle: { ...ok, color: 'VERDE' } }, { ...ctx, cualidad: 'CALIENTE' }).errores[0].mensaje).toMatch(/rojo/);
+    expect(validarActividad({ ...base, detalle: { ...ok, color: 'VERDE' } }, { ...ctx, cualidad: 'CALIENTE' }).errores[0].mensaje).toMatch(
+      /rojo/,
+    );
   });
 
   it('cuidado exige al menos una labor', () => {
-    expect(validarActividad({ tipo: 'CUIDADO_CRECIMIENTO', fecha: '2024-04-23', participantes: uno, detalle: { labores: [] } }, ctx).errores[0].campo).toBe('labores');
+    expect(
+      validarActividad({ tipo: 'CUIDADO_CRECIMIENTO', fecha: '2024-04-23', participantes: uno, detalle: { labores: [] } }, ctx).errores[0]
+        .campo,
+    ).toBe('labores');
   });
 
   it('riego con aspersor no se admite', () => {
@@ -189,7 +220,9 @@ describe('validarActividad', () => {
     const base = { tipo: 'EMPAQUETADO', fecha: '2024-04-23', participantes: uno };
     const etiqueta = { cantidad: 10, indicacionesUso: 'Infusión', dosificacion: '1 taza', contraindicaciones: 'Embarazo' };
     expect(validarActividad({ ...base, detalle: { ...etiqueta, fechaCaducidad: '2025-04-23' } }, ctx).errores).toEqual([]);
-    expect(validarActividad({ ...base, detalle: { ...etiqueta, fechaCaducidad: '2025-06-01' } }, ctx).errores[0].campo).toBe('fechaCaducidad');
+    expect(validarActividad({ ...base, detalle: { ...etiqueta, fechaCaducidad: '2025-06-01' } }, ctx).errores[0].campo).toBe(
+      'fechaCaducidad',
+    );
     expect(validarActividad({ ...base, detalle: { fechaCaducidad: '2024-04-01' } }, ctx).errores.map((e) => e.campo)).toEqual([
       'cantidad',
       'indicacionesUso',
@@ -284,6 +317,30 @@ describe('validaciones', () => {
     expect(cedulaValida('2610034065')).toBe(false); // provincia 26 no existe
     expect(cedulaValida('17100340')).toBe(false);
   });
+  it('cédula: dice qué regla falla (longitud, provincia, tercer dígito o verificador)', () => {
+    expect(errorCedula('1710034065')).toBeNull();
+    expect(errorCedula('3010034068')).toBeNull(); // provincia 30: emitida en el exterior
+    expect(errorCedula('798465132')).toBe(MENSAJES_CEDULA.longitud); // 9 dígitos, como en la captura del usuario
+    expect(errorCedula('17100340651')).toBe(MENSAJES_CEDULA.longitud);
+    expect(errorCedula('171003406a')).toBe(MENSAJES_CEDULA.longitud);
+    expect(errorCedula('')).toBe(MENSAJES_CEDULA.longitud);
+    expect(errorCedula('0010034065')).toBe(MENSAJES_CEDULA.provincia);
+    expect(errorCedula('2510034065')).toBe(MENSAJES_CEDULA.provincia);
+    expect(errorCedula('1760034065')).toBe(MENSAJES_CEDULA.tercerDigito); // 6 es de sociedades públicas
+    expect(errorCedula('1710034066')).toBe(MENSAJES_CEDULA.verificador);
+    expect(Object.values(MENSAJES_CEDULA).every((m) => m.includes('por ejemplo 1710034065'))).toBe(true);
+    expect(soloDigitos('171-003 4065')).toBe('1710034065');
+  });
+  it('celular ecuatoriano: 09 + 8 dígitos, acepta +593 y avisa si es un fijo', () => {
+    expect(normalizarCelular('+593 99 123 4567')).toBe('0991234567');
+    expect(normalizarCelular('593991234567')).toBe('0991234567');
+    expect(normalizarCelular('099-123-4567')).toBe('0991234567');
+    expect(errorCelular('+593 99 123 4567')).toBeNull();
+    expect(errorCelular('0891234567')).toBe(MENSAJES_CELULAR.formato);
+    expect(errorCelular('099123456')).toBe(MENSAJES_CELULAR.formato);
+    expect(errorCelular('022345678')).toBe(MENSAJES_CELULAR.fijo);
+    expect(errorCelular('+593 2 234 5678')).toBe(MENSAJES_CELULAR.formato);
+  });
   it('celular, coordenadas y altitud', () => {
     expect(celularValido('0991234567')).toBe(true);
     expect(celularValido('022345678')).toBe(false);
@@ -369,5 +426,45 @@ describe('fuentes del catálogo y de los saberes', () => {
       expect(s.fuentes.length).toBeGreaterThan(0);
       for (const f of s.fuentes) expect(FUENTES[f]).toBeDefined();
     }
+  });
+  it('cada fuente tiene un enlace https para abrirla desde «Fuente»', () => {
+    for (const f of Object.values(FUENTES)) expect(f.url, f.codigo).toMatch(/^https:\/\//);
+  });
+});
+
+describe('hoyEcuador', () => {
+  it('usa la hora de Ecuador (UTC−5) aunque en UTC ya sea el día siguiente', () => {
+    expect(hoyEcuador(new Date('2026-12-18T03:00:00Z'))).toBe('2026-12-17');
+    expect(hoyEcuador(new Date('2026-12-18T05:00:00Z'))).toBe('2026-12-18');
+  });
+});
+
+describe('términos y condiciones (HU-057)', () => {
+  it('pide aceptar si nunca se aceptaron o si se aceptó una versión anterior', () => {
+    expect(debeAceptarTerminos(null)).toBe(true);
+    expect(debeAceptarTerminos('2026-11-09')).toBe(true);
+    expect(debeAceptarTerminos(VERSION_TERMINOS)).toBe(false);
+  });
+});
+
+describe('leyendaHuertoVirtual (HU-059)', () => {
+  it('nombra el tipo con sus subtipos y la cerca', () => {
+    expect(leyendaHuertoVirtual({ tipo: 'EN_TIERRA', subtipos: ['SURCO', 'TERRAZA'], tipoCerca: 'VIVA' })).toEqual({
+      tipo: 'En tierra · surcos y terrazas',
+      cerca: 'Cerca viva',
+    });
+    expect(leyendaHuertoVirtual({ tipo: 'VERTICAL', subtipos: ['PARED'], tipoCerca: 'METALICA' })).toEqual({
+      tipo: 'Vertical · paredes',
+      cerca: 'Cerca metálica',
+    });
+  });
+
+  it('sin cerca registrada devuelve null, sin fallar', () => {
+    const l = leyendaHuertoVirtual({ tipo: 'EN_PISO', subtipos: ['MACETERO', 'BOTELLA', 'GRADA'], tipoCerca: null });
+    expect(l).toEqual({ tipo: 'En piso · maceteros, botellas y gradas', cerca: null });
+  });
+
+  it('cada tipo de cerca tiene nombre corto', () => {
+    for (const c of Object.values(enums.TipoCerca)) expect(NOMBRE_CERCA_CORTO[c]).toMatch(/^Cerca /);
   });
 });
