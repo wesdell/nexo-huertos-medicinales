@@ -1,15 +1,14 @@
 import { Link } from 'react-router';
 import { PaginaPublica } from './Acceso';
 
-/** Política de tratamiento de datos (LOPDP Ecuador). Versión 2026-11-09. */
+/** Política de privacidad: tratamiento de datos personales según la LOPDP del Ecuador. */
 export function Privacidad() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 leading-relaxed">
-      <h1 className="text-3xl sm:text-4xl">Política de tratamiento de datos</h1>
-      <p className="text-sm text-luna-600">Versión del 09/11/2026</p>
+      <h1 className="text-3xl sm:text-4xl">Política de privacidad</h1>
       <p>
-        Nexo trata los datos personales conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. Al enviar la solicitud de
-        huerto das tu consentimiento libre, específico e informado para este tratamiento.
+        Hampi Yura trata los datos personales conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. Al enviar la
+        solicitud de huerto das tu consentimiento libre, específico e informado para este tratamiento.
       </p>
       <h2 className="text-xl">Qué datos recogemos</h2>
       <ul className="list-disc pl-5">
@@ -26,12 +25,15 @@ export function Privacidad() {
         puntos y niveles y planifique el financiamiento. En la parte pública la ubicación del huerto se muestra aproximada (unos 1 km) y no
         se publican cédulas, correos ni celulares. No vendemos ni cedemos los datos a terceros.
       </p>
+      <p>
+        Para calcular la altitud del huerto, la aplicación envía solo la latitud y la longitud del punto marcado al servicio de elevación
+        Open-Meteo, sin tu nombre ni otros datos personales.
+      </p>
       <h2 className="text-xl">Tus derechos</h2>
       <p>
         Puedes pedir el acceso, la rectificación, la eliminación o la portabilidad de tus datos, y retirar tu consentimiento, comunicándote
         con el técnico del MSP de tu zona.
       </p>
-      <p className="text-sm text-luna-600">Proyecto académico de la materia Calidad de Software (EPN).</p>
     </div>
   );
 }

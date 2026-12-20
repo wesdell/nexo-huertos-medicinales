@@ -28,6 +28,9 @@
   --color-caliente: #b42318;
   --color-fria: #dcf3e4;
   --color-oro: #c98a12;
+  /* Superficie de tarjetas, campos y menús (blanco en el tema claro). */
+  --color-papel: #ffffff;
+  --color-sombra-luna: #2a241d;
 
   --font-display: 'Nunito Variable', 'Segoe UI', system-ui, sans-serif;
   --font-sans: 'Nunito Variable', 'Segoe UI', system-ui, sans-serif;
@@ -35,6 +38,38 @@
   --shadow-tarjeta: 0 1px 2px rgb(42 36 29 / 0.05), 0 6px 16px -4px rgb(42 36 29 / 0.08);
   --shadow-flotante: 0 12px 36px -8px rgb(42 36 29 / 0.3);
   --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Tema oscuro (data-tema="oscuro" en <html>): los mismos nombres de color con valores para fondo
+ * oscuro, así ninguna pantalla necesita clases propias. Contraste verificado WCAG AA:
+ * tinta/fondo 15:1, secundario/tarjeta 8.6:1, enlaces/tarjeta 9.5:1, blanco/acción 5.4:1.
+ */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --color-primary-50: #15301f;
+  --color-primary-100: #1d4630;
+  --color-primary-700: #7fd4a2;
+  --color-primary-800: #186340;
+  --color-tierra-50: #14110d;
+  --color-tierra-100: #2a241d;
+  --color-tierra-300: #4d4438;
+  --color-luna-600: #c7bba9;
+  --color-luna-800: #f2ebe0;
+  --color-aviso-100: #3a2a10;
+  --color-aviso-800: #f5c27a;
+  --color-error-100: #3d1716;
+  --color-error-800: #ff9e93;
+  --color-exito-100: #13311f;
+  --color-exito-800: #8fe0ad;
+  --color-info-100: #172540;
+  --color-info-800: #a9c4f5;
+  --color-caliente: #ffa294;
+  --color-oro: #e8b03a;
+  --color-papel: #1e1a15;
+  --color-sombra-luna: #4d4438;
+  --shadow-tarjeta: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
+  --shadow-flotante: 0 12px 36px -8px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
@@ -95,7 +130,7 @@ input[type='radio'] {
   display: inline-grid;
   place-content: center;
   border: 2px solid var(--color-luna-600);
-  background: #fff;
+  background: var(--color-papel);
   transition:
     background-color 120ms,
     border-color 120ms;
@@ -114,7 +149,7 @@ input[type='checkbox']:checked {
 }
 input[type='radio']:checked {
   border-color: var(--color-primary-600);
-  background: radial-gradient(circle, var(--color-primary-600) 0 45%, #fff 50%);
+  background: radial-gradient(circle, var(--color-primary-600) 0 45%, var(--color-papel) 50%);
 }
 input[type='checkbox'][aria-invalid='true'],
 input[type='radio'][aria-invalid='true'] {
@@ -241,4 +276,12 @@ dialog::backdrop {
   .pulso {
     animation: none !important;
   }
+}
+
+/* Botones de acercar y alejar del mapa con zona táctil de 44 px (RNF-004). */
+.leaflet-touch .leaflet-bar a,
+.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
 }

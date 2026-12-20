@@ -59,7 +59,7 @@ export function Jugar() {
               role="radio"
               aria-checked={planta.id === p.id}
               onClick={() => reiniciar(p)}
-              className={`presionable rounded-2xl border-2 p-3 text-left ${planta.id === p.id ? 'border-primary-600 bg-primary-50' : 'border-tierra-300 bg-white hover:border-luna-800'}`}
+              className={`presionable rounded-2xl border-2 p-3 text-left ${planta.id === p.id ? 'border-primary-600 bg-primary-50' : 'border-tierra-300 bg-papel hover:border-luna-800'}`}
             >
               <span className="block font-bold">{p.nombre}</span>
               <span className="text-sm text-luna-600">{p.texto}</span>

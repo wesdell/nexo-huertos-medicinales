@@ -78,6 +78,15 @@ export const NOMBRE_CERCA: Record<TipoCerca, string> = {
   CONVENCIONAL: 'Convencional (piedra, ladrillo, bloque)',
 };
 
+/** Nombre corto de la cerca para la leyenda del huerto virtual (HU-059). */
+export const NOMBRE_CERCA_CORTO: Record<TipoCerca, string> = {
+  VIVA: 'Cerca viva',
+  MATERIAL_NATURAL: 'Cerca de material natural',
+  MATERIAL_RECICLADO: 'Cerca de material reciclado',
+  METALICA: 'Cerca metálica',
+  CONVENCIONAL: 'Cerca convencional',
+};
+
 export const NOMBRE_SUELO: Record<TipoSuelo, string> = {
   ARCILLOSO: 'Arcilloso',
   LIMOSO: 'Limoso',
@@ -127,7 +136,7 @@ export const NOMBRE_CATEGORIA: Record<CategoriaAporte, string> = {
   SENTIRES: 'Sentires',
 };
 
-/** Reglas de participación del foro (las ve todo el público y se aceptan al publicar). */
+/** Reglas de participación del foro: las ve todo el público y se aceptan una vez, al registrarse (HU-058). */
 export const REGLAS_FORO = [
   'Comparte prácticas, saberes y sentires sobre el cultivo y uso de plantas medicinales.',
   'Respeta a las personas, a sus pueblos y a sus saberes. No se admiten insultos ni discriminación.',

@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PrismaService } from './prisma.service';
 
+/** Provincias y parroquias del Ecuador (catálogo fijo cargado por la migración inicial) para los selectores de ubicación. */
 @ApiTags('geografia')
 @Controller('provincias')
 export class GeografiaController {

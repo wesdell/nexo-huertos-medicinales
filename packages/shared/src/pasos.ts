@@ -114,9 +114,7 @@ export const PASOS: Paso[] = [
     nombre: 'Baño previo a la cosecha',
     etapa: 'COSECHA',
     cuando: 'Dos días antes de la cosecha. Ciclo corto: unas 6 a 8 semanas después de la siembra; ciclo largo: cuando la planta madura.',
-    como: [
-      'Baña las plantas con agua: las plantas que se secan y empaquetan no se lavan después de cosecharlas.',
-    ],
+    como: ['Baña las plantas con agua: las plantas que se secan y empaquetan no se lavan después de cosecharlas.'],
   },
   {
     tipo: 'RITUAL_GRATITUD',

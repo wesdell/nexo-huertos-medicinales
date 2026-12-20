@@ -9,7 +9,11 @@ mkdirSync(salida, { recursive: true });
 
 const clave = process.env.DEMO_PASSWORD ?? 'HuertoDemo2026';
 async function token(email) {
-  const res = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: clave }) });
+  const res = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: clave }),
+  });
   return (await res.json()).token;
 }
 const T = {

@@ -3,21 +3,38 @@ import { Link } from 'react-router';
 import {
   CONSEJOS_ANCESTRALES,
   MAX_SUBTIPOS,
+  MENSAJES_ACEPTACION,
+  MENSAJES_SOLICITUD as M,
   NOMBRE_DISENO,
   NOMBRE_VARIANTE,
   VARIANTES_POR_DISENO,
-  cedulaValida,
-  celularValido,
+  errorCedula,
+  errorCelular,
+  normalizarCelular,
   coordenadasEnEcuador,
   type TipoDiseno,
   type VarianteDiseno,
 } from '@nexo/shared';
 import { CheckCircle2, LocateFixed } from 'lucide-react';
+import { AYUDA_ALTITUD, useAltitudAutomatica } from '../altitud';
 import { api } from '../api';
 import { useDatos, type Provincia } from '../datos';
 import { useEnvio } from '../formulario';
 import { SelectorUbicacion } from '../Mapa';
-import { Banner, Boton, Campo, Casilla, Encabezado, EnlaceBoton, ResumenErrores, Selector, Tarjeta } from '../ui';
+import {
+  Banner,
+  Boton,
+  Campo,
+  CampoCedula,
+  CampoCelular,
+  Casilla,
+  Encabezado,
+  EnlaceBoton,
+  ResumenErrores,
+  Selector,
+  Tarjeta,
+} from '../ui';
+import { CasillasAceptacion } from './Terminos';
 
 const VACIO = {
   nombreHuerto: '',
@@ -34,15 +51,20 @@ const VACIO = {
   email: '',
   celular: '',
   aceptaPrivacidad: false,
+  aceptaTerminos: false,
+  aceptaReglasForo: false,
 };
 
 /** Reunión MSP: «Solicitar crear huerto» pide lo mínimo: ubicación, tipo y subtipo, nombre, cédula, correo y celular. */
 export function Solicitar() {
   const provincias = useDatos<Provincia[]>('/provincias');
-  const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
+  const { errores, setErrores, enviando, enviar, resumen, revisarCampo } = useEnvio();
   const [d, setD] = useState(VACIO);
   const [enviada, setEnviada] = useState(false);
   const [gps, setGps] = useState('');
+  // La altitud se calcula sola desde el punto; si la persona la escribe, se respeta lo que escribió.
+  const [altitudManual, setAltitudManual] = useState(false);
+  const estadoAltitud = useAltitudAutomatica(d.latitud, d.longitud, altitudManual, (m) => setD((x) => ({ ...x, altitud: String(m) })));
   const parroquias = provincias.datos?.find((p) => String(p.id) === d.provinciaId)?.parroquias ?? [];
   const cambiar = (campo: keyof typeof VACIO) => (e: { target: { value: string } }) => setD({ ...d, [campo]: e.target.value });
 
@@ -55,7 +77,6 @@ export function Solicitar() {
           ...x,
           latitud: p.coords.latitude.toFixed(6),
           longitud: p.coords.longitude.toFixed(6),
-          altitud: p.coords.altitude ? String(Math.round(p.coords.altitude)) : x.altitud,
         }));
         setGps('Ubicación tomada del GPS. Revisa el punto en el mapa.');
       },
@@ -71,20 +92,25 @@ export function Solicitar() {
   async function alEnviar(e: FormEvent) {
     e.preventDefault();
     const f: Record<string, string> = {};
-    if (!d.nombreHuerto.trim()) f.nombreHuerto = 'El nombre del huerto es obligatorio.';
-    if (!d.tipo) f.tipo = 'Elige el tipo de huerto.';
-    if (!d.subtipos.length) f.subtipos = 'Elige al menos un subtipo.';
-    else if (d.subtipos.length > MAX_SUBTIPOS) f.subtipos = `Elige como máximo ${MAX_SUBTIPOS} subtipos.`;
-    if (!d.provinciaId) f.provinciaId = 'Elige la provincia.';
-    if (!d.parroquiaId) f.parroquiaId = 'Elige la parroquia.';
-    if (!d.latitud || !d.longitud) f.latitud = 'Marca la ubicación del huerto en el mapa.';
-    else if (!coordenadasEnEcuador(Number(d.latitud), Number(d.longitud))) f.latitud = 'La ubicación debe estar dentro de Ecuador.';
-    if (!d.altitud) f.altitud = 'Indica la altitud aproximada en metros.';
-    if (!d.nombreResponsable.trim()) f.nombreResponsable = 'Tu nombre es obligatorio.';
-    if (!cedulaValida(d.cedula)) f.cedula = 'La cédula no es válida: revisa los 10 dígitos.';
-    if (!/^\S+@\S+\.\S+$/.test(d.email)) f.email = 'Escribe un correo válido, por ejemplo nombre@correo.com.';
-    if (!celularValido(d.celular)) f.celular = 'El celular debe tener 10 dígitos y empezar con 09.';
-    if (!d.aceptaPrivacidad) f.aceptaPrivacidad = 'Debes aceptar la política de tratamiento de datos para enviar la solicitud.';
+    if (!d.nombreHuerto.trim()) f.nombreHuerto = M.nombreHuerto;
+    if (!d.tipo) f.tipo = M.tipo;
+    if (!d.subtipos.length) f.subtipos = M.subtiposMin;
+    else if (d.subtipos.length > MAX_SUBTIPOS) f.subtipos = M.subtiposMax;
+    if (!d.provinciaId) f.provinciaId = M.provincia;
+    if (!d.parroquiaId) f.parroquiaId = M.parroquia;
+    if (!d.latitud || !d.longitud) f.latitud = M.ubicacion;
+    else if (!coordenadasEnEcuador(Number(d.latitud), Number(d.longitud))) f.latitud = M.fueraDeEcuador;
+    if (!d.altitud) f.altitud = M.altitud;
+    if (!d.nombreResponsable.trim()) f.nombreResponsable = M.nombreResponsable;
+    const cedula = errorCedula(d.cedula);
+    if (cedula) f.cedula = cedula;
+    if (!/^\S+@\S+\.\S+$/.test(d.email)) f.email = M.email;
+    const celular = errorCelular(d.celular);
+    if (celular) f.celular = celular;
+    if (!d.aceptaPrivacidad) f.aceptaPrivacidad = M.privacidad;
+    if (!d.aceptaTerminos) f.aceptaTerminos = MENSAJES_ACEPTACION.terminos;
+    // Una sola casilla acepta ambos: un solo mensaje.
+    else if (!d.aceptaReglasForo) f.aceptaReglasForo = MENSAJES_ACEPTACION.reglasForo;
     if (Object.keys(f).length) return setErrores(f);
     await enviar(async () => {
       await api('/publico/solicitudes', {
@@ -92,6 +118,7 @@ export function Solicitar() {
           ...d,
           provinciaId: Number(d.provinciaId),
           parroquiaId: Number(d.parroquiaId),
+          celular: normalizarCelular(d.celular),
           latitud: Number(d.latitud),
           longitud: Number(d.longitud),
           altitud: Number(d.altitud),
@@ -209,11 +236,14 @@ export function Solicitar() {
             <Campo etiqueta="Longitud" inputMode="decimal" value={d.longitud} onChange={cambiar('longitud')} />
             <Campo
               etiqueta="Altitud (m)"
-              ayuda="Sirve para sugerir plantas."
+              ayuda={AYUDA_ALTITUD[estadoAltitud]}
               inputMode="numeric"
               value={d.altitud}
               error={errores.altitud}
-              onChange={cambiar('altitud')}
+              onChange={(e) => {
+                setAltitudManual(e.target.value !== '');
+                setD({ ...d, altitud: e.target.value });
+              }}
             />
           </div>
           <Banner tipo="info">{CONSEJOS_ANCESTRALES.ubicacion.join(' ')}</Banner>
@@ -229,24 +259,17 @@ export function Solicitar() {
             onChange={cambiar('nombreResponsable')}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo
-              etiqueta="Cédula"
-              inputMode="numeric"
-              maxLength={10}
-              value={d.cedula}
+            <CampoCedula
+              valor={d.cedula}
               error={errores.cedula}
-              onChange={cambiar('cedula')}
+              alCambiar={(cedula) => setD((x) => ({ ...x, cedula }))}
+              alSalir={(v) => revisarCampo('cedula', v, errorCedula)}
             />
-            <Campo
-              etiqueta="Celular"
-              type="tel"
-              autoComplete="tel"
-              inputMode="numeric"
-              maxLength={10}
-              ayuda="Ejemplo: 0991234567"
-              value={d.celular}
+            <CampoCelular
+              valor={d.celular}
               error={errores.celular}
-              onChange={cambiar('celular')}
+              alCambiar={(celular) => setD((x) => ({ ...x, celular }))}
+              alSalir={(v) => revisarCampo('celular', v, errorCelular)}
             />
           </div>
           <Campo
@@ -273,6 +296,7 @@ export function Solicitar() {
               </>
             }
           />
+          <CasillasAceptacion valores={d} errores={errores} onCambio={(c) => setD({ ...d, ...c })} />
         </Tarjeta>
         <Boton type="submit" cargando={enviando} textoCargando="Enviando…" className="w-full sm:w-auto">
           Enviar solicitud

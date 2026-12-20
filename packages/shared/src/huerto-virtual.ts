@@ -1,4 +1,5 @@
-import { TipoActividad } from './enums';
+import { NOMBRE_CERCA_CORTO, NOMBRE_DISENO, NOMBRE_VARIANTE } from './catalogos';
+import type { TipoActividad, TipoCerca, TipoDiseno, VarianteDiseno } from './enums';
 
 export const ETAPAS = [
   { nivel: 0, nombre: 'Sin iniciar', recurso: 'etapa-0-inicial.svg' },
@@ -50,4 +51,28 @@ export function huertoVirtual(plantas: string[], actividades: ActividadResumen[]
   const resultado = plantas.map((id) => ({ plantaId: id, etapa: ETAPAS[nivel.get(id) ?? 0] as Etapa }));
   const progreso = plantas.length ? Math.round((resultado.reduce((s, r) => s + r.etapa.nivel, 0) / (plantas.length * MAX)) * 100) : 0;
   return { plantas: resultado, progreso };
+}
+
+/** «a», «a y b», «a, b y c». */
+function enumerar(items: string[]) {
+  return items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
+}
+
+export interface FormaHuerto {
+  tipo: TipoDiseno;
+  subtipos: VarianteDiseno[];
+  tipoCerca: TipoCerca | null;
+}
+
+/**
+ * HU-059: leyenda del huerto virtual. Nombra el tipo con sus subtipos («En tierra · surcos y terrazas»)
+ * y la cerca («Cerca viva»), o null si el huerto no tiene cerca registrada. Es el texto que explica el
+ * dibujo; las plantas y sus etapas ya se leen en cada parcela.
+ */
+export function leyendaHuertoVirtual(h: FormaHuerto) {
+  const subtipos = enumerar(h.subtipos.map((s) => NOMBRE_VARIANTE[s].toLowerCase()));
+  return {
+    tipo: subtipos ? `${NOMBRE_DISENO[h.tipo]} · ${subtipos}` : NOMBRE_DISENO[h.tipo],
+    cerca: h.tipoCerca ? NOMBRE_CERCA_CORTO[h.tipoCerca] : null,
+  };
 }

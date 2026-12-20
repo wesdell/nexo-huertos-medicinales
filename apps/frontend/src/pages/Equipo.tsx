@@ -7,7 +7,7 @@ import {
   NOMBRE_CUALIDAD,
   NOMBRE_GENERO,
   NOMBRE_NIVEL,
-  cedulaValida,
+  errorCedula,
   type NivelMiembro,
 } from '@nexo/shared';
 import { Award, Check, Pencil, Plus, Trash2, UserMinus, UserPlus } from 'lucide-react';
@@ -21,6 +21,7 @@ import {
   Boton,
   BotonConfirmar,
   Campo,
+  CampoCedula,
   Cargando,
   Casilla,
   Chip,
@@ -58,7 +59,7 @@ export function Voluntarios() {
   const id = useHuerto();
   const { datos, cargando, error, recargar } = useDatos<Voluntario[]>(id ? `/huertos/${id}/voluntarios` : null);
   const toast = useToast();
-  const { errores, setErrores, enviando, enviar, resumen } = useEnvio();
+  const { errores, setErrores, enviando, enviar, resumen, revisarCampo } = useEnvio();
   const [d, setD] = useState(VACIO);
   const [abierto, setAbierto] = useState(false);
   const [nivel, setNivel] = useState<Voluntario | null>(null);
@@ -87,7 +88,8 @@ export function Voluntarios() {
     e.preventDefault();
     const f: Record<string, string> = {};
     if (!d.nombre.trim()) f.nombre = 'El nombre es obligatorio.';
-    if (d.cedula && !cedulaValida(d.cedula)) f.cedula = 'La cédula no es válida: revisa los 10 dígitos.';
+    const cedula = d.cedula ? errorCedula(d.cedula) : null;
+    if (cedula) f.cedula = cedula;
     if (!d.fechaNacimiento) f.fechaNacimiento = 'Indica la fecha de nacimiento.';
     if (!d.genero) f.genero = 'Elige una opción de género.';
     if (d.conExperiencia && !d.nivelSolicitado) f.nivelSolicitado = 'Elige el nivel.';
@@ -154,14 +156,13 @@ export function Voluntarios() {
                 error={errores.nombre}
                 onChange={(e) => setD({ ...d, nombre: e.target.value })}
               />
-              <Campo
+              <CampoCedula
                 etiqueta="Cédula (opcional)"
                 ayuda="Si ya está en otro huerto, se reconoce por su cédula."
-                inputMode="numeric"
-                maxLength={10}
-                value={d.cedula}
+                valor={d.cedula}
                 error={errores.cedula}
-                onChange={(e) => setD({ ...d, cedula: e.target.value })}
+                alCambiar={(cedula) => setD((x) => ({ ...x, cedula }))}
+                alSalir={(v) => revisarCampo('cedula', v, errorCedula)}
               />
               <Campo
                 etiqueta="Fecha de nacimiento"
@@ -450,7 +451,7 @@ export function PlantasHuerto() {
         {mias.length ? (
           <ul className="flex flex-wrap gap-2">
             {mias.map((x) => (
-              <li key={x.id} className="flex items-center gap-1 rounded-2xl bg-white pl-1 shadow-tarjeta">
+              <li key={x.id} className="flex items-center gap-1 rounded-2xl bg-papel pl-1 shadow-tarjeta">
                 <Chip tono={x.cualidad === 'CALIENTE' ? 'caliente' : 'fria'}>
                   {x.nombreComun} · {NOMBRE_CUALIDAD[x.cualidad].toLowerCase()}
                 </Chip>

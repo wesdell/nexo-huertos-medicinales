@@ -66,7 +66,7 @@ function ElegirCiclo({ ciclos }: { ciclos: Ciclo[] }) {
           <li key={c.id}>
             <Link
               to={`/panel/registrar/${c.id}`}
-              className="presionable block h-full rounded-tarjeta bg-white p-5 shadow-tarjeta hover:bg-tierra-50"
+              className="presionable block h-full rounded-tarjeta bg-papel p-5 shadow-tarjeta hover:bg-tierra-50"
             >
               <p className="font-display text-xl font-extrabold">{c.planta.nombreComun}</p>
               <p className="text-luna-600">{c.siguiente ? `Sigue: ${c.siguiente.nombre}` : 'Ciclo completo'}</p>
@@ -176,7 +176,7 @@ export function Registrar() {
                   <label
                     key={p.tipo}
                     htmlFor={`paso-${p.tipo}`}
-                    className={`presionable grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-2xl border-2 p-4 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-oro ${paso?.tipo === p.tipo ? 'border-primary-600 bg-primary-50' : 'border-tierra-300 bg-white'}`}
+                    className={`presionable grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-2xl border-2 p-4 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-oro ${paso?.tipo === p.tipo ? 'border-primary-600 bg-primary-50' : 'border-tierra-300 bg-papel'}`}
                   >
                     <input
                       id={`paso-${p.tipo}`}
@@ -441,7 +441,7 @@ export function Registrar() {
                             placeholder="0"
                             value={horas[v.id] ?? ''}
                             onChange={(e) => setHoras({ ...horas, [v.id]: e.target.value.replace(/[^\d.,]/g, '') })}
-                            className="min-h-11 w-20 rounded-xl border-2 border-tierra-300 bg-white px-3 text-right tabular-nums"
+                            className="min-h-11 w-20 rounded-xl border-2 border-tierra-300 bg-papel px-3 text-right tabular-nums"
                           />
                           <span aria-hidden="true">h</span>
                         </div>
@@ -463,7 +463,7 @@ export function Registrar() {
               <p className="text-sm text-luna-600">
                 Fotos (hasta 10 MB) o videos (hasta 50 MB) reales de este huerto, sin inteligencia artificial. Máximo 5 archivos.
               </p>
-              <label className="presionable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border-2 border-luna-800 bg-white px-6 font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-oro">
+              <label className="presionable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border-2 border-luna-800 bg-papel px-6 font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-oro">
                 <Camera aria-hidden="true" className="size-5" />
                 Tomar o elegir fotos
                 <input

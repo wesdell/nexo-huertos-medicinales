@@ -1,0 +1,313 @@
+/**
+ * Fotos libres de las plantas del catálogo inicial, tomadas de Wikimedia Commons y guardadas en
+ * `public/plantas/` (WebP de 800 px de ancho como máximo), para que la aplicación no dependa de
+ * internet. La clave es el nombre científico de `seed-plantas.json`. Cada foto lleva su autor y su
+ * licencia, que se muestran en la ficha de la planta. Lista completa en `docs/creditos-de-imagenes.md`.
+ */
+export interface CreditoFoto {
+  archivo: string;
+  autor: string;
+  licencia: string;
+  licenciaUrl: string;
+  fuente: string;
+}
+
+export const FOTOS_PLANTAS: Record<string, CreditoFoto> = {
+  'Matricaria chamomilla': {
+    archivo: 'matricaria-chamomilla.webp',
+    autor: 'Rob Hille',
+    licencia: 'Dominio público',
+    licenciaUrl: 'https://commons.wikimedia.org/wiki/Commons:Licensing/es',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Matricaria_recutita_0.1_R.jpg',
+  },
+  'Melissa officinalis': {
+    archivo: 'melissa-officinalis.webp',
+    autor: 'Silar',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:02014.11_Melissa_officinalis.JPG',
+  },
+  'Cymbopogon citratus': {
+    archivo: 'cymbopogon-citratus.webp',
+    autor: 'Hajar Sahal',
+    licencia: 'CC0',
+    licenciaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+    fuente: 'https://commons.wikimedia.org/wiki/File:A_Lemongrass_plant!.jpg',
+  },
+  'Mentha piperita': {
+    archivo: 'mentha-piperita.webp',
+    autor: 'Usuario de Wikimedia Commons',
+    licencia: 'CC BY 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Pfefferminze_natur_peppermint.jpg',
+  },
+  'Mentha spicata': {
+    archivo: 'mentha-spicata.webp',
+    autor: 'Simon Eugster',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Minze.jpg',
+  },
+  'Ruta graveolens': {
+    archivo: 'ruta-graveolens.webp',
+    autor: 'Kurt Stüber',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Ruta_graveolens3.jpg',
+  },
+  'Plantago major': {
+    archivo: 'plantago-major.webp',
+    autor: 'AnRo0002',
+    licencia: 'CC0',
+    licenciaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+    fuente: 'https://commons.wikimedia.org/wiki/File:20170513Plantago_major1.jpg',
+  },
+  'Urtica dioica': {
+    archivo: 'urtica-dioica.webp',
+    autor: 'MPF',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Brennnessel_1.JPG',
+  },
+  'Equisetum giganteum': {
+    archivo: 'equisetum-giganteum.webp',
+    autor: 'Frank Vincentz',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Equisetum_giganteum_2_ies.jpg',
+  },
+  'Salvia rosmarinus': {
+    archivo: 'salvia-rosmarinus.webp',
+    autor: 'Miguel Angel Masegosa Martínez',
+    licencia: 'CC BY 2.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/2.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:P1090247(4x3)-Rosmarinus_officinalis_(41960388224).jpg',
+  },
+  'Origanum vulgare': {
+    archivo: 'origanum-vulgare.webp',
+    autor: 'Ivar Leidus',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Origanum_vulgare_inflorescence_-_Keila.jpg',
+  },
+  'Malva sylvestris': {
+    archivo: 'malva-sylvestris.webp',
+    autor: 'Alvesgaspar',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Mallow_January_2008-1.jpg',
+  },
+  'Borago officinalis': {
+    archivo: 'borago-officinalis.webp',
+    autor: 'Jengod',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Blue_borage_flowers_2526205868_6b35bbac29_b.jpg',
+  },
+  'Aloe vera': {
+    archivo: 'aloe-vera.webp',
+    autor: 'Forest & Kim Starr',
+    licencia: 'CC BY 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Starr_011104-0040_Aloe_vera.jpg',
+  },
+  'Aloysia citrodora': {
+    archivo: 'aloysia-citrodora.webp',
+    autor: 'Krzysztof Golik',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Aloysia_citriodora_01.jpg',
+  },
+  'Ocimum basilicum': {
+    archivo: 'ocimum-basilicum.webp',
+    autor: 'gnuckx',
+    licencia: 'CC0',
+    licenciaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+    fuente: 'https://commons.wikimedia.org/wiki/File:205_gnuckx_Basil-Taormina-Sicilia-Italy-castielli_CC0_HQ_(4276828527).jpg',
+  },
+  'Dysphania ambrosioides': {
+    archivo: 'dysphania-ambrosioides.webp',
+    autor: 'Dinesh Valke from Thane, India',
+    licencia: 'CC BY-SA 2.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+    fuente:
+      'https://commons.wikimedia.org/wiki/File:Chandanbatva_(Marathi-_%E0%A4%9A%E0%A4%82%E0%A4%A6%E0%A4%A8%E0%A4%AC%E0%A4%9F%E0%A4%B5%E0%A4%BE)_(4936269781).jpg',
+  },
+  'Valeriana officinalis': {
+    archivo: 'valeriana-officinalis.webp',
+    autor: 'AnRo0002',
+    licencia: 'CC0',
+    licenciaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+    fuente: 'https://commons.wikimedia.org/wiki/File:20130516Valeriana_officinalis2.jpg',
+  },
+  'Ilex guayusa': {
+    archivo: 'ilex-guayusa.webp',
+    autor: 'Anna Premo',
+    licencia: 'Licencia Arte Libre',
+    licenciaUrl: 'https://artlibre.org/licence/lal/en',
+    fuente: 'https://commons.wikimedia.org/wiki/File:View_of_Ilex_guayusa_from_above.jpg',
+  },
+  'Uncaria tomentosa': {
+    archivo: 'uncaria-tomentosa.webp',
+    autor: 'Kristi Denby/Archivo Centro Takiwasi',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Corteza_y_espina_curva_de_u%C3%B1a_de_gato_(Uncaria_tomentosa).jpg',
+  },
+  'Croton lechleri': {
+    archivo: 'croton-lechleri.webp',
+    autor: 'natikka',
+    licencia: 'CC BY 2.5',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/2.5',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Sangre_de_Grado.jpg',
+  },
+  'Calendula officinalis': {
+    archivo: 'calendula-officinalis.webp',
+    autor: 'كوردستان لانكەی مرۆڤی یەكەم',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente:
+      'https://commons.wikimedia.org/wiki/File:034(_%D9%87%DB%95%D9%85%DB%8C%D8%B4%DB%95_%D8%A8%DB%95%D9%87%D8%A7%D8%B1_(%D8%A2%D8%B0%D8%B1%D9%8A%D9%88%D9%86.jpg',
+  },
+  'Lavandula angustifolia': {
+    archivo: 'lavandula-angustifolia.webp',
+    autor: 'TICKoper',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:03-05_Primorska_Provansa_v_Pregari.jpg',
+  },
+  'Taraxacum officinale': {
+    archivo: 'taraxacum-officinale.webp',
+    autor: 'Famartin',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente:
+      'https://commons.wikimedia.org/wiki/File:2019-04-11_12_11_38_Dandelion_blooming_along_Hidden_Meadow_Drive_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg',
+  },
+  'Zingiber officinale': {
+    archivo: 'zingiber-officinale.webp',
+    autor: 'Dguendel',
+    licencia: 'CC BY 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Berlin-Dahlem,_botanischer_Garten,_Zingiber_officinale.JPG',
+  },
+  'Verbena litoralis': {
+    archivo: 'verbena-litoralis.webp',
+    autor: 'Forest & Kim Starr',
+    licencia: 'CC BY 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Starr_080613-8808_Verbena_litoralis.jpg',
+  },
+  'Peperomia inaequalifolia': {
+    archivo: 'peperomia-inaequalifolia.webp',
+    autor: 'Frank C. Müller',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Zimtpfeffer_01_(fcm).jpg',
+  },
+  'Amaranthus hybridus': {
+    archivo: 'amaranthus-hybridus.webp',
+    autor: 'Juan Carlos Fonseca Mata',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Amaranthus_hybridus_(Amaranthaceae)_-_quintonil.jpg',
+  },
+  'Linum usitatissimum': {
+    archivo: 'linum-usitatissimum.webp',
+    autor: 'Moreau.henri',
+    licencia: 'CC BY 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:365_Melrand.jpg',
+  },
+  'Pelargonium odoratissimum': {
+    archivo: 'pelargonium-odoratissimum.webp',
+    autor: 'H. Zell',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Pelargonium_odoratissimum_002.JPG',
+  },
+  'Foeniculum vulgare': {
+    archivo: 'foeniculum-vulgare.webp',
+    autor: 'Elekes Andor',
+    licencia: 'CC BY 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Foeniculum_vulgare_in_2025.jpg',
+  },
+  'Sambucus nigra': {
+    archivo: 'sambucus-nigra.webp',
+    autor: 'Willow',
+    licencia: 'CC BY 2.5',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/2.5',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Sambucus_nigra_004.jpg',
+  },
+  'Tanacetum parthenium': {
+    archivo: 'tanacetum-parthenium.webp',
+    autor: 'Vsion',
+    licencia: 'CC BY 2.5',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/2.5',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Feverfew.jpg',
+  },
+  'Minthostachys mollis': {
+    archivo: 'minthostachys-mollis.webp',
+    autor: 'Alebuhn',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Mmollis_small2.jpg',
+  },
+  'Thymus vulgaris': {
+    archivo: 'thymus-vulgaris.webp',
+    autor: 'Isidre blanc',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:THYMUS_VULGARIS_-_AGUDA_-_IB-910_(Tim%C3%B3).JPG',
+  },
+  'Zea mays': {
+    archivo: 'zea-mays.webp',
+    autor: 'Silverije',
+    licencia: 'CC BY-SA 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Klip_kukuruza_uzgojen_u_Me%C4%91imurju_(Croatia).JPG',
+  },
+  'Phyllanthus niruri': {
+    archivo: 'phyllanthus-niruri.webp',
+    autor: 'Pisofrix',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Hojas_de_Chanca_Piedra_(Phyllanthus_niruri).jpg',
+  },
+  'Kalanchoe pinnata': {
+    archivo: 'kalanchoe-pinnata.webp',
+    autor: 'Maria Lentzou/Archivo Centro Takiwasi',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Aire_Sacha_(Kalanchoe_pinnata),_hojas,_tallo.jpg',
+  },
+  'Curcuma longa': {
+    archivo: 'curcuma-longa.webp',
+    autor: 'J.M.Garg',
+    licencia: 'CC BY 3.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/3.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Curcuma_longa_(Haldi)_W_IMG_2440.jpg',
+  },
+  'Plectranthus amboinicus': {
+    archivo: 'plectranthus-amboinicus.webp',
+    autor: 'Sajetpa at Malayalam Wikipedia',
+    licencia: 'Dominio público',
+    licenciaUrl: 'https://commons.wikimedia.org/wiki/Commons:Licensing/es',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Leaf_-pani_koorkka.JPG',
+  },
+  'Eryngium foetidum': {
+    archivo: 'eryngium-foetidum.webp',
+    autor: 'Chiring chandan',
+    licencia: 'CC BY-SA 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Burmese_Corriander.jpg',
+  },
+  'Ambrosia arborescens': {
+    archivo: 'ambrosia-arborescens.webp',
+    autor: 'Annika Lindqvist',
+    licencia: 'CC BY 4.0',
+    licenciaUrl: 'https://creativecommons.org/licenses/by/4.0',
+    fuente: 'https://commons.wikimedia.org/wiki/File:Ambrosia_arborescens_18335277.jpg',
+  },
+};

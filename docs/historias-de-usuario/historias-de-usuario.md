@@ -11,10 +11,12 @@
 | 5. Puntos | HU-030 a HU-035 |
 | 6. Protección de datos | HU-036 |
 | 7. Modelo acordado con el MSP | HU-037 a HU-052 |
+| 8. Idiomas, juego, CRUD y fuentes | HU-053 a HU-056 |
+| 9. Retroalimentación de v1.0.0 | HU-057 a HU-059 |
 
 ## Estado en v2.0.0
 
-La reunión con el MSP del 06/11/2026 cambió el modelo de cuentas. Las historias de v1 que suponían que cada voluntario tiene cuenta quedan **reemplazadas** por las del módulo 7; el resto está implementado.
+La reunión con el MSP del 06/11/2026 cambió el modelo de cuentas. Las historias de v1.0.0 que suponían que cada voluntario tiene cuenta quedan **reemplazadas** por las del módulo 7; el resto está implementado.
 
 | HU | Estado en v2.0.0 |
 | --- | --- |
@@ -37,7 +39,8 @@ La reunión con el MSP del 06/11/2026 cambió el modelo de cuentas. Las historia
 | HU-034 | Implementada en «Misiones y puntos» y en la ficha de cada voluntario |
 | HU-035 | Reemplazada por HU-048: ranking por tipo normalizado |
 | HU-036 | Implementada: el consentimiento se acepta al solicitar el huerto |
-| HU-037 a HU-052 | Implementadas en v2.0.0 |
+| HU-037 a HU-056 | Implementadas en v2.0.0 |
+| HU-057 a HU-059 | Nuevas, por la retroalimentación de v1.0.0 (17/12/2026); implementadas el 18/12/2026 (sin publicar) |
 
 ## 1. REGISTRO
 
@@ -241,6 +244,7 @@ La reunión con el MSP del 06/11/2026 cambió el modelo de cuentas. Las historia
 
 - **Publicación exitosa:** **Dado** un voluntario con sesión activa, **cuando** escribe un aporte válido y lo publica, **entonces** el aporte aparece en el foro con su autor. *[ESCENARIO IDEAL]*
 - **Consulta de aportes:** **Dado** un usuario con sesión activa, **cuando** abre el foro, **entonces** el sistema muestra los aportes publicados. *[ESCENARIO IDEAL]*
+- **Foro dentro del panel:** **Dado** un usuario con sesión activa en su panel, **cuando** abre «Foro» en el menú, **entonces** el foro y cada hilo se abren dentro del panel (`/panel/foro`) sin perder el menú lateral. *[ESCENARIO IDEAL]*
 - **Reglas visibles:** **Dado** un usuario en el foro, **cuando** accede a él, **entonces** el sistema muestra las reglas de participación. *[ESCENARIO IDEAL]*
 - **Aporte vacío:** **Dado** un voluntario en el foro, **cuando** intenta publicar sin contenido, **entonces** el sistema no publica e indica que el aporte no puede estar vacío. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
 - **Foro sin aportes:** **Dado** un foro sin aportes, **cuando** un usuario lo abre, **entonces** el sistema muestra un mensaje que invita a publicar el primero. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
@@ -997,7 +1001,7 @@ La reunión con el MSP del 06/11/2026 cambió el modelo de cuentas. Las historia
 
 ## 7. MODELO ACORDADO CON EL MSP (v2.0.0)
 
-Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2026. Reemplazan el auto-registro de voluntarios y la creación libre de comunidades de v1: ahora solo tienen cuenta el responsable del huerto, el técnico del MSP y el administrador; los voluntarios los registra el responsable. El detalle de cómo se integró cada punto de la reunión está en [reunion-msp-2026-11-06.md](../reunion-msp-2026-11-06.md).
+Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2026. Reemplazan el auto-registro de voluntarios y la creación libre de comunidades de v1.0.0: ahora solo tienen cuenta el responsable del huerto, el técnico del MSP y el administrador; los voluntarios los registra el responsable. El detalle de cómo se integró cada punto de la reunión está en [reunion-msp-2026-11-06.md](../reunion-msp-2026-11-06.md).
 
 ### HU-037 · Solicitar crear un huerto
 
@@ -1009,9 +1013,10 @@ Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2
 
 **Criterios de aceptación**
 
-- **Solicitud válida:** **Dada** una persona en «Solicitar huerto», **cuando** marca la ubicación en el mapa (o usa el GPS), elige el tipo y de 1 a 3 subtipos, ingresa la altitud y sus datos y acepta la política de datos, **entonces** el sistema guarda la solicitud como pendiente y le informa que el MSP la contactará. *[ESCENARIO IDEAL]*
+- **Solicitud válida:** **Dada** una persona en «Solicitar huerto», **cuando** marca la ubicación en el mapa (o usa el GPS), elige el tipo y de 1 a 3 subtipos, revisa la altitud (se calcula sola desde el punto y se puede corregir) e ingresa sus datos y acepta la política de datos, **entonces** el sistema guarda la solicitud como pendiente y le informa que el MSP la contactará. *[ESCENARIO IDEAL]*
 - **Datos inválidos:** **Dada** una cédula que no cumple el módulo 10, un celular que no empieza con 09, una ubicación fuera de Ecuador o un subtipo que no corresponde al tipo, **cuando** envía, **entonces** el sistema no guarda la solicitud e indica cada campo a corregir. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
 - **Solicitud duplicada:** **Dada** una cédula con una solicitud pendiente, **cuando** envía otra, **entonces** el sistema la rechaza e indica que ya hay una en revisión. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+- **Altitud sin conexión:** **Dado** que el servicio de elevación no responde, **cuando** la persona marca el punto, **entonces** ve «No se pudo calcular la altitud. Escríbela a mano.» y escribe la altitud. *[ESCENARIO ALTERNATIVO]*
 - **Sin consentimiento:** **Dada** una persona que no acepta la política de datos, **cuando** envía, **entonces** el sistema no guarda nada. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
 
 **Tareas de implementación**
@@ -1342,7 +1347,7 @@ Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2
 
 **Criterios de aceptación**
 
-- **Cambio de idioma:** **Dado** cualquier pantalla, **cuando** la persona elige «English» o «Runa shimi (Kichwa)» en el selector, **entonces** los textos, los botones, los avisos, las fechas y los números cambian al idioma elegido sin perder la sesión, y la página declara su idioma (`lang`) para los lectores de pantalla. *[ESCENARIO IDEAL]*
+- **Cambio de idioma:** **Dado** cualquier pantalla, **cuando** la persona elige «English» o «Kichwa» en la rueda «Idioma y tema», **entonces** los textos, los botones, los avisos, las fechas y los números cambian al idioma elegido sin perder la sesión, y la página declara su idioma (`lang`) para los lectores de pantalla. *[ESCENARIO IDEAL]*
 - **Elección recordada:** **Dado** que la persona eligió un idioma, **cuando** vuelve otro día, **entonces** la aplicación se abre en ese idioma. *[ESCENARIO IDEAL]*
 - **Texto sin traducir:** **Dado** un texto que aún no está en el diccionario (por ejemplo, el nombre de una planta o un aporte del foro), **cuando** se muestra en otro idioma, **entonces** aparece en español, nunca vacío ni roto. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
 
@@ -1403,11 +1408,87 @@ Historias que nacen de la reunión con la Ing. Sandra Sánchez (MSP) del 06/11/2
 
 **Criterios de aceptación**
 
-- **Fuentes:** **Dada** la ficha de una planta o un saber, **cuando** la abre, **entonces** ve las fuentes que lo respaldan (lineamientos del MSP, enciclopedias y estudios etnobotánicos, monografías de la EMA o la OMS). *[ESCENARIO IDEAL]*
+- **Fuentes:** **Dada** la ficha de una planta o un saber, **cuando** la abre, **entonces** ve el enlace «Fuente» (o «Fuente 1», «Fuente 2») que abre en otra pestaña cada fuente que lo respalda (lineamientos del MSP, enciclopedias y estudios etnobotánicos, monografías de la EMA o la OMS). *[ESCENARIO IDEAL]*
 - **Sin fuente no entra:** **Dada** una planta o un saber sin fuente conocida, **cuando** se ejecutan las pruebas, **entonces** fallan. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+- **Foto real:** **Dado** el catálogo o la ficha de una planta, **cuando** la abre, **entonces** ve una foto real de la planta con texto alternativo y, en la ficha, el autor y la licencia de la foto. *[ESCENARIO IDEAL]*
+- **Sin foto segura:** **Dada** una planta sin foto libre en la que la especie sea segura, **cuando** se muestra, **entonces** aparece el ícono de hoja en lugar de una foto dudosa. *[ESCENARIO ALTERNATIVO]*
 
 **Tareas de implementación**
 
 - 16 plantas nuevas con nombres locales, altitud, cualidad, usos, dosis y contraindicaciones (4 horas)
 - 8 saberes y catálogo de fuentes en `@nexo/shared` (3 horas)
 - Prueba de fuentes (1 hora)
+- Fotos libres de Wikimedia Commons revisadas por especie, optimizadas y con créditos (4 horas)
+
+## 9. RETROALIMENTACIÓN DE LA VERSIÓN 1
+
+La retroalimentación general de v1.0.0 pide aceptar los términos y condiciones, los datos personales y las reglas del foro al registrarse, y un huerto virtual que refleje el tipo de huerto, el tipo de cerca y las plantas. En Hampi Yura una persona se registra de dos formas: el responsable envía la solicitud del huerto (HU-037) y toda cuenta creada por el MSP o el administrador entra por primera vez con una clave temporal (HU-039). El consentimiento de datos personales ya se pide en la solicitud (HU-036); estas historias completan lo que falta.
+
+### HU-057 · Aceptar los términos y condiciones al registrarme
+
+**Prioridad:** Alta · **Estimación:** 6 horas
+
+**Historia de usuario**
+
+> **Como** persona que solicita un huerto o que entra por primera vez con su cuenta **quiero** leer y aceptar los términos y condiciones de Hampi Yura, **para** saber qué puedo hacer en la aplicación, qué se espera de mí y qué responsabilidad asume el MSP.
+
+**Criterios de aceptación**
+
+- **Términos en la solicitud:** **Dado** el formulario de solicitud del huerto, **cuando** la persona lo envía con la casilla «Acepto los términos y condiciones» marcada, **entonces** la solicitud se crea y guarda la fecha y la versión de los términos aceptados. *[ESCENARIO IDEAL]*
+- **Términos en el primer ingreso:** **Dada** una cuenta que aún no aceptó la versión vigente de los términos (por ejemplo, un técnico creado por el administrador), **cuando** entra por primera vez, **entonces** ve los términos junto con el cambio de la clave temporal y no puede usar el panel hasta aceptarlos. *[ESCENARIO IDEAL]*
+- **Página pública:** **Dado** cualquier visitante, **cuando** abre `/terminos` desde el pie de página o desde el enlace del formulario, **entonces** lee los términos completos en su idioma. La versión vigente se guarda al aceptar, pero la página no muestra su fecha. *[ESCENARIO IDEAL]*
+- **Sin aceptar:** **Dado** que la persona no marca la casilla, **cuando** envía la solicitud o intenta continuar, **entonces** ve «Marca la casilla para aceptar los términos y condiciones: sin ella no se puede continuar.» junto a la casilla, conserva lo escrito y la API responde 400 si se intenta sin la interfaz. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+- **Versión nueva:** **Dado** que el MSP publica una versión nueva de los términos, **cuando** la persona vuelve a entrar, **entonces** se le pide aceptarla otra vez antes de seguir. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- Página `/terminos` con el texto en español, inglés y kichwa, y enlace en el pie y en la solicitud (2 horas)
+- Campos `aceptaTerminos` en la solicitud y `terminosAceptadosEn` y `versionTerminos` en el usuario, con su migración (1 hora)
+- Validación en `@nexo/shared`, la API y el formulario, y paso de aceptación en el primer ingreso (2 horas)
+- Pruebas de API y e2e (1 hora)
+
+### HU-058 · Aceptar las reglas de participación del foro al registrarme
+
+**Prioridad:** Alta · **Estimación:** 4 horas
+
+**Historia de usuario**
+
+> **Como** técnico del MSP que modera el foro **quiero** que cada persona acepte las reglas de participación al registrarse, **para** que todos las conozcan desde el inicio y pueda moderar con una regla que la persona ya aceptó.
+
+**Criterios de aceptación**
+
+- **Reglas al registrarse:** **Dado** el formulario de solicitud o el primer ingreso de una cuenta, **cuando** la persona marca «Acepto los términos y condiciones de Hampi Yura.» (las reglas son una sección de los términos y se aceptan con ellos; una cuenta que ya aceptó los términos ve solo la casilla de las reglas), **entonces** se guarda la fecha de aceptación y ya puede publicar en el foro sin volver a marcarlas en cada aporte. *[ESCENARIO IDEAL]*
+- **Reglas visibles:** **Dada** cualquier persona, **cuando** abre Términos y condiciones o el enlace de la casilla, **entonces** lee las reglas de participación en la sección «Reglas de participación del foro» (`/terminos#reglas-foro`). El foro no repite las reglas. *[ESCENARIO IDEAL]*
+- **Sin aceptar:** **Dado** que la persona no marca la casilla, **cuando** intenta continuar, **entonces** ve «Marca la casilla para aceptar las reglas de participación del foro: sin ella no se puede continuar.» y la API responde 400. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+- **Cuenta anterior sin aceptación:** **Dada** una cuenta creada antes de esta historia, **cuando** intenta publicar, **entonces** se le muestran las reglas para aceptarlas una vez, y la API responde 403 «Acepta las reglas del foro para publicar.» si no lo hace. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+- **Moderación con la regla:** **Dado** un aporte retirado por el técnico, **cuando** el autor lo ve, **entonces** el aviso nombra la regla que incumplió. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- Campo `reglasForoAceptadasEn` en el usuario y `aceptaReglasForo` en la solicitud, con su migración (1 hora)
+- Casilla en la solicitud y en el primer ingreso; el foro ya no pide la casilla en cada aporte a quien las aceptó (1,5 horas)
+- Regla citada en el aviso de moderación (0,5 horas)
+- Pruebas de API y e2e (1 hora)
+
+### HU-059 · Ver en el huerto virtual el tipo de huerto, la cerca y las plantas
+
+**Prioridad:** Alta · **Estimación:** 8 horas
+
+**Historia de usuario**
+
+> **Como** responsable de un huerto o visitante de su ficha pública **quiero** que el huerto virtual se dibuje con el tipo de huerto, el tipo de cerca y las plantas sembradas, **para** reconocer en la pantalla el huerto real de la comunidad.
+
+**Criterios de aceptación**
+
+- **Tipo de huerto:** **Dado** un huerto registrado como en tierra, vertical, colgante o en piso, con sus subtipos (por ejemplo, surcos o macetero), **cuando** se abre el huerto virtual, **entonces** el dibujo usa la forma de ese tipo y una leyenda lo nombra, por ejemplo «En tierra · surcos y terrazas». *[ESCENARIO IDEAL]*
+- **Tipo de cerca:** **Dado** un huerto con cerca viva, de material natural, reciclado, metálica o convencional, **cuando** se abre el huerto virtual, **entonces** el borde del dibujo muestra esa cerca y la leyenda la nombra. *[ESCENARIO IDEAL]*
+- **Plantas sembradas:** **Dado** un huerto con ciclos en curso, **cuando** se abre el huerto virtual, **entonces** cada parcela muestra la planta sembrada con su nombre y la etapa de su ciclo (HU-016). *[ESCENARIO IDEAL]*
+- **Accesible:** **Dado** que el dibujo es una imagen, **cuando** lo lee un lector de pantalla, **entonces** escucha un texto equivalente con el tipo, la cerca y las plantas. *[ESCENARIO IDEAL]*
+- **Datos incompletos:** **Dado** un huerto sin cerca registrada o sin plantas, **cuando** se abre el huerto virtual, **entonces** se dibuja sin cerca o con las parcelas vacías y un aviso invita a completar «Datos del huerto» o a empezar un ciclo, sin errores. *[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO]*
+
+**Tareas de implementación**
+
+- La API del huerto virtual devuelve el tipo, los subtipos y la cerca (1 hora)
+- Dibujo del huerto por tipo y de la cerca por material, con leyenda y texto alternativo (5 horas)
+- Mismo dibujo en la ficha pública del huerto (1 hora)
+- Pruebas unitaria y e2e (1 hora)

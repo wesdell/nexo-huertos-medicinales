@@ -109,28 +109,41 @@ def casos():
         cid, titulo = re.match(r'(P-\d+) · (.+)', b).groups()
         campo = lambda n: re.search(rf'- \*\*{n}:\*\* (.+)', b).group(1)
         pasos = re.findall(r'^  \d+\. (.+)$', b, flags=re.M)
-        fecha, responsable, estado, *obtenido = [x.strip() for x in campo('Ejecución').split(' · ')]
+        # Los casos de HU dicen «HU»; los de requisitos no funcionales, «Requisito».
+        origen = re.search(r'- \*\*(?:HU|Requisito):\*\* (.+)', b).group(1)
+        # La plantilla trae espacio para dos ejecuciones (filas 5-6 y 7-8).
+        # Con más de dos ejecuciones se muestran la primera y la última (cómo empezó y cómo quedó).
+        ejecuciones = re.findall(r'^- \*\*Ejecución:\*\* (.+)$', b, flags=re.M)
+        if len(ejecuciones) > 2:
+            ejecuciones = [ejecuciones[0], ejecuciones[-1]]
         t = agregar_tabla(d, modelo)
-        # Una sola ejecución registrada: se quitan las filas de la segunda.
-        for fila in list(t.rows)[7:]:
-            fila._tr.getparent().remove(fila._tr)
+        if len(ejecuciones) < 2:
+            for fila in list(t.rows)[7:]:
+                fila._tr.getparent().remove(fila._tr)
         f0 = celdas(t.rows[0])
         poner(f0[0], f'ID: {cid}', [])
         poner(f0[1], 'Título: ', [])
-        f0[1].paragraphs[0].add_run(f'{titulo.strip()} ({campo("HU")} · {campo("Nivel")})')
+        f0[1].paragraphs[0].add_run(limpiar_md(f'{titulo.strip()} ({origen} · {campo("Nivel")})'))
         poner(celdas(t.rows[1])[0], 'Descripción:', [limpiar_md(campo('Descripción'))])
         poner(celdas(t.rows[2])[0], 'Procedimiento de prueba:', [f'{i}. {limpiar_md(p)}' for i, p in enumerate(pasos, 1)])
         poner(celdas(t.rows[3])[0], 'Resultados esperados:', [limpiar_md(campo('Resultados esperados'))])
-        f5 = celdas(t.rows[5])
-        poner(f5[0], 'Fecha: ', [])
-        f5[0].paragraphs[0].add_run(fecha)
-        p = f5[0].add_paragraph()
-        p.add_run('Responsable: ').bold = True
-        p.add_run(responsable)
-        poner(f5[1], 'Resultados obtenidos:', [limpiar_md(' · '.join(obtenido)) or 'Coincide con el resultado esperado.'])
-        aprobado = estado.lower().startswith('aprobado')
-        poner(f5[2], '', [f'Reprobado  ({" " if aprobado else "X"})', f'Aprobado ({"X" if aprobado else " "})'])
-        poner(celdas(t.rows[6])[0], 'Capturas:', ['Salida de las pruebas automáticas y capturas en docs/capturas/.'])
+        for n, ejecucion in enumerate(ejecuciones):
+            fecha, responsable, estado, *obtenido = [x.strip() for x in ejecucion.split(' · ')]
+            fe = celdas(t.rows[5 + 2 * n])
+            poner(fe[0], 'Fecha: ', [])
+            fe[0].paragraphs[0].add_run(fecha)
+            p = fe[0].add_paragraph()
+            p.add_run('Responsable: ').bold = True
+            p.add_run(responsable)
+            texto = limpiar_md(' · '.join(obtenido)) or 'Coincide con el resultado esperado.'
+            # «Parcial» (cumple una parte de los criterios) y «Pendiente» (aún no se ejecuta) no marcan casilla.
+            estado = estado.lower()
+            if estado.startswith(('parcial', 'pendiente')):
+                texto = f'{estado.capitalize()}: {texto}'
+            aprobado, reprobado = estado.startswith('aprobado'), estado.startswith('reprobado')
+            poner(fe[1], 'Resultados obtenidos:', [texto])
+            poner(fe[2], '', [f'Reprobado  ({"X" if reprobado else " "})', f'Aprobado ({"X" if aprobado else " "})'])
+            poner(celdas(t.rows[6 + 2 * n])[0], 'Capturas:', ['Salida de las pruebas automáticas y capturas en docs/capturas/.'])
     salida = RAIZ / 'casos-de-prueba' / 'casos-de-prueba.docx'
     d.save(salida)
     print(f'{salida} ({len(bloques)} casos)')

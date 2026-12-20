@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-06T04:16:01.793Z",
-  "title": "Design System: Nexo",
+  "title": "Design System: Hampi Yura",
   "extensions": {
     "colorMeta": {
       "primary-50": {
@@ -469,7 +469,7 @@
   ],
   "narrative": {
     "northStar": "La chakra en la palma de la mano",
-    "overview": "Nexo es una app de consumo cálida para usar en el huerto, con el teléfono en una mano y a pleno sol. El suelo de cada pantalla es un fondo de tierra clara teñida (`tierra-50`), sobre el que descansan tarjetas blancas de esquinas suaves. La tinta es café oscuro cálido (`luna-800`), nunca un gris pizarra frío. Todo el sistema gira en torno a una sola decisión: el único color saturado de la pantalla es algo que se puede presionar.\n\nLa densidad es baja y generosa: textos de cuerpo a 17 px, objetivos táctiles de 48 px, una columna de tarjetas separadas por 24 px. La jerarquía la da el peso de una sola familia redondeada (Nunito), no el cambio de tipografía. Los iconos son de línea (Lucide) y siempre acompañan una etiqueta en español sencillo. Lo que se toca responde con un resorte suave al presionar, y la firma del sistema es el **brotar**: la planta salta a su nueva etapa en el huerto virtual después de registrar una actividad.\n\nEl sistema rechaza explícitamente la plantilla de jardinería con cabecera verde e icono de hoja, y el tablero de tarjetas de estadísticas. Los avisos no llevan franja lateral de acento.",
+    "overview": "Hampi Yura es una app de consumo cálida para usar en el huerto, con el teléfono en una mano y a pleno sol. El suelo de cada pantalla es un fondo de tierra clara teñida (`tierra-50`), sobre el que descansan tarjetas blancas de esquinas suaves. La tinta es café oscuro cálido (`luna-800`), nunca un gris pizarra frío. Todo el sistema gira en torno a una sola decisión: el único color saturado de la pantalla es algo que se puede presionar.\n\nLa densidad es baja y generosa: textos de cuerpo a 17 px, objetivos táctiles de 48 px, una columna de tarjetas separadas por 24 px. La jerarquía la da el peso de una sola familia redondeada (Nunito), no el cambio de tipografía. Los iconos son de línea (Lucide) y siempre acompañan una etiqueta en español sencillo. Lo que se toca responde con un resorte suave al presionar, y la firma del sistema es el **brotar**: la planta salta a su nueva etapa en el huerto virtual después de registrar una actividad.\n\nEl sistema rechaza explícitamente la plantilla de jardinería con cabecera verde e icono de hoja, y el tablero de tarjetas de estadísticas. Los avisos no llevan franja lateral de acento.",
     "keyCharacteristics": [
       "Fondo de tierra teñida, tarjetas blancas de 20 px de radio con sombra ambiental cálida.",
       "Un solo color de acción (verde chakra), reservado para lo presionable y su estado activo.",

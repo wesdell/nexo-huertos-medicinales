@@ -1,5 +1,5 @@
 ---
-name: Nexo
+name: Hampi Yura
 description: App cálida para huertos medicinales comunitarios, guiada por la luna y los saberes andinos.
 colors:
   primary-50: "#eaf4ee"
@@ -129,13 +129,13 @@ components:
     padding: "12px 20px"
 ---
 
-# Sistema de diseño: Nexo
+# Sistema de diseño: Hampi Yura
 
 ## Visión general
 
 **Norte creativo: "La chakra en la palma de la mano"**
 
-Nexo es una app de consumo cálida para usar en el huerto, con el teléfono en una mano y a pleno sol. El suelo de cada pantalla es un fondo de tierra clara teñida (`tierra-50`), sobre el que descansan tarjetas blancas de esquinas suaves. La tinta es café oscuro cálido (`luna-800`), nunca un gris pizarra frío. Todo el sistema gira en torno a una sola decisión: el único color saturado de la pantalla es algo que se puede presionar.
+Hampi Yura es una app de consumo cálida para usar en el huerto, con el teléfono en una mano y a pleno sol. El suelo de cada pantalla es un fondo de tierra clara teñida (`tierra-50`), sobre el que descansan tarjetas blancas de esquinas suaves. La tinta es café oscuro cálido (`luna-800`), nunca un gris pizarra frío. Todo el sistema gira en torno a una sola decisión: el único color saturado de la pantalla es algo que se puede presionar.
 
 La densidad es baja y generosa: textos de cuerpo a 17 px, objetivos táctiles de 48 px, una columna de tarjetas separadas por 24 px. La jerarquía la da el peso de una sola familia redondeada (Nunito), no el cambio de tipografía. Los iconos son de línea (Lucide) y siempre acompañan una etiqueta en español sencillo. Lo que se toca responde con un resorte suave al presionar, y la firma del sistema es el **brotar**: la planta salta a su nueva etapa en el huerto virtual después de registrar una actividad.
 
@@ -155,8 +155,8 @@ Una paleta de tierra y café cálido con un único verde saturado que señala lo
 
 ### Primario
 - **Verde chakra** (`primary-600`): fondo del botón primario, del destino «Registrar» en la navegación, borde de la opción elegida, casillas y radios marcados, cursor y `accent-color`. Contraste con blanco 5.4:1.
-- **Verde chakra hondo** (`primary-700`): hover del botón primario; texto de enlaces y botones de texto; icono y texto del destino activo.
-- **Verde raíz** (`primary-800`): campo del logotipo de Nexo. Es identidad de marca, no acción; no se usa en la interfaz fuera del logo.
+- **Verde chakra hondo** (`primary-700`): texto de enlaces y botones de texto; icono y texto del destino activo.
+- **Verde raíz** (`primary-800`): campo del logotipo de Hampi Yura y hover del botón primario y del destino «Registrar» (en el tema oscuro `primary-700` es un verde claro para texto y no sirve de fondo con texto blanco).
 - **Brote claro** (`primary-50`): fondo del destino activo en la navegación y de la opción elegida en un grupo de tarjetas.
 - **Brote** (`primary-100`): resaltado de selección de texto (`::selection`).
 
@@ -183,6 +183,14 @@ Cada estado es un par fondo claro / texto oscuro y siempre lleva icono y texto: 
 
 **Regla del oro es foco.** El oro marca dónde está el foco del teclado y nada más.
 
+### Tema oscuro
+Se elige en la rueda «Idioma y tema» y se guarda en el navegador (`nexo.tema`); sin elección sigue al sistema operativo. `<html data-tema="oscuro">` cambia los valores de los mismos nombres de color en `styles.css`, así ningún componente lleva clases propias del tema:
+- Fondo `tierra-50 #14110d`, tarjetas y campos `papel #1e1a15` (en claro `papel` es blanco), hundidos `tierra-100 #2a241d`, bordes `tierra-300 #4d4438`.
+- Tinta `luna-800 #f2ebe0` y tinta secundaria `luna-600 #c7bba9`; enlaces `primary-700 #7fd4a2`. El botón primario conserva `primary-600` con texto blanco (5.4:1).
+- Cada estado invierte su par: fondo oscuro teñido (`*-100`) y texto claro (`*-800`).
+- El toast y los números de los pasos usan `luna-800` de fondo con texto `tierra-50`, por eso se invierten solos en oscuro.
+- Las ilustraciones (huerto virtual, mapa, luna) mantienen sus colores; la sombra de la luna usa `sombra-luna` para distinguirse de la tarjeta.
+
 ## Tipografía
 
 **Fuente de títulos:** Nunito Variable (con Segoe UI, system-ui, sans-serif)
@@ -196,8 +204,8 @@ Cada estado es un par fondo claro / texto oscuro y siempre lleva icono y texto: 
 - **Title** (800, 1.25rem): títulos de tarjeta, leyendas de fieldset, título de diálogo y de estado vacío. El título de «Saberes de nuestros mayores» baja a 1.125rem.
 - **Body** (400, 1.0625rem, interlineado 1.625): todo el texto corrido; la recomendación lunar sube a 1.125rem. Párrafos de estado vacío limitados a `max-w-prose`.
 - **Label** (700, 1rem): texto de botones y campos. Las etiquetas de campo, nombres de planta y la ficha de usuario usan el tamaño de cuerpo en 700.
-- **Caption** (400–700, 0.875rem): ayudas de campo, mensajes de error (600), chips (700), etapa de cada planta. Las etiquetas de la barra inferior bajan a 0.75rem en 700.
-- **Marca** (900, 1.5rem, tracking -0.025em): solo la palabra «Nexo» junto al logo.
+- **Caption** (400–700, 0.875rem): ayudas de campo, mensajes de error (600), chips (700), etapa de cada planta.
+- **Marca** (900, 1.5rem, tracking -0.025em): solo el nombre «Hampi Yura» junto al logo.
 
 ### Reglas
 **Regla de una familia.** Una sola familia; la jerarquía la hacen el peso (400 / 700 / 800 / 900) y el tamaño. Sin versalitas, sin mayúsculas sostenidas, sin rótulos sobre los títulos.
@@ -208,29 +216,29 @@ Cada estado es un par fondo claro / texto oscuro y siempre lleva icono y texto: 
 
 Una columna centrada de hasta 48rem (`max-w-3xl`) con 16 px de margen lateral en móvil y 40 px desde 768 px. Las secciones de una pantalla se apilan con 24 px de separación; dentro de una tarjeta los bloques usan 16–20 px y los grupos de controles 12 px.
 
-**Móvil (< 768 px):** cabecera con la marca a la izquierda y los puntos a la derecha; barra inferior flotante de cuatro destinos, separada 12 px de los bordes y respetando el área segura; el contenido deja 128 px abajo para no quedar bajo la barra. «Cerrar sesión» vive al final de Inicio, lejos del pulgar.
+**Móvil (< 768 px):** cabecera con la marca a la izquierda y, a la derecha, el botón «Menú» y la rueda «Idioma y tema». «Menú» despliega todos los destinos del panel y el bloque de la cuenta con «Cerrar sesión». No hay barra inferior: una sola navegación en el teléfono.
 
 **Escritorio (≥ 768 px):** menú lateral fijo de 288 px, blanco, con borde de arcilla; la marca arriba, los destinos con «Registrar» primero en verde, y la ficha del usuario con puntos y «Cerrar sesión» al pie.
 
 **Rejillas:** opciones de actividad en 2 columnas; tarjetas de planta en 2 columnas y 4 desde 1024 px; campos pareados en 2 columnas desde 640 px. Los grupos de acciones se apilan en móvil (la acción principal arriba) y se alinean a la derecha en escritorio.
 
-**Objetivos táctiles:** mínimo 44 px; botones, campos y destinos laterales 48 px; destinos de la barra inferior 56 px.
+**Objetivos táctiles:** mínimo 44 px; botones, campos y destinos laterales 48 px.
 
 ## Elevación y profundidad
 
-Profundidad ambiental y suave: las tarjetas flotan apenas sobre la tierra con una sombra doble teñida de tinta cálida. Las superficies hundidas dentro de una tarjeta no usan sombra sino el tono `tierra-100`. Solo lo que flota sobre el contenido (barra inferior, toast, diálogo) sube a sombras más amplias.
+Profundidad ambiental y suave: las tarjetas flotan apenas sobre la tierra con una sombra doble teñida de tinta cálida. Las superficies hundidas dentro de una tarjeta no usan sombra sino el tono `tierra-100`. Solo lo que flota sobre el contenido (menú desplegable del celular, toast, diálogo) sube a sombras más amplias.
 
 ### Vocabulario de sombras
 - **Tarjeta** (`box-shadow: 0 1px 2px rgb(42 36 29 / 0.05), 0 6px 16px -4px rgb(42 36 29 / 0.08)`): toda tarjeta, tarjeta de planta y estado vacío.
 - **Tarjeta presionable en hover** (`box-shadow: 0 10px 24px -6px rgb(42 36 29 / 0.18)`): la tarjeta enlace «Tu huerto virtual».
-- **Flotante** (`shadow-flotante`: `0 12px 36px -8px rgb(42 36 29 / 0.3)`): barra inferior, toast y diálogo, todos con la misma sombra cálida. El fondo del diálogo es tinta al 45 % (`rgb(42 36 29 / 0.45)`).
+- **Flotante** (`shadow-flotante`: `0 12px 36px -8px rgb(42 36 29 / 0.3)`): toast, diálogo y menú desplegable del celular, todos con la misma sombra cálida. El fondo del diálogo es tinta al 45 % (`rgb(42 36 29 / 0.45)`).
 
 ### Reglas
 **Regla de la sombra cálida.** Toda sombra propia se tiñe con la tinta `rgb(42 36 29)`; nunca negro puro ni sombras duras desplazadas.
 
 ## Formas
 
-Esquinas suaves y escalonadas según el tamaño del objeto: casillas 6 px, campos 12 px, botones, avisos, opciones y toast 16 px, tarjetas y diálogo 20 px, barra inferior 24 px; chips, barra de progreso y radios en píldora o círculo. Los bordes son de 2 px cuando delimitan algo que se toca (campos, botón secundario, opciones, casillas) y de 1 px solo en la separación del menú lateral. El logo es un cuadro redondeado verde raíz con un brote de dos hojas sobre una línea de tierra; los dibujos de etapa son círculos de 120 px con la planta sobre un montículo de tierra.
+Esquinas suaves y escalonadas según el tamaño del objeto: casillas 6 px, campos 12 px, botones, avisos, opciones y toast 16 px, tarjetas y diálogo 20 px; chips, barra de progreso y radios en píldora o círculo. Los bordes son de 2 px cuando delimitan algo que se toca (campos, botón secundario, opciones, casillas) y de 1 px solo en la separación del menú lateral. El logo es un cuadro redondeado verde raíz con un brote de dos hojas sobre una línea de tierra; los dibujos de etapa son círculos de 120 px con la planta sobre un montículo de tierra.
 
 ## Componentes
 
@@ -263,7 +271,7 @@ Táctiles y francos: grandes, en negrita, con resorte al presionar.
 - **Selector:** igual al campo, con chevron de 20 px en tinta secundaria a la derecha.
 
 ### Navegación
-- **Barra inferior (móvil):** blanca, 24 px de radio, flotante; cuatro destinos (Inicio, Mi huerto, Registrar, Huerto virtual) con icono de 24 px sobre etiqueta de 0.75rem en negrita. «Registrar» va en el tercer lugar relleno de verde chakra; el destino activo usa brote claro con texto verde hondo; los inactivos van en tinta secundaria.
+- **Menú del panel en celular:** botón «Menú» arriba a la derecha, antes de la rueda; despliega una tarjeta flotante con todos los destinos (48 px, icono de 20 px y texto en negrita) y el bloque de la cuenta. Todos los destinos tienen el mismo estilo: el activo usa brote claro con texto verde hondo y los demás van en tinta secundaria. No hay barra inferior.
 - **Menú lateral (escritorio):** mismos destinos en filas de 48 px con icono de 20 px; hover a tierra con tinta cálida.
 - **Saltar al contenido:** enlace oculto que aparece con el foco.
 

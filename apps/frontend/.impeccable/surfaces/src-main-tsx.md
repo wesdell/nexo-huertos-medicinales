@@ -7,7 +7,7 @@ related_targets: ["src/Layout.tsx","src/pages"]
 
 ## Scope
 
-App shell and all v1 screens of Nexo (login, registro, privacidad, inicio, comunidad nueva, huerto, actividad nueva, huerto virtual). Mode: Operate.
+App shell and all v1 screens of Hampi Yura (login, registro, privacidad, inicio, comunidad nueva, huerto, actividad nueva, huerto virtual). Mode: Operate.
 
 ## Audience and task
 

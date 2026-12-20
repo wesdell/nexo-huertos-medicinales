@@ -1,6 +1,25 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, Injectable, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Get,
+  Injectable,
+  NotFoundException,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { coordenadasEnEcuador, plantaAptaAltitud, recomendacionDelDia, TipoDiseno, type TipoDiseno as TTipoDiseno, VARIANTES_POR_DISENO } from '@nexo/shared';
+import {
+  coordenadasEnEcuador,
+  plantaAptaAltitud,
+  recomendacionDelDia,
+  TipoDiseno,
+  type TipoDiseno as TTipoDiseno,
+  VARIANTES_POR_DISENO,
+  VERSION_TERMINOS,
+} from '@nexo/shared';
 import { VERSION_POLITICA } from './auth';
 import { SolicitudHuertoDto } from './dto';
 import { GamificacionService, hoyEcuador } from './gamificacion';
@@ -24,6 +43,8 @@ const PLANTA_PUBLICA = {
   dosificacion: true,
   contraindicaciones: true,
   fotoUrl: true,
+  // HU-056: la ficha pública cita sus fuentes. Sin este campo, la página de la planta fallaba al leer `fuentes.length`.
+  fuentes: true,
 } as const;
 
 @Injectable()
@@ -37,15 +58,19 @@ export class PublicoService {
   async solicitar(d: SolicitudHuertoDto) {
     const errores: { campo: string; mensaje: string }[] = [];
     const parroquia = await this.db.parroquia.findUnique({ where: { id: d.parroquiaId } });
-    if (!parroquia || parroquia.provinciaId !== d.provinciaId) errores.push({ campo: 'parroquiaId', mensaje: 'La parroquia no pertenece a la provincia elegida.' });
-    if (!coordenadasEnEcuador(d.latitud, d.longitud)) errores.push({ campo: 'latitud', mensaje: 'La ubicación debe estar dentro de Ecuador.' });
+    if (!parroquia || parroquia.provinciaId !== d.provinciaId)
+      errores.push({ campo: 'parroquiaId', mensaje: 'La parroquia no pertenece a la provincia elegida.' });
+    if (!coordenadasEnEcuador(d.latitud, d.longitud))
+      errores.push({ campo: 'latitud', mensaje: 'La ubicación debe estar dentro de Ecuador.' });
     const permitidos = VARIANTES_POR_DISENO[d.tipo as TTipoDiseno] as string[];
-    if (d.subtipos.some((s) => !permitidos.includes(s))) errores.push({ campo: 'subtipos', mensaje: 'Algún subtipo no corresponde al tipo de huerto elegido.' });
+    if (d.subtipos.some((s) => !permitidos.includes(s)))
+      errores.push({ campo: 'subtipos', mensaje: 'Algún subtipo no corresponde al tipo de huerto elegido.' });
     if (errores.length) throw new BadRequestException({ errores });
 
     const email = d.email.trim().toLowerCase();
     if (await this.db.solicitudHuerto.findFirst({ where: { cedula: d.cedula, estado: 'PENDIENTE' } }))
       throw new ConflictException('Ya tienes una solicitud pendiente. El MSP se comunicará contigo.');
+    const ahora = new Date();
     const s = await this.db.solicitudHuerto.create({
       data: {
         nombreHuerto: d.nombreHuerto.trim(),
@@ -61,8 +86,12 @@ export class PublicoService {
         cedula: d.cedula,
         email,
         celular: d.celular,
-        consentimientoDatosEn: new Date(),
+        consentimientoDatosEn: ahora,
         versionPolitica: VERSION_POLITICA,
+        // HU-057 y HU-058: el DTO ya exige ambas casillas; aquí se guarda cuándo y qué versión se aceptó.
+        terminosAceptadosEn: ahora,
+        versionTerminos: VERSION_TERMINOS,
+        reglasForoAceptadasEn: ahora,
       },
       select: { id: true },
     });
@@ -146,7 +175,11 @@ export class PublicoService {
         where: { tipo: 'FOTO', actividad: { huertoId: id, estadoEvidencia: 'APROBADA' } },
         orderBy: { creadoEn: 'desc' },
         take: 12,
-        select: { id: true, url: true, actividad: { select: { tipo: true, fecha: true, ciclo: { select: { planta: { select: { nombreComun: true } } } } } } },
+        select: {
+          id: true,
+          url: true,
+          actividad: { select: { tipo: true, fecha: true, ciclo: { select: { planta: { select: { nombreComun: true } } } } } },
+        },
       }),
       this.db.paquete.aggregate({ where: { actividad: { huertoId: id, estadoEvidencia: 'APROBADA' } }, _sum: { cantidad: true } }),
     ]);
@@ -184,12 +217,18 @@ export class PublicoService {
       this.db.huertoPlanta.groupBy({ by: ['plantaId'], _count: true, orderBy: { _count: { plantaId: 'desc' } }, take: 8 }),
       this.db.ciclo.groupBy({ by: ['estado'], _count: true }),
     ]);
-    const nombres = await this.db.planta.findMany({ where: { id: { in: plantas.map((p) => p.plantaId) } }, select: { id: true, nombreComun: true } });
+    const nombres = await this.db.planta.findMany({
+      where: { id: { in: plantas.map((p) => p.plantaId) } },
+      select: { id: true, nombreComun: true },
+    });
     const nombre = new Map(nombres.map((p) => [p.id, p.nombreComun]));
     return {
       porProvincia: provincias.map((p) => ({ id: p.id, nombre: p.nombre, region: p.region, huertos: p._count.huertos })),
       porTipo: Object.values(TipoDiseno).map((t) => ({ tipo: t, huertos: porTipo.find((x) => x.tipo === t)?._count ?? 0 })),
-      porNivel: (['APRENDIZ', 'OFICIAL', 'MAESTRO'] as const).map((n) => ({ nivel: n, voluntarios: porNivel.find((x) => x.nivel === n)?._count ?? 0 })),
+      porNivel: (['APRENDIZ', 'OFICIAL', 'MAESTRO'] as const).map((n) => ({
+        nivel: n,
+        voluntarios: porNivel.find((x) => x.nivel === n)?._count ?? 0,
+      })),
       produccionPorAnio: porAnio.map((r) => ({ anio: r.anio, paquetes: Number(r.paquetes) })),
       plantasMasCultivadas: plantas.map((p) => ({ planta: nombre.get(p.plantaId) ?? '', huertos: p._count })),
       ciclos: Object.fromEntries(ciclos.map((c) => [c.estado, c._count])),
@@ -200,7 +239,9 @@ export class PublicoService {
     const ps = await this.db.planta.findMany({
       where: {
         estado: 'APROBADA',
-        ...(q ? { OR: [{ nombreComun: { contains: q, mode: 'insensitive' } }, { nombreCientifico: { contains: q, mode: 'insensitive' } }] } : {}),
+        ...(q
+          ? { OR: [{ nombreComun: { contains: q, mode: 'insensitive' } }, { nombreCientifico: { contains: q, mode: 'insensitive' } }] }
+          : {}),
       },
       orderBy: { nombreComun: 'asc' },
       select: PLANTA_PUBLICA,
@@ -209,7 +250,10 @@ export class PublicoService {
   }
 
   async planta(id: string) {
-    const p = await this.db.planta.findFirst({ where: { id, estado: 'APROBADA' }, select: { ...PLANTA_PUBLICA, _count: { select: { huertos: true } } } });
+    const p = await this.db.planta.findFirst({
+      where: { id, estado: 'APROBADA' },
+      select: { ...PLANTA_PUBLICA, _count: { select: { huertos: true } } },
+    });
     if (!p) throw new NotFoundException('Planta no encontrada.');
     return p;
   }

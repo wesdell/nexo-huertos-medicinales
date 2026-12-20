@@ -1,5 +1,4 @@
 import { Fragment, createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Languages } from 'lucide-react';
 
 /**
  * Idiomas de la interfaz. El español es el idioma de origen: los textos se escriben en español
@@ -9,7 +8,7 @@ import { Languages } from 'lucide-react';
 export const IDIOMAS = {
   es: { nombre: 'Español', lang: 'es-EC' },
   en: { nombre: 'English', lang: 'en' },
-  qu: { nombre: 'Runa shimi (Kichwa)', lang: 'qu' },
+  qu: { nombre: 'Kichwa', lang: 'qu' },
 } as const;
 export type Idioma = keyof typeof IDIOMAS;
 
@@ -17,7 +16,7 @@ const CLAVE = 'nexo.idioma';
 const ATRIBUTOS = ['aria-label', 'placeholder', 'title', 'alt'] as const;
 const OMITIR = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
 
-type Patron = { re: RegExp; marcas: string[]; plantilla: string };
+type Patron = { res: RegExp[]; marcas: string[]; plantilla: string; fijo: number };
 let DICCIONARIO: Record<string, { en?: string; qu?: string }> = {};
 const patrones: Record<Exclude<Idioma, 'es'>, Patron[]> = { en: [], qu: [] };
 let carga: Promise<void> | undefined;
@@ -35,14 +34,18 @@ function prepararPatrones() {
   for (const [es, t] of Object.entries(DICCIONARIO)) {
     if (!es.includes('{')) continue;
     const marcas = [...es.matchAll(/\{([nt#])\}/g)].map((m) => m[1]);
-    const re = new RegExp(
-      `^${es
-        .split(/\{[nt#]\}/)
-        .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-        .reduce((acc, p, i) => acc + (marcas[i - 1] === '#' ? '([\\d.,]+)' : '(.+?)') + p)}$`,
-    );
-    for (const idioma of ['en', 'qu'] as const) if (t[idioma]) patrones[idioma].push({ re, marcas, plantilla: t[idioma]! });
+    const fuente = `^${es
+      .split(/\{[nt#]\}/)
+      .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .reduce((acc, p, i) => acc + (marcas[i - 1] === '#' ? '([\\d.,]+)' : '(.+?)') + p)}$`;
+    // Primero el corte largo y luego el corto: con «{t} de {n}», «Preparación de la tierra de Cedrón» se corta en
+    // «Preparación de la tierra» y no en «Preparación»; «Riego de Uña de gato» cae al corto.
+    const res = [new RegExp(fuente.replaceAll('(.+?)', '(.+)')), new RegExp(fuente)];
+    for (const idioma of ['en', 'qu'] as const)
+      if (t[idioma]) patrones[idioma].push({ res, marcas, plantilla: t[idioma]!, fijo: es.replace(/\{[nt#]\}/g, '').length });
   }
+  // Primero el patrón más específico: «Evidencia: {t} de {n}» antes que «Evidencia: {n}», que lo acepta todo.
+  for (const lista of Object.values(patrones)) lista.sort((a, b) => b.fijo - a.fijo);
 }
 
 /**
@@ -51,19 +54,27 @@ function prepararPatrones() {
  */
 function porPatron(texto: string, idioma: Exclude<Idioma, 'es'>): string | undefined {
   for (const p of patrones[idioma]) {
-    const m = texto.match(p.re);
-    if (!m) continue;
-    const fijos = p.marcas.map((marca, i) => (marca === 't' ? traducido(m[i + 1]!, idioma) : ''));
-    if (fijos.some((x) => x === undefined)) continue;
-    const partes = p.marcas.map((marca, i) => (marca === 't' ? fijos[i] : traducir(m[i + 1]!, idioma)));
-    let i = 0;
-    return p.plantilla.replace(/\{[nt#]\}/g, () => partes[i++]!);
+    for (const re of p.res) {
+      const m = texto.match(re);
+      if (!m) continue;
+      const fijos = p.marcas.map((marca, i) => (marca === 't' ? traducido(m[i + 1]!, idioma) : ''));
+      if (fijos.some((x) => x === undefined)) continue;
+      const partes = p.marcas.map((marca, i) => (marca === 't' ? fijos[i] : traducir(m[i + 1]!, idioma)));
+      let i = 0;
+      return p.plantilla.replace(/\{[nt#]\}/g, () => partes[i++]!);
+    }
   }
   return undefined;
 }
 
-function traducido(texto: string, idioma: Exclude<Idioma, 'es'>) {
-  return DICCIONARIO[texto]?.[idioma] ?? porPatron(texto, idioma);
+function traducido(texto: string, idioma: Exclude<Idioma, 'es'>): string | undefined {
+  const t = DICCIONARIO[texto]?.[idioma] ?? porPatron(texto, idioma);
+  if (t !== undefined) return t;
+  // «luna creciente», «aprendiz»: el código pasa a minúsculas un texto que está en el diccionario con mayúscula.
+  const inicial = texto.charAt(0);
+  if (inicial === inicial.toUpperCase()) return undefined;
+  const mayuscula = DICCIONARIO[inicial.toUpperCase() + texto.slice(1)]?.[idioma];
+  return mayuscula && mayuscula.charAt(0).toLowerCase() + mayuscula.slice(1);
 }
 
 /** Textos que aparecieron sin traducción: sirve para completar el diccionario (`window.nexoSinTraducir`). */
@@ -208,50 +219,5 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
     <Contexto.Provider value={{ idioma, setIdioma }}>
       <Fragment key={idioma}>{children}</Fragment>
     </Contexto.Provider>
-  );
-}
-
-/** Selector de idioma. Los nombres de los idiomas no se traducen. */
-export function SelectorIdioma({ className = '', compacto = false }: { className?: string; compacto?: boolean }) {
-  const { idioma, setIdioma } = useIdioma();
-  const opciones = Object.entries(IDIOMAS).map(([k, v]) => (
-    <option key={k} value={k}>
-      {v.nombre}
-    </option>
-  ));
-  if (compacto)
-    return (
-      <label
-        title="Idioma"
-        className={`presionable relative flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-tierra-300 bg-white px-2.5 font-bold focus-within:ring-2 focus-within:ring-primary-600 ${className}`}
-      >
-        <Languages aria-hidden="true" className="size-5 shrink-0" />
-        <span aria-hidden="true" translate="no" className="uppercase">
-          {idioma === 'qu' ? 'ki' : idioma}
-        </span>
-        <span className="sr-only">Idioma</span>
-        <select
-          value={idioma}
-          onChange={(e) => setIdioma(e.target.value as Idioma)}
-          translate="no"
-          className="absolute inset-0 cursor-pointer opacity-0"
-        >
-          {opciones}
-        </select>
-      </label>
-    );
-  return (
-    <label className={`flex items-center gap-2 font-bold ${className}`}>
-      <Languages aria-hidden="true" className="size-5 shrink-0" />
-      <span className="sr-only">Idioma</span>
-      <select
-        value={idioma}
-        onChange={(e) => setIdioma(e.target.value as Idioma)}
-        translate="no"
-        className="min-h-11 rounded-xl border-2 border-tierra-300 bg-white px-2 font-bold"
-      >
-        {opciones}
-      </select>
-    </label>
   );
 }

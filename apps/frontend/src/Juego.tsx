@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Brush,
   Droplets,
@@ -106,11 +106,14 @@ export function HuertoJuego({
   parcelas,
   onResultado,
   pista = 2,
+  marco = (p) => p,
 }: {
   parcelas: ParcelaJuego[];
   onResultado: (r: Resultado) => void;
   /** Tras cuántos intentos fallidos se resalta la herramienta correcta. */
   pista?: number;
+  /** Envuelve solo las parcelas, por ejemplo en el dibujo del huerto real (HU-059); las herramientas quedan fuera. */
+  marco?: (parcelas: ReactNode) => ReactNode;
 }) {
   const [elegida, setElegida] = useState(parcelas[0]?.id ?? '');
   const [efecto, setEfecto] = useState<{ parcela: string; clave: number; tipo: TipoActividad } | null>(null);
@@ -141,21 +144,23 @@ export function HuertoJuego({
 
   return (
     <div className="space-y-4">
-      <ul
-        className={`grid gap-3 ${parcelas.length > 1 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'mx-auto max-w-xs'}`}
-        aria-label="Parcelas del huerto"
-      >
-        {parcelas.map((p) => (
-          <li key={p.id}>
-            <Parcela
-              p={p}
-              elegida={p.id === parcela.id && parcelas.length > 1}
-              efecto={efecto?.parcela === p.id ? efecto : null}
-              onElegir={() => setElegida(p.id)}
-            />
-          </li>
-        ))}
-      </ul>
+      {marco(
+        <ul
+          className={`grid gap-3 ${parcelas.length > 1 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'mx-auto max-w-xs'}`}
+          aria-label="Parcelas del huerto"
+        >
+          {parcelas.map((p) => (
+            <li key={p.id}>
+              <Parcela
+                p={p}
+                elegida={p.id === parcela.id && parcelas.length > 1}
+                efecto={efecto?.parcela === p.id ? efecto : null}
+                onElegir={() => setElegida(p.id)}
+              />
+            </li>
+          ))}
+        </ul>,
+      )}
       <p role="status" aria-live="polite" className="sr-only">
         {aviso}
       </p>
@@ -173,7 +178,7 @@ export function HuertoJuego({
                   type="button"
                   onClick={() => usar(tipo)}
                   disabled={!parcela.siguiente && !parcela.repetibles.length}
-                  className={`presionable flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-white px-1 py-2 text-xs font-bold disabled:opacity-50 sm:text-sm ${
+                  className={`presionable flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-papel px-1 py-2 text-xs font-bold disabled:opacity-50 sm:text-sm ${
                     resaltar ? 'pulso border-primary-600 text-primary-700' : 'border-tierra-300 text-luna-800 hover:border-luna-800'
                   }`}
                 >

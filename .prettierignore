@@ -1,0 +1,12 @@
+# Archivos generados por herramientas: no se editan a mano.
+pnpm-lock.yaml
+**/.impeccable/
+**/dist/
+playwright-report/
+test-results/
+coverage/
+# Datos del catálogo (una planta por línea, más fácil de revisar así).
+apps/backend/prisma/seed-plantas.json
+# Documentación larga: las tablas se mantienen como las escribió el equipo (se convierten a .docx).
+docs/
+apps/frontend/DESIGN.md

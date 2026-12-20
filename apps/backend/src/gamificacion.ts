@@ -19,8 +19,7 @@ import { PrismaService } from './prisma.service';
 type Tx = Prisma.TransactionClient;
 const UN_ANIO_MS = 365 * 86_400_000;
 
-/** Fecha local de Ecuador (UTC−5) en formato AAAA-MM-DD. */
-export const hoyEcuador = () => new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
+export { hoyEcuador } from '@nexo/shared';
 export const aFecha = (s: string) => new Date(`${s}T00:00:00Z`);
 export const deFecha = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -41,11 +40,15 @@ export class GamificacionService {
       const puntos = puntosParticipacion(horas, a.intento, a.advertencias.length === 0, a.cumplida);
       total += puntos;
       await tx.movimientoPuntos.create({ data: { voluntarioId: p.voluntarioId, huertoId: a.huertoId, actividadId, puntos, horas } });
-      await tx.voluntario.update({ where: { id: p.voluntarioId }, data: { puntos: { increment: puntos }, horasValidadas: { increment: horas } } });
+      await tx.voluntario.update({
+        where: { id: p.voluntarioId },
+        data: { puntos: { increment: puntos }, horasValidadas: { increment: horas } },
+      });
       await this.actualizarNivel(tx, p.voluntarioId);
     }
     await tx.actividad.update({ where: { id: actividadId }, data: { puntosOtorgados: total } });
-    if (total > 0) await tx.huerto.update({ where: { id: a.huertoId }, data: { puntosTotales: { increment: total }, ultimoCambioPuntos: new Date() } });
+    if (total > 0)
+      await tx.huerto.update({ where: { id: a.huertoId }, data: { puntosTotales: { increment: total }, ultimoCambioPuntos: new Date() } });
     return total;
   }
 
@@ -159,18 +162,24 @@ export class GamificacionService {
     });
   }
 
-  /** Espejo digital: etapa de cada ciclo activo (o del último) y avance del huerto. */
+  /**
+   * Espejo digital: etapa de cada ciclo activo (o del último) y avance del huerto, con el tipo,
+   * los subtipos y la cerca para dibujar el huerto como es en la realidad (HU-016 y HU-059).
+   */
   async espejo(huertoId: string) {
-    const ciclos = await this.db.ciclo.findMany({
-      where: { huertoId, estado: { in: ['ACTIVO', 'COMPLETADO'] } },
-      orderBy: { iniciadoEn: 'desc' },
-      select: {
-        id: true,
-        estado: true,
-        planta: { select: { id: true, nombreComun: true, cualidad: true } },
-        actividades: { select: { tipo: true, cumplida: true } },
-      },
-    });
+    const [huerto, ciclos] = await Promise.all([
+      this.db.huerto.findUniqueOrThrow({ where: { id: huertoId }, select: { tipo: true, subtipos: true, tipoCerca: true } }),
+      this.db.ciclo.findMany({
+        where: { huertoId, estado: { in: ['ACTIVO', 'COMPLETADO'] } },
+        orderBy: { iniciadoEn: 'desc' },
+        select: {
+          id: true,
+          estado: true,
+          planta: { select: { id: true, nombreComun: true, cualidad: true } },
+          actividades: { select: { tipo: true, cumplida: true } },
+        },
+      }),
+    ]);
     // Un ciclo por planta: el más reciente.
     const vistos = new Set<string>();
     const recientes = ciclos.filter((c) => !vistos.has(c.planta.id) && vistos.add(c.planta.id));
@@ -179,13 +188,17 @@ export class GamificacionService {
       recientes.flatMap((c) => c.actividades.filter((a) => a.cumplida).map((a) => ({ tipo: a.tipo, plantaId: c.id }))),
     );
     return {
+      ...huerto,
       progreso: v.progreso,
       plantas: v.plantas.map((r, i) => ({
         cicloId: r.plantaId,
         planta: recientes[i].planta,
         estado: recientes[i].estado,
         etapa: r.etapa,
-        ...pasosDelCiclo(recientes[i].estado, recientes[i].actividades.map((a) => a.tipo)),
+        ...pasosDelCiclo(
+          recientes[i].estado,
+          recientes[i].actividades.map((a) => a.tipo),
+        ),
       })),
     };
   }

@@ -353,21 +353,21 @@ export function Ciclos() {
         texto="Registra cada paso después de hacerlo, con quién trabajó, cuántas horas y fotos o videos reales. Los puntos llegan cuando el MSP valida la evidencia."
       />
       <Tarjeta>
-        <form onSubmit={iniciar} noValidate className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1">
-            <Selector
-              etiqueta="Empezar un ciclo con la planta"
-              ayuda="Las plantas del mismo tipo se siembran y cosechan juntas."
-              opciones={disponibles}
-              value={planta}
-              error={errorPlanta}
-              onChange={(e) => setPlanta(e.target.value)}
-            />
-          </div>
-          <Boton type="submit">
-            <Plus aria-hidden="true" className="size-5" />
-            Empezar ciclo
-          </Boton>
+        <form onSubmit={iniciar} noValidate>
+          <Selector
+            etiqueta="Empezar un ciclo con la planta"
+            ayuda="Las plantas del mismo tipo se siembran y cosechan juntas."
+            opciones={disponibles}
+            value={planta}
+            error={errorPlanta}
+            onChange={(e) => setPlanta(e.target.value)}
+            accion={
+              <Boton type="submit">
+                <Plus aria-hidden="true" className="size-5" />
+                Empezar ciclo
+              </Boton>
+            }
+          />
         </form>
         {huerto.datos && huerto.datos.plantas.length === 0 && (
           <p className="mt-3">

@@ -23,7 +23,12 @@ function cedula() {
 }
 
 const navegador = await chromium.launch({ args: ['--lang=es-EC'] });
-const ctx = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce', locale: 'es-EC' });
+const ctx = await navegador.newContext({
+  viewport: { width: 1280, height: 800 },
+  deviceScaleFactor: 1.5,
+  reducedMotion: 'reduce',
+  locale: 'es-EC',
+});
 const page = await ctx.newPage();
 let n = 0;
 async function foto(nombre, { completa = false, esperar = 600 } = {}) {
@@ -51,7 +56,10 @@ await foto('portada');
 await page.goto(`${BASE}/solicitar`);
 await page.getByLabel('Nombre del huerto').fill('Huerto Allpa Mama');
 await page.getByLabel('Tipo de huerto').selectOption('EN_TIERRA');
-await page.getByLabel('Surco').check().catch(() => undefined);
+await page
+  .getByLabel('Surco')
+  .check()
+  .catch(() => undefined);
 await page.getByLabel('Provincia').selectOption('17');
 await page.getByLabel('Parroquia').selectOption('1705');
 await page.getByLabel('Latitud').fill('-0.098');
@@ -75,7 +83,10 @@ const tarjeta = page.locator('li, article').filter({ hasText: 'Huerto Allpa Mama
 await tarjeta.scrollIntoViewIfNeeded();
 await foto('msp-solicitud-pendiente');
 await tarjeta.getByRole('button', { name: 'Aprobar huerto y responsable' }).click();
-await page.getByText(/correo/i).first().waitFor();
+await page
+  .getByText(/correo/i)
+  .first()
+  .waitFor();
 await foto('msp-solicitud-aprobada');
 
 // 4. Llega el correo con la contraseña temporal (Mailpit)
@@ -135,7 +146,10 @@ await page.locator('input[type=file]').setInputFiles({ name: 'riego-toronjil.png
 await foto('registrar-paso', { completa: true });
 await page.getByRole('button', { name: 'Registrar actividad' }).click();
 const aviso = page.getByRole('button', { name: 'Registrar de todas formas' });
-const hayAviso = await aviso.waitFor({ timeout: 4000 }).then(() => true).catch(() => false);
+const hayAviso = await aviso
+  .waitFor({ timeout: 4000 })
+  .then(() => true)
+  .catch(() => false);
 if (hayAviso) {
   await foto('registrar-advertencia');
   await aviso.click();

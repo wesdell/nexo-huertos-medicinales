@@ -1,8 +1,12 @@
 /**
  * Traducciones de la interfaz. La clave es el texto en español tal como aparece en pantalla.
  * Las claves con {#} (número), {t} (texto traducible) o {n} (nombre) son patrones; se prueban en orden.
- * El kichwa cubre la navegación y las acciones principales; lo demás se muestra en español.
+ * El kichwa de la navegación está aquí; el del resto de la interfaz, en `traducciones-kichwa.ts`, que se suma al final.
+ * Las traducciones marcadas con «qu: por revisar» (17/12/2026) las propuso el equipo y deben ser revisadas
+ * por una persona hablante de kichwa antes de darlas por buenas (RNF-004, criterio 5).
  */
+import { KICHWA } from './traducciones-kichwa';
+
 export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   '% extra': { en: '% extra' },
   '%. Si vuelve a fallar no hay puntos, pero el huerto sigue.': {
@@ -39,7 +43,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Abono: { en: 'Fertilizer' },
   'Abono natural': { en: 'Natural fertilizer' },
   'Abonos orgánicos y compost': { en: 'Organic fertilizers and compost' },
-  'Accesos rápidos': { en: 'Quick links' },
   'Acepta las reglas de participación para publicar.': { en: 'Accept the participation rules to post.' },
   'Acepto el tratamiento de mis datos personales según la': { en: 'I accept the processing of my personal data under the' },
   'Acepto las reglas de participación del foro': { en: 'I accept the forum participation rules' },
@@ -56,7 +59,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Agregar: { en: 'Add', qu: 'Yapay' },
   'Agregar a la bodega': { en: 'Add to storage' },
   'Agregar de todas formas': { en: 'Add anyway' },
-  'Agregar voluntario': { en: 'Add volunteer' },
+  'Agregar voluntario': { en: 'Add volunteer', qu: 'Yanapakta yapana' }, // qu: por revisar
   'Agregar voluntarios': { en: 'Add volunteers' },
   'Agrégate también a ti para registrar tus horas.': { en: 'Add yourself too so you can record your hours.' },
   Agua: { en: 'Water', qu: 'Yaku' },
@@ -84,7 +87,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Aporte borrado.': { en: 'Post deleted.' },
   'Aporte publicado. ¡Gracias por compartir!': { en: 'Post published. Thank you for sharing!' },
   'Aporte retirado.': { en: 'Post removed.' },
-  'Aportes reportados por la comunidad. Revisa las': { en: 'Posts reported by the community. Review the' },
   'Aprender los saberes': { en: 'Learn the knowledge' },
   Aprendiz: { en: 'Apprentice' },
   Aprobada: { en: 'Approved' },
@@ -92,12 +94,12 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Aprobando y enviando correo…': { en: 'Approving and sending email…' },
   'Aprobando…': { en: 'Approving…' },
   Aprobar: { en: 'Approve' },
-  'Aprobar huerto y responsable': { en: 'Approve garden and person in charge' },
+  'Aprobar huerto y responsable': { en: 'Approve garden and person in charge', qu: 'Chakrata, pushakta ari nina' }, // qu: por revisar
   'Aquí recibirás tu usuario y contraseña si se aprueba.': { en: 'You will receive your username and password here if it is approved.' },
   'Archivo CSV del catálogo': { en: 'Catalog CSV file' },
   Arcilloso: { en: 'Clay' },
   Arenoso: { en: 'Sandy' },
-  'Avance del huerto': { en: 'Garden progress' },
+  'Avance del huerto': { en: 'Garden progress', qu: 'Chakrapak ñawpaman rina' }, // qu: por revisar
   'Azadón: Preparación de la tierra en Manzanilla.': { en: 'Hoe: Preparing the soil in Manzanilla.' },
   'Aún no has elegido plantas.': { en: 'You have not chosen plants yet.' },
   'Aún no hay paquetes': { en: 'No packages yet' },
@@ -121,7 +123,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Bienvenida o bienvenido,': { en: 'Welcome,', qu: 'Alli shamushka,' },
   'Blanco (planta fría)': { en: 'White (cool plant)' },
   Bodega: { en: 'Storage', qu: 'Wakaychina wasi' },
-  Borrar: { en: 'Delete' },
+  Borrar: { en: 'Delete', qu: 'Pichana' }, // qu: por revisar
   'Borrar aporte': { en: 'Delete post' },
   'Borrar ciclo': { en: 'Delete cycle' },
   'Borrar planta': { en: 'Delete plant' },
@@ -151,7 +153,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Cargando…': { en: 'Loading…' },
   'Cargar CSV': { en: 'Upload CSV' },
   Categoría: { en: 'Category' },
-  Catálogo: { en: 'Catalog' },
+  Catálogo: { en: 'Catalog', qu: 'Yurakunapak killka' }, // qu: por revisar
   'Catálogo de plantas': { en: 'Plant catalog', qu: 'Yurakunapak killka' },
   'Catálogo de plantas medicinales': { en: 'Medicinal plant catalog', qu: 'Hampi yurakunapak killka' },
   'Catálogo del MSP': { en: 'MSP catalog' },
@@ -228,7 +230,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     en: 'Create accounts for MSP technicians. Accounts for people in charge are created when a garden is approved.',
   },
   'Crea tu contraseña': { en: 'Create your password' },
-  'Crear cuenta': { en: 'Create account' },
+  'Crear cuenta': { en: 'Create account', qu: 'Mushuk yaykunata rurana' }, // qu: por revisar
   Crecimiento: { en: 'Growth', qu: 'Wiñay' },
   'Cuando el MSP apruebe tu solicitud, tu huerto aparecerá aquí.': {
     en: 'When the MSP approves your request, your garden will appear here.',
@@ -243,7 +245,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Cuarto menguante': { en: 'Waning quarter', qu: 'Wañuk killa' },
   'Cuarto menguante: cosecha de semillas y raíces.': { en: 'Waning quarter: harvest of seeds and roots.' },
   'Cuenta su experiencia: años, saberes, rituales que guía.': { en: 'Describe their experience: years, knowledge, rituals they lead.' },
-  Cuentas: { en: 'Accounts' },
+  Cuentas: { en: 'Accounts', qu: 'Yaykunakuna' }, // qu: por revisar
   'Cuida una planta medicinal desde la tierra hasta el paquete. Elige la herramienta de cada paso en el orden de los saberes ancestrales y del MSP.':
     {
       en: 'Care for a medicinal plant from the soil to the package. Choose the tool for each step in the order of ancestral knowledge and the MSP.',
@@ -255,12 +257,11 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Cuándo:': { en: 'When:' },
   Cédula: { en: 'ID number' },
   'Cédula (opcional)': { en: 'ID number (optional)' },
-  'Cómo funcionan los puntos': { en: 'How points work' },
+  'Cómo funcionan los puntos': { en: 'How points work', qu: 'Imashina puntokuna llamkan' }, // qu: por revisar
   'Cómo participar': { en: 'How to take part' },
-  'Cómo se calcula': { en: 'How it is calculated' },
   'Cómo se juega': { en: 'How to play' },
   'Da color a la horchata lojana': { en: 'Gives color to the Loja horchata' },
-  'Datos del huerto': { en: 'Garden details' },
+  'Datos del huerto': { en: 'Garden details', qu: 'Chakrapak willaykuna' }, // qu: por revisar
   'Datos del huerto guardados.': { en: 'Garden details saved.' },
   'Daño por animales': { en: 'Damage by animals' },
   'De 10 a 15 días, siempre a la sombra.': { en: '10 to 15 days, always in the shade.' },
@@ -275,10 +276,10 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     en: 'You must accept the data processing policy to send the request.',
   },
   Desactivar: { en: 'Deactivate' },
-  'Desactivar huerto': { en: 'Deactivate garden' },
-  'Descarga un respaldo completo de la base de datos (SQL de PostgreSQL) y guárdalo fuera del servidor. Las fotos y videos se respaldan copiando el volumen de archivos.':
+  'Desactivar huerto': { en: 'Deactivate garden', qu: 'Chakrata samachina' }, // qu: por revisar
+  'Descarga un respaldo completo de la base de datos y guárdalo fuera del servidor. Las fotos y videos se respaldan copiando el volumen de archivos.':
     {
-      en: 'Download a full backup of the database (PostgreSQL SQL) and store it outside the server. Photos and videos are backed up by copying the files volume.',
+      en: 'Download a full backup of the database and store it outside the server. Photos and videos are backed up by copying the files volume.',
     },
   'Descargar respaldo': { en: 'Download backup' },
   'Descartar reportes': { en: 'Dismiss reports' },
@@ -303,12 +304,10 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Dosis:': { en: 'Dose:' },
   'Días de secado': { en: 'Drying days' },
   'Dónde se secaron': { en: 'Where they were dried' },
-  Editar: { en: 'Edit' },
+  Editar: { en: 'Edit', qu: 'Allichina' }, // qu: por revisar
   'Editar aporte': { en: 'Edit post' },
   'Editar cuenta:': { en: 'Edit account:' },
   'Editar:': { en: 'Edit:' },
-  'Ejemplo: 0991234567': { en: 'Example: 0991234567' },
-  'Ejemplo: manzanilla': { en: 'Example: chamomile' },
   'El MSP rechazó': { en: 'The MSP rejected' },
   'El MSP retiró este aporte.': { en: 'The MSP removed this post.' },
   'El MSP te contacta': { en: 'The MSP contacts you' },
@@ -319,14 +318,10 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     {
       en: "Loja's «agua de frescos» brings together dozens of medicinal plants: one study documented 71 species, including ataco, lemon balm, horsetail, fennel, plantain, chamomile, scented geranium and escancel.",
     },
-  'El aporte dejará de verse. El motivo queda visible para todas las personas.': {
-    en: 'The post will no longer be visible. The reason stays visible to everyone.',
-  },
   'El baño de las plantas se recomienda dos días antes de la cosecha.': {
     en: 'Bathing the plants is recommended two days before harvest.',
   },
   'El calendario agrícola andino (Raymikuna)': { en: 'The Andean agricultural calendar (Raymikuna)' },
-  'El celular debe tener 10 dígitos y empezar con 09.': { en: 'The mobile number must have 10 digits and start with 09.' },
   'El ciclo ya está cerrado.': { en: 'The cycle is already closed.' },
   'El correo es obligatorio.': { en: 'Email is required.' },
   'El día de la cosecha, al amanecer, se agradece a la tierra y a las plantas por su poder sanador. Guían los rituales los hombres y mujeres de sabiduría del lugar.':
@@ -335,7 +330,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     },
   'El foro está en calma.': { en: 'The forum is calm.' },
   'El huerto': { en: 'The garden' },
-  'El motivo queda visible en lugar del aporte.': { en: 'The reason remains visible instead of the post.' },
   'El nivel sube solo y nunca baja. Quien tiene experiencia puede entrar como Oficial o Maestro si el MSP aprueba la justificación del responsable.':
     {
       en: 'The level goes up on its own and never goes down. Experienced people can start as Officer or Master if the MSP approves the justification from the person in charge.',
@@ -411,7 +405,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   },
   'En cuidado': { en: 'Being cared for' },
   'En curso': { en: 'In progress' },
-  'En el catálogo': { en: 'In the catalog' },
+  'En el catálogo': { en: 'In the catalog', qu: 'Killkapi' }, // qu: por revisar
   'En el huerto medicinal no se fumiga con ningún producto: los cultivos asociados protegen a las plantas.': {
     en: 'In the medicinal garden nothing is sprayed with any product: companion crops protect the plants.',
   },
@@ -426,9 +420,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   },
   'En la Sierra, las plantas secas se guardan en fundas cerradas herméticamente hasta 12 meses, en un lugar fresco y seco.': {
     en: 'In the Sierra, dried plants are kept in hermetically sealed bags for up to 12 months, in a cool, dry place.',
-  },
-  'En la demo, los correos con las contraseñas temporales llegan a la bandeja de Mailpit: http://localhost:8025': {
-    en: 'In the demo, emails with temporary passwords arrive in the Mailpit inbox: http://localhost:8025',
   },
   'En la línea ecuatorial la luna creciente y la menguante se ven como un bote. Las mujeres y hombres de sabiduría de cada territorio guían los rituales.':
     { en: 'On the equator the waxing and waning moon look like a boat. The wise women and men of each territory guide the rituals.' },
@@ -475,8 +466,8 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Esta planta es fría: su señalética va en verde o blanco.': { en: 'This plant is cool: its signage goes in green or white.' },
   Estacas: { en: 'Stakes' },
   Estado: { en: 'Status' },
-  'Estado del sistema': { en: 'System status' },
-  Estadísticas: { en: 'Statistics' },
+  'Estado del sistema': { en: 'System status', qu: 'Antanikipak imashina kana' }, // qu: por revisar
+  Estadísticas: { en: 'Statistics', qu: 'Yupay' }, // qu: por revisar (corto para que la barra quepa igual que en español)
   'Estante con papel periódico, a la sombra': { en: 'Shelf with newspaper, in the shade' },
   'Este ciclo ya terminó': { en: 'This cycle has ended' },
   'Estructura elaborada': { en: 'Structure built' },
@@ -491,7 +482,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Evidencia clara': { en: 'Clear evidence' },
   'Evidencia no válida': { en: 'Invalid evidence' },
   'Evidencia válida': { en: 'Valid evidence' },
-  Evidencias: { en: 'Evidence' },
+  Evidencias: { en: 'Evidence', qu: 'Rikuchikkuna' }, // qu: por revisar
   'Evidencias por validar': { en: 'Evidence to validate' },
   'Exceso de lluvia o inundación': { en: 'Excess rain or flooding' },
   'Explica la experiencia del voluntario (al menos 20 caracteres).': { en: "Explain the volunteer's experience (at least 20 characters)." },
@@ -509,7 +500,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Ficha: { en: 'Profile' },
   'Filos de ventana': { en: 'Window sills' },
   'Formas andinas de sembrar': { en: 'Andean ways of sowing' },
-  Foro: { en: 'Forum' },
+  Foro: { en: 'Forum', qu: 'Rimay' }, // qu: por revisar (corto para la barra)
   'Foro de saberes': { en: 'Knowledge forum' },
   'Fotos (hasta 10 MB) o videos (hasta 50 MB) reales de este huerto, sin inteligencia artificial. Máximo 5 archivos.': {
     en: 'Real photos (up to 10 MB) or videos (up to 50 MB) of this garden, without artificial intelligence. Maximum 5 files.',
@@ -518,7 +509,8 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Fotos y videos de las actividades del huerto, como evidencia.': { en: 'Photos and videos of the garden activities, as evidence.' },
   Frutos: { en: 'Fruits' },
   Fría: { en: 'Cool', qu: 'Chiri' },
-  'Fuente:': { en: 'Source:' },
+  Fuente: { en: 'Source', qu: 'Maymanta' },
+  'Fuente {#}': { en: 'Source {#}', qu: 'Maymanta {#}' },
   'Generando respaldo…': { en: 'Generating backup…' },
   Gradas: { en: 'Steps' },
   Gratitud: { en: 'Gratitude', qu: 'Pagui' },
@@ -527,7 +519,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Guardar: { en: 'Save', qu: 'Wakaychiy' },
   'Guardar cambios': { en: 'Save changes' },
   'Guardar contraseña': { en: 'Save password' },
-  'Guardar datos': { en: 'Save details' },
+  'Guardar datos': { en: 'Save details', qu: 'Willaykunata wakaychina' }, // qu: por revisar
   'Guardián de la semilla': { en: 'Seed guardian' },
   Género: { en: 'Gender' },
   Hasta: { en: 'Until' },
@@ -552,6 +544,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Huertos en el mapa': { en: 'Gardens on the map' },
   'Huertos medicinales comunitarios para cuidar la salud con los saberes ancestrales': {
     en: 'Community medicinal gardens to care for health with ancestral knowledge',
+    qu: 'Ayllullaktapak hampi chakrakuna, ñawpa yachaykunawan alli kawsayta kamankapak', // qu: por revisar
   },
   'Huertos por provincia': { en: 'Gardens by province' },
   'Huertos por tipo': { en: 'Gardens by type' },
@@ -577,7 +570,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     en: 'Public information on the reach of community medicinal gardens.',
   },
   Ingresa: { en: 'Sign in' },
-  'Ingresa a tu panel': { en: 'Sign in to your panel' },
+  'Ingresa a tu panel': { en: 'Sign in to your panel', qu: 'Kikinpak panelman yaykuy' }, // qu: por revisar
   Ingresar: { en: 'Sign in', qu: 'Yaykuy' },
   Inicio: { en: 'Home', qu: 'Kallari' },
   'Inmediatamente después de la cosecha.': { en: 'Immediately after harvest.' },
@@ -587,7 +580,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     en: 'Inti Raymi (June 21, solstice): festival of the sun, the harvest and gratitude.',
   },
   'Ir al inicio': { en: 'Go to home' },
-  'Juega y aprende el huerto': { en: 'Play and learn the garden' },
+  'Juega y aprende el huerto': { en: 'Play and learn the garden', qu: 'Pukllay, chakrata yachakuy' }, // qu: por revisar
   Jugar: { en: 'Play', qu: 'Pukllay' },
   Justificación: { en: 'Justification' },
   'Justificación (mínimo 20 caracteres)': { en: 'Justification (at least 20 characters)' },
@@ -599,8 +592,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   },
   'La caducidad debe ser posterior al empaquetado.': { en: 'Expiry must be after packaging.' },
   'La contraseña es obligatoria.': { en: 'Password is required.' },
-  'La cédula no es válida: revisa los 10 dígitos.': { en: 'The ID number is not valid: check the 10 digits.' },
-  'La cédula tiene 10 dígitos.': { en: 'The ID number has 10 digits.' },
   'La dirección que abriste no existe.': { en: 'The address you opened does not exist.' },
   'La fecha no es válida.': { en: 'The date is not valid.' },
   'La fecha no puede ser anterior a la del paso previo del ciclo.': {
@@ -660,9 +651,9 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   },
   'Logra 10 evidencias aprobadas por el MSP.': { en: 'Get 10 pieces of evidence approved by the MSP.' },
   Longitud: { en: 'Longitude' },
-  'Los 13 pasos de un ciclo de plantas medicinales, desde la preparación de la tierra hasta el empaquetado, según los lineamientos del Ministerio de Salud Pública (2017).':
+  'Los 13 pasos de un ciclo de plantas medicinales, desde la preparación de la tierra hasta el empaquetado, según los lineamientos del Ministerio de Salud Pública.':
     {
-      en: 'The 13 steps of a medicinal plant cycle, from soil preparation to packaging, according to the guidelines of the Ministry of Public Health (2017).',
+      en: 'The 13 steps of a medicinal plant cycle, from soil preparation to packaging, according to the guidelines of the Ministry of Public Health.',
     },
   'Los pasos vienen de los': { en: 'The steps come from the' },
   'Los puntos llegan cuando el': { en: 'Points arrive when the' },
@@ -702,8 +693,8 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Memoria de la API': { en: 'API memory' },
   Menú: { en: 'Menu' },
   'Menú completo': { en: 'Full menu' },
-  'Mes anterior': { en: 'Previous month' },
-  'Mes siguiente': { en: 'Next month' },
+  'Mes anterior': { en: 'Previous month', qu: 'Ñawpa killa' }, // qu: por revisar
+  'Mes siguiente': { en: 'Next month', qu: 'Shamuk killa' }, // qu: por revisar
   'Metálica (alambre de púas)': { en: 'Metal (barbed wire)' },
   'Mi panel': { en: 'My panel' },
   'Mientras la planta crece; repítelo cuantas veces haga falta.': { en: 'While the plant grows; repeat it as often as needed.' },
@@ -716,8 +707,8 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Mira la etapa de tu planta.': { en: "Look at your plant's stage." },
   Misiones: { en: 'Missions' },
   'Misiones e insignias del huerto': { en: 'Garden missions and badges' },
-  'Misiones y puntos': { en: 'Missions and points' },
-  'Moderación del foro': { en: 'Forum moderation' },
+  'Misiones y puntos': { en: 'Missions and points', qu: 'Ruranakuna, puntokuna' }, // qu: por revisar
+  'Moderación del foro': { en: 'Forum moderation', qu: 'Rimanakuyta kamana' }, // qu: por revisar
   'Mostrar contraseña': { en: 'Show password' },
   'Mostrar también las de otra altitud': { en: 'Also show those for other altitudes' },
   Motivo: { en: 'Reason' },
@@ -728,21 +719,74 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Máximo 12 meses.': { en: 'Maximum 12 months.' },
   'Método de riego': { en: 'Irrigation method' },
   'Mínimo 8 caracteres.': { en: 'At least 8 characters.' },
+  'Escribe el nombre del huerto, por ejemplo «Huerto Sumak Kawsay».': { en: "Write the garden's name, for example «Huerto Sumak Kawsay»." },
+  'Elige el tipo de huerto, por ejemplo «En tierra».': { en: 'Choose the garden type, for example «In the ground».' },
+  'Elige al menos un subtipo, por ejemplo «Surcos».': { en: 'Choose at least one subtype, for example «Furrows».' },
+  'Elige como máximo 3 subtipos, por ejemplo «Surcos» y «Terrazas».': {
+    en: 'Choose at most 3 subtypes, for example «Furrows» and «Terraces».',
+  },
+  'Ese subtipo no existe: elige uno de la lista, por ejemplo «Surcos».': {
+    en: 'That subtype does not exist: choose one from the list, for example «Furrows».',
+  },
+  'Elige la provincia, por ejemplo «Pichincha».': { en: 'Choose the province, for example «Pichincha».' },
+  'Elige la parroquia, por ejemplo «Conocoto».': { en: 'Choose the parish, for example «Conocoto».' },
+  'Marca la ubicación del huerto en el mapa, por ejemplo tocando la entrada del huerto.': {
+    en: "Mark the garden's location on the map, for example by tapping the garden entrance.",
+  },
+  'La ubicación debe estar dentro de Ecuador, por ejemplo cerca de tu parroquia.': {
+    en: 'The location must be inside Ecuador, for example near your parish.',
+  },
+  'Indica la altitud en metros con un número entero, por ejemplo 2550.': {
+    en: 'Enter the altitude in meters as a whole number, for example 2550.',
+  },
+  'La altitud no puede ser negativa: escribe un valor entre 0 y 6300, por ejemplo 2550.': {
+    en: 'The altitude cannot be negative: enter a value between 0 and 6300, for example 2550.',
+  },
+  'La altitud máxima en Ecuador es 6300 m: escribe un valor menor, por ejemplo 2550.': {
+    en: 'The maximum altitude in Ecuador is 6300 m: enter a lower value, for example 2550.',
+  },
+  'Escribe tu nombre completo, por ejemplo «Rosa Cachimuel».': { en: 'Write your full name, for example «Rosa Cachimuel».' },
+  'La cédula debe tener 10 dígitos, sin guiones ni espacios, por ejemplo 1710034065.': {
+    en: 'The ID number must have 10 digits, without dashes or spaces, for example 1710034065.',
+  },
+  'Los dos primeros dígitos de la cédula son la provincia (01 a 24, o 30 si se emitió en el exterior), por ejemplo 1710034065.': {
+    en: 'The first two digits of the ID number are the province (01 to 24, or 30 if it was issued abroad), for example 1710034065.',
+  },
+  'El tercer dígito de la cédula debe ser del 0 al 5 (cédula de persona), por ejemplo 1710034065.': {
+    en: 'The third digit of the ID number must be from 0 to 5 (personal ID), for example 1710034065.',
+  },
+  'El último dígito de la cédula no coincide: revisa que esté bien escrita, por ejemplo 1710034065.': {
+    en: 'The last digit of the ID number does not match: check that it is written correctly, for example 1710034065.',
+  },
+  'Ese número parece un teléfono fijo: escribe un celular que empiece con 09, por ejemplo 0991234567.': {
+    en: 'That number looks like a landline: enter a mobile number that starts with 09, for example 0991234567.',
+  },
+  'Si ya está en otro huerto, se reconoce por su cédula.': {
+    en: 'If they are already in another garden, they are recognized by their ID number.',
+  },
+  'El celular debe tener 10 dígitos y empezar con 09, por ejemplo 0991234567.': {
+    en: 'The mobile number must have 10 digits and start with 09, for example 0991234567.',
+  },
+  'Marca la casilla para aceptar la política de privacidad: sin ella no se puede enviar la solicitud.': {
+    en: 'Tick the box to accept the privacy policy: without it the request cannot be sent.',
+  },
+  'Esta información es educativa y no reemplaza la consulta con un profesional de salud. Ante síntomas graves, acude al centro de salud más cercano.':
+    {
+      en: 'This information is educational and does not replace a consultation with a health professional. If you have serious symptoms, go to the nearest health center.',
+      qu: 'Kay willayka yachachinkapakmi, hampik runawan rimanakuyta mana rantinchu. Llakiyuk unkuy kakpika, ashtawan kuchu hampina wasiman riy.', // qu: por revisar
+    },
   'Nada por aquí': { en: 'Nothing here' },
   'Nadie es penalizado: el ciclo se cierra, deja de ganar los puntos restantes y puedes empezar otro.': {
     en: 'No one is penalized: the cycle closes, stops earning the remaining points and you can start another.',
   },
   'Nadie puede sumar más de': { en: 'No one can add more than' },
-  'Nexo · Huertos medicinales': { en: 'Nexo · Medicinal gardens' },
-  'Nexo · Huertos medicinales comunitarios con el Ministerio de Salud Pública del Ecuador.': {
-    en: 'Nexo · Community medicinal gardens with the Ministry of Public Health of Ecuador.',
-  },
-  'Nexo, inicio': { en: 'Nexo, home' },
-  'Nexo, ir a la portada': { en: 'Nexo, go to the home page' },
-  'Nexo, ir a la portada pública': { en: 'Nexo, go to the public home page' },
+  'Hampi Yura · Huertos medicinales': { en: 'Hampi Yura · Medicinal gardens' },
+  'Hampi Yura, inicio': { en: 'Hampi Yura, home', qu: 'Hampi Yura, kallari' },
+  'Hampi Yura, ir a la portada': { en: 'Hampi Yura, go to the home page', qu: 'Hampi Yura, kallariman rina' }, // qu: por revisar
+  'Hampi Yura, ir a la portada pública': { en: 'Hampi Yura, go to the public home page', qu: 'Hampi Yura, tukuykunapak kallariman rina' }, // qu: por revisar
   Nivel: { en: 'Level' },
   'Nivel por experiencia:': { en: 'Level by experience:' },
-  Niveles: { en: 'Levels' },
+  Niveles: { en: 'Levels', qu: 'Patakuna' }, // qu: por revisar
   'Niveles por experiencia': { en: 'Levels by experience' },
   'No cumplida': { en: 'Not done' },
   'No es válida': { en: 'Not valid' },
@@ -769,7 +813,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Nombre del huerto': { en: 'Garden name' },
   'Nueva contraseña': { en: 'New password' },
   'Nueva evidencia': { en: 'New evidence' },
-  'Nueva planta': { en: 'New plant' },
+  'Nueva planta': { en: 'New plant', qu: 'Mushuk yura' }, // qu: por revisar
   'Nuevo responsable de': { en: 'New person in charge of' },
   'Nuevo técnico del MSP': { en: 'New MSP technician' },
   Oficial: { en: 'Officer' },
@@ -790,7 +834,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Otros nombres (separados por coma)': { en: 'Other names (comma separated)' },
   'Pago a la tierra': { en: 'Payment to the earth' },
   'Pago a la tierra y ritual de gratitud': { en: 'Payment to the earth and gratitude ritual' },
-  'Panel del MSP': { en: 'MSP panel' },
+  'Panel del MSP': { en: 'MSP panel', qu: 'MSP panel' }, // qu: por revisar
   Pantanoso: { en: 'Swampy' },
   'Paquetes de plantas secas entregados con evidencia validada. El financiamiento futuro del MSP se basa en este histórico.': {
     en: 'Packages of dried plants delivered with validated evidence. Future MSP funding is based on this record.',
@@ -803,8 +847,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Paquetes hechos': { en: 'Packages made' },
   'Paquetes validados': { en: 'Validated packages' },
   'Para qué los usamos': { en: 'What we use them for' },
-  'Para restaurar:': { en: 'To restore:' },
-  'Parcelas del huerto': { en: 'Garden plots' },
+  'Parcelas del huerto': { en: 'Garden plots', qu: 'Chakrapak pampakuna' }, // qu: por revisar
   Paredes: { en: 'Walls' },
   Parroquia: { en: 'Parish' },
   'Parte cosechada': { en: 'Harvested part' },
@@ -821,7 +864,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Persona responsable': { en: 'Person in charge' },
   Plaga: { en: 'Pest' },
   'Planta caliente de ciclo corto': { en: 'Warm short-cycle plant' },
-  'Planta del juego': { en: 'Game plant' },
+  'Planta del juego': { en: 'Game plant', qu: 'Pukllaypak yura' }, // qu: por revisar
   'Planta fresca, calma los nervios': { en: 'Cool plant, calms the nerves' },
   Plantas: { en: 'Plants', qu: 'Yurakuna' },
   'Plantas completas: colgadas con la raíz hacia arriba, en un espacio techado, sin sol directo y con circulación de aire.': {
@@ -832,7 +875,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Plantas en el catálogo': { en: 'Plants in the catalog' },
   'Plantas más cultivadas (huertos)': { en: 'Most grown plants (gardens)' },
   Plántulas: { en: 'Seedlings' },
-  'Política de tratamiento de datos': { en: 'Data processing policy' },
+  'Política de privacidad': { en: 'Privacy policy' },
   'Por ejemplo: higuerilla y lavanda.': { en: 'For example: castor bean and lavender.' },
   'Por ejemplo: no es medicinal, ya existe con otro nombre o falta información.': {
     en: 'For example: it is not medicinal, it already exists under another name or information is missing.',
@@ -861,7 +904,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Principal: { en: 'Main' },
   Privacidad: { en: 'Privacy' },
   'Procesando…': { en: 'Processing…' },
-  Producción: { en: 'Production' },
+  Producción: { en: 'Production', qu: 'Rurashkakuna' }, // qu: por revisar
   'Producción del año': { en: 'Production this year' },
   'Propuesta retirada.': { en: 'Proposal withdrawn.' },
   Propuestas: { en: 'Proposals' },
@@ -869,7 +912,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Provincias: { en: 'Provinces' },
   'Provincias (separadas por coma)': { en: 'Provinces (comma separated)' },
   'Provincias que aún no tienen huerto:': { en: 'Provinces that do not have a garden yet:' },
-  'Proyecto académico de la materia Calidad de Software (EPN).': { en: 'Academic project for the Software Quality course (EPN).' },
   Prácticas: { en: 'Practices' },
   'Prácticas, saberes y sentires sobre el cultivo y el uso de las plantas medicinales.': {
     en: 'Practices, knowledge and feelings about growing and using medicinal plants.',
@@ -922,17 +964,16 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     en: 'Record who worked and how many hours, with real photos. The MSP validates and points and levels go up.',
   },
   'Registra y suma': { en: 'Record and add up' },
-  Registrar: { en: 'Record' },
-  'Registrar actividad': { en: 'Record activity' },
+  Registrar: { en: 'Record', qu: 'Killkana' }, // qu: por revisar
+  'Registrar actividad': { en: 'Record activity', qu: 'Llamkayta killkana' }, // qu: por revisar
   'Registrar ahora': { en: 'Record now' },
   'Registrar de todas formas': { en: 'Record anyway' },
   'Registrar lo que hicimos': { en: 'Record what we did' },
   'Registrar que la cosecha se dañó': { en: 'Record that the harvest was damaged' },
-  'Registro de huertos': { en: 'Garden register' },
+  'Registro de huertos': { en: 'Garden register', qu: 'Chakrakunapak killka' }, // qu: por revisar
   'Reglas de la gamificación acordadas con el Ministerio de Salud Pública.': {
     en: 'Gamification rules agreed with the Ministry of Public Health.',
   },
-  'Reglas de participación': { en: 'Participation rules' },
   'Removimos la tierra con azadón o pala': { en: 'We turned the soil with a hoe or shovel' },
   'Remueve la tierra con azadón o pala.': { en: 'Turn the soil with a hoe or shovel.' },
   'Repite la nueva contraseña': { en: 'Repeat the new password' },
@@ -947,9 +988,9 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Responsable:': { en: 'Person in charge:' },
   'Respuesta de la base': { en: 'Database response' },
   'Respuesta publicada.': { en: 'Reply published.' },
-  'Restablecer contraseña': { en: 'Reset password' },
+  'Restablecer contraseña': { en: 'Reset password', qu: 'Pakalla shimita mushukyachina' }, // qu: por revisar
   'Restos vegetales': { en: 'Plant remains' },
-  Resumen: { en: 'Summary' },
+  Resumen: { en: 'Summary', qu: 'Pishiyachishka' }, // qu: por revisar
   'Retira la maleza y esparce la maleza desmenuzada sobre el terreno.': {
     en: 'Remove the weeds and spread the shredded weeds over the ground.',
   },
@@ -973,15 +1014,15 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Rojo (planta caliente)': { en: 'Red (warm plant)' },
   Río: { en: 'River' },
   'Saber ritual': { en: 'Ritual knowledge' },
-  Saberes: { en: 'Knowledge', qu: 'Yachaykuna' },
-  'Saberes ancestrales del huerto': { en: 'Ancestral garden knowledge' },
+  Saberes: { en: 'Knowledge', qu: 'Yachay' }, // qu: por revisar (corto para la barra)
+  'Saberes ancestrales del huerto': { en: 'Ancestral garden knowledge', qu: 'Chakrapak ñawpa yachaykuna' }, // qu: por revisar
   'Saberes ancestrales para huertos medicinales comunitarios': { en: 'Ancestral knowledge for community medicinal gardens' },
   'Saltar al contenido': { en: 'Skip to content' },
   'Se borra este registro y sus archivos, y el paso vuelve a quedar pendiente. Solo se puede mientras el MSP no lo haya revisado.': {
     en: 'This record and its files are deleted, and the step becomes pending again. Only possible while the MSP has not reviewed it.',
   },
   'Se borra para todas las personas y no se puede recuperar.': { en: 'It is deleted for everyone and cannot be recovered.' },
-  'Se dañó la cosecha': { en: 'The harvest was damaged' },
+  'Se dañó la cosecha': { en: 'The harvest was damaged', qu: 'Pallay wakllirka' }, // qu: por revisar
   'Se puede repetir': { en: 'Can be repeated' },
   'Se recomienda cosechar después de las 8:00, cuando el sol secó el rocío.': {
     en: 'Harvesting after 8:00 is recommended, when the sun has dried the dew.',
@@ -1020,9 +1061,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Si usas material, elige natural o reciclado: caña, madera o piedra.': {
     en: 'If you use material, choose natural or recycled: cane, wood or stone.',
   },
-  'Si ya está en otro huerto, se reconoce por su cédula.': {
-    en: 'If they are already in another garden, they are recognized by their ID number.',
-  },
   Siembra: { en: 'Sowing', qu: 'Tarpuy' },
   'Siembra con la técnica que corresponda: surcos, andenes o terrazas, camellones.': {
     en: 'Sow with the right technique: furrows, terraces, raised beds.',
@@ -1034,18 +1072,17 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Sin iniciar': { en: 'Not started' },
   'Sin plantas aquí': { en: 'No plants here' },
   'Sin publicidad ni venta de productos.': { en: 'No advertising or sale of products.' },
-  'Sirve para sugerir plantas.': { en: 'Used to suggest plants.' },
   'Solicita el primero': { en: 'Request the first one' },
   'Solicita tu huerto': { en: 'Request your garden' },
-  'Solicitar añadir planta': { en: 'Request to add a plant' },
-  'Solicitar huerto': { en: 'Request a garden' },
+  'Solicitar añadir planta': { en: 'Request to add a plant', qu: 'Yurata yapachun mañana' }, // qu: por revisar
+  'Solicitar huerto': { en: 'Request a garden', qu: 'Chakrata mañana' }, // qu: por revisar
   'Solicitar mi huerto': { en: 'Request my garden' },
-  'Solicitar un huerto': { en: 'Request a garden' },
+  'Solicitar un huerto': { en: 'Request a garden', qu: 'Shuk chakrata mañana' }, // qu: por revisar
   'Solicitud de nivel': { en: 'Level request' },
   'Solicitud enviada': { en: 'Request sent' },
   'Solicitud rechazada y archivada.': { en: 'Request rejected and archived.' },
-  Solicitudes: { en: 'Requests' },
-  'Solicitudes de huerto': { en: 'Garden requests' },
+  Solicitudes: { en: 'Requests', qu: 'Mañaykuna' }, // qu: por revisar
+  'Solicitudes de huerto': { en: 'Garden requests', qu: 'Chakra mañaykuna' }, // qu: por revisar
   'Solicítalo aquí': { en: 'Request it here' },
   'Solo fotos y videos reales del huerto, sin inteligencia artificial: el MSP las revisa.': {
     en: 'Only real photos and videos of the garden, without artificial intelligence: the MSP reviews them.',
@@ -1060,9 +1097,9 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Solo tienen cuenta el responsable de cada huerto y el personal del MSP. ¿Quieres un huerto?': {
     en: "Only each garden's person in charge and MSP staff have accounts. Want a garden?",
   },
-  'Nexo trata los datos personales conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. Al enviar la solicitud de huerto das tu consentimiento libre, específico e informado para este tratamiento.':
+  'Hampi Yura trata los datos personales conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. Al enviar la solicitud de huerto das tu consentimiento libre, específico e informado para este tratamiento.':
     {
-      en: "Nexo processes personal data in accordance with Ecuador's Organic Law on Personal Data Protection. By sending the garden request you give your free, specific and informed consent to this processing.",
+      en: "Hampi Yura processes personal data in accordance with Ecuador's Organic Law on Personal Data Protection. By sending the garden request you give your free, specific and informed consent to this processing.",
     },
   'Para que el Ministerio de Salud Pública mantenga el registro de huertos, responsables y voluntarios, valide las actividades, calcule puntos y niveles y planifique el financiamiento. En la parte pública la ubicación del huerto se muestra aproximada (unos 1 km) y no se publican cédulas, correos ni celulares. No vendemos ni cedemos los datos a terceros.':
     {
@@ -1070,7 +1107,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
     },
   'Sombra sabia': { en: 'Wise shade' },
   'Subiendo…': { en: 'Uploading…' },
-  'Subir nueva evidencia (vale el 50 %)': { en: 'Upload new evidence (worth 50 %)' },
+  'Subir nueva evidencia (vale el 50 %)': { en: 'Upload new evidence (worth 50 %)', qu: 'Mushuk rikuchikta churay (50 % chanin)' }, // qu: por revisar
   Subtipos: { en: 'Subtypes' },
   'Subtipos (hasta': { en: 'Subtypes (up to' },
   Suelo: { en: 'Soil', qu: 'Allpa' },
@@ -1099,7 +1136,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
       en: 'Tinitana, F., Rios, M., Romero-Benavides, J. C., de la Cruz Rot, M. and Pardo-de-Santayana, M. (2016). Medicinal plants sold at traditional markets in southern Ecuador. Journal of Ethnobiology and Ethnomedicine, 12, 29.',
     },
   'Tipo de cerca': { en: 'Fence type' },
-  'Tipo de huerto': { en: 'Garden type' },
+  'Tipo de huerto': { en: 'Garden type', qu: 'Chakrapak laya' }, // qu: por revisar
   'Tipo de siembra': { en: 'Sowing type' },
   'Tipo de suelo': { en: 'Soil type' },
   'Toca el lugar exacto. También puedes usar el GPS de tu teléfono o escribir las coordenadas.': {
@@ -1160,6 +1197,9 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Validado: { en: 'Validated' },
   Ver: { en: 'View' },
   'Ver en el foro': { en: 'View in the forum' },
+  'Pie de página': { en: 'Footer', qu: 'Ura kamu' }, // qu: por revisar
+  'Ver en Wikimedia Commons': { en: 'View on Wikimedia Commons', qu: 'Wikimedia Commonspi rikuy' }, // qu: por revisar
+  'Foto:': { en: 'Photo:', qu: 'Siqi:' }, // qu: por revisar (como «Siqikuna» para fotos)
   'Ver los saberes': { en: 'See the knowledge' },
   'Ver todas las actividades': { en: 'See all activities' },
   'Ver todos los huertos': { en: 'See all gardens' },
@@ -1228,7 +1268,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'puntos otorgados': { en: 'points awarded' },
   'puntos ·': { en: 'points ·' },
   raymikuna: { en: 'raymikuna' },
-  'reglas de participación': { en: 'participation rules' },
   reportes: { en: 'reports' },
   respuestas: { en: 'replies' },
   'revisa y vuelve a subir las fotos': { en: 'check and upload the photos again' },
@@ -1236,7 +1275,6 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'saberes del huerto': { en: 'garden knowledge' },
   secados: { en: 'dryings' },
   siembras: { en: 'sowings' },
-  'sobre una base vacía.': { en: 'on an empty database.' },
   'solicitudes de huerto por revisar': { en: 'garden requests to review' },
   'solicitudes de nivel por experiencia': { en: 'level requests by experience' },
   'tipos de actividad y al menos un ciclo completo hasta el empaquetado.': {
@@ -1275,7 +1313,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Semillas: { en: 'Seeds', qu: 'Muyukuna' },
   'Huerto diverso': { en: 'Diverse garden' },
   'Chakra diversa': { en: 'Diverse chakra' },
-  'Huerto virtual': { en: 'Virtual garden' },
+  'Huerto virtual': { en: 'Virtual garden', qu: 'Antaniki chakra' }, // qu: por revisar
   'kg, unidades, gramos…': { en: 'kg, units, grams…' },
   unidades: { en: 'units' },
   gramos: { en: 'grams' },
@@ -1283,15 +1321,17 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   Rastrillo: { en: 'Rake' },
   Compost: { en: 'Compost' },
   Infusión: { en: 'Infusion' },
-  'Administración Nexo': { en: 'Nexo administration' },
+  'Administración Hampi Yura': { en: 'Hampi Yura administration' },
   'Paso {#} de 13: {t}': { en: 'Step {#} of 13: {t}' },
-  'Paso {#} de 13': { en: 'Step {#} of 13' },
+  'Paso {#} de 13': { en: 'Step {#} of 13', qu: 'Purina {#} / 13' }, // qu: por revisar
   'Paso {#}: el siguiente': { en: 'Step {#}: the next one' },
   '{#}.º de {#}': { en: '{#} of {#}' },
   '{#} de {#}': { en: '{#} of {#}' },
   'Actividades de {n}': { en: '{n} activities' },
-  'Editar {n}': { en: 'Edit {n}' },
+  'Editar {n}': { en: 'Edit {n}', qu: '{n}-ta allichina' }, // qu: por revisar
   'Quitar {n}': { en: 'Remove {n}' },
+  'Foto de {n}': { en: 'Photo of {n}', qu: '{n}-pak siqin' }, // qu: por revisar
+  'Sin foto de {n}': { en: 'No photo of {n}', qu: '{n}-pak siqin illan' }, // qu: por revisar
   '¿Borrar {n} del catálogo?': { en: 'Delete {n} from the catalog?' },
   '¿Quitar {n} del huerto?': { en: 'Remove {n} from the garden?' },
   '¿Retirar la propuesta de {n}?': { en: 'Withdraw the proposal for {n}?' },
@@ -1299,6 +1339,7 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   'Todavía no. Ahora toca: {t}.': { en: 'Not yet. Next up: {t}.' },
   'Sigue: {t}': { en: 'Next: {t}' },
   'En {#} huertos': { en: 'In {#} gardens' },
+  'En 1 huerto': { en: 'In 1 garden' },
   'Hola, {n}': { en: 'Hello, {n}', qu: 'Imanalla, {n}' },
   'Tu huerto está a {#} m. Te mostramos primero las plantas del catálogo del MSP que crecen a esa altitud.': {
     en: 'Your garden is at {#} m. We show first the MSP catalog plants that grow at that altitude.',
@@ -1315,18 +1356,275 @@ export const DICCIONARIO: Record<string, { en?: string; qu?: string }> = {
   '· también en {#} huerto más': { en: '· also in {#} more garden' },
   '· {#} huerto': { en: '· {#} garden' },
   '· {#} huertos': { en: '· {#} gardens' },
-  'Versión {n} · en línea desde {n}': { en: 'Version {n} · online since {n}' },
   'Desde {n}': { en: 'Since {n}' },
   'Enviada el {n}': { en: 'Sent on {n}' },
   'Revisada por {n} el {n}': { en: 'Reviewed by {n} on {n}' },
   'caduca {n}': { en: 'expires {n}' },
   'Evidencia: {n}': { en: 'Evidence: {n}' },
-  'Versión del {n}': { en: 'Version of {n}' },
   'Evidencia {n}': { en: 'Evidence {n}' },
   '{n} · {t}. Completa la información operativa del huerto real.': {
     en: '{n} · {t}. Complete the operational details of the real garden.',
   },
   '{n} · {t} · {n}': { en: '{n} · {t} · {n}' },
-  '{t} de {n}': { en: '{t} – {n}' },
+  // Patrón específico: uno general «{t} de {n}» traducía también datos como «Huerto de las Abuelas de Paute».
+  'Evidencia: {t} de {n}': { en: 'Evidence: {t} – {n}' },
   '{n}: {t}': { en: '{n}: {t}' },
+  // Bitácora de decisiones (RNF-010) y aviso de novedades (RNF-003).
+  Bitácora: { en: 'Decision log', qu: 'Killkakuna' }, // qu: por revisar
+  'Bitácora de decisiones': { en: 'Decision log' },
+  'Cada aprobación, rechazo, moderación o cambio de cuenta queda registrado con quién lo hizo, cuándo y el motivo. Nadie puede editar ni borrar este registro.':
+    {
+      en: 'Every approval, rejection, moderation or account change is recorded with who did it, when and why. Nobody can edit or delete this log.',
+    },
+  Persona: { en: 'Person' },
+  Acción: { en: 'Action' },
+  'No hay registros con estos filtros': { en: 'No records match these filters' },
+  'Prueba con otra fecha, persona o huerto.': { en: 'Try another date, person or garden.' },
+  Anterior: { en: 'Previous' },
+  Siguiente: { en: 'Next' },
+  'Novedades desde tu último ingreso': { en: 'News since your last visit', qu: 'Kutin yaykushkamanta mushuk willaykuna' }, // qu: por revisar
+  'Voluntarios que sumaron puntos': { en: 'Volunteers who earned points' },
+  Entendido: { en: 'Got it', qu: 'Hapishkani' }, // qu: por revisar
+  'Ver misiones y puntos': { en: 'See missions and points' },
+  'Nueva insignia:': { en: 'New badge:' },
+  'Puedes volver a subirla y ganar el 50 % de los puntos.': { en: 'You can upload it again and earn 50 % of the points.' },
+  'Aprobó una solicitud de huerto': { en: 'Approved a garden request' },
+  'Rechazó una solicitud de huerto': { en: 'Rejected a garden request' },
+  'Aprobó una evidencia': { en: 'Approved evidence' },
+  'Rechazó una evidencia': { en: 'Rejected evidence' },
+  'Agregó una planta al catálogo': { en: 'Added a plant to the catalogue' },
+  'Editó una planta del catálogo': { en: 'Edited a catalogue plant' },
+  'Borró una planta del catálogo': { en: 'Deleted a catalogue plant' },
+  'Cambió la foto de una planta': { en: "Changed a plant's photo" },
+  'Importó plantas desde un CSV': { en: 'Imported plants from a CSV' },
+  'Aprobó una planta propuesta': { en: 'Approved a proposed plant' },
+  'Rechazó una planta propuesta': { en: 'Rejected a proposed plant' },
+  'Aprobó un nivel por experiencia': { en: 'Approved a level by experience' },
+  'Rechazó un nivel por experiencia': { en: 'Rejected a level by experience' },
+  'Cambió el responsable de un huerto': { en: 'Changed the person in charge of a garden' },
+  'Activó un huerto': { en: 'Activated a garden' },
+  'Desactivó un huerto': { en: 'Deactivated a garden' },
+  'Restableció la contraseña de un responsable': { en: "Reset a garden lead's password" },
+  'Retiró un aporte del foro': { en: 'Removed a forum post' },
+  'Restauró un aporte del foro': { en: 'Restored a forum post' },
+  'Creó una cuenta de técnico del MSP': { en: 'Created an MSP officer account' },
+  'Editó una cuenta': { en: 'Edited an account' },
+  'Activó una cuenta': { en: 'Activated an account' },
+  'Desactivó una cuenta': { en: 'Deactivated an account' },
+  'Desde el {n}': { en: 'Since {n}' },
+  '{#} registros · página {#} de {#}': { en: '{#} records · page {#} of {#}' },
+  '1 registro · página {#} de {#}': { en: '1 record · page {#} of {#}' },
+
+  // ── HU-057 a HU-059 (19/12/2026): términos de uso, reglas del foro y huerto virtual ──
+  'Términos y condiciones': { en: 'Terms and conditions' },
+  'Hampi Yura es la aplicación de los huertos medicinales comunitarios del Ministerio de Salud Pública del Ecuador (MSP). Al solicitar un huerto o al entrar por primera vez con tu cuenta aceptas estos términos.':
+    {
+      en: "Hampi Yura is the app for the community medicinal gardens of Ecuador's Ministry of Public Health (MSP). By requesting a garden or signing in to your account for the first time you accept these terms.",
+    },
+  'Quién usa Hampi Yura': { en: 'Who uses Hampi Yura' },
+  'Cualquier persona puede ver la parte pública: el mapa, el ranking, las plantas, los saberes y el foro.': {
+    en: 'Anyone can see the public section: the map, the ranking, the plants, the traditional knowledge and the forum.',
+  },
+  'La persona responsable de un huerto tiene cuenta cuando el MSP aprueba su solicitud.': {
+    en: 'The person in charge of a garden gets an account when the MSP approves their request.',
+  },
+  'El personal del MSP y el administrador del sistema tienen cuentas creadas por el administrador.': {
+    en: 'MSP staff and the system administrator have accounts created by the administrator.',
+  },
+  'Los voluntarios no tienen cuenta: los registra la persona responsable, con su permiso.': {
+    en: 'Volunteers do not have an account: the person in charge registers them, with their permission.',
+  },
+  'Qué te comprometes a hacer': { en: 'What you agree to do' },
+  'Dar datos verdaderos del huerto, de las personas y de las horas trabajadas.': {
+    en: 'Give true information about the garden, the people and the hours worked.',
+  },
+  'Subir como evidencia solo fotos o videos reales de tu huerto.': { en: 'Upload only real photos or videos of your garden as evidence.' },
+  'Pedir permiso a cada voluntario antes de registrar sus datos.': { en: 'Ask each volunteer for permission before recording their data.' },
+  'Cuidar tu contraseña y no compartir tu cuenta.': { en: 'Keep your password safe and do not share your account.' },
+  'Respetar las reglas de participación del foro.': { en: 'Respect the forum participation rules.' },
+  'Qué hace el MSP': { en: 'What the MSP does' },
+  'Revisa las solicitudes de huerto y valida las evidencias antes de dar puntos.': {
+    en: 'It reviews garden requests and validates the evidence before awarding points.',
+  },
+  'Modera el foro y puede retirar aportes que incumplan las reglas, indicando la regla y el motivo.': {
+    en: 'It moderates the forum and may remove posts that break the rules, stating the rule and the reason.',
+  },
+  'Puede suspender una cuenta que dé datos falsos o incumpla estos términos.': {
+    en: 'It may suspend an account that gives false information or breaks these terms.',
+  },
+  'Información de salud': { en: 'Health information' },
+  'La información sobre plantas medicinales es educativa y no reemplaza la consulta con un profesional de salud. El MSP no responde por el uso de una planta sin indicación profesional. Ante síntomas graves, acude al centro de salud más cercano.':
+    {
+      en: 'The information about medicinal plants is educational and does not replace a consultation with a health professional. The MSP is not responsible for using a plant without professional advice. If you have serious symptoms, go to the nearest health centre.',
+    },
+  'Lo que publicas': { en: 'What you publish' },
+  'Las fotos, los aportes del foro y los saberes que compartes se muestran en la aplicación para aprender entre comunidades. Los saberes ancestrales siguen siendo de sus pueblos y comunidades.':
+    {
+      en: 'The photos, forum posts and knowledge you share are shown in the app so communities can learn from each other. Ancestral knowledge still belongs to its peoples and communities.',
+    },
+  'Tus datos personales': { en: 'Your personal data' },
+  'Se tratan según la': { en: 'They are handled according to the' },
+  'Cambios a estos términos': { en: 'Changes to these terms' },
+  'Si el MSP publica una versión nueva, te pediremos aceptarla otra vez la próxima vez que entres.': {
+    en: 'If the MSP publishes a new version, we will ask you to accept it again the next time you sign in.',
+  },
+  'Reglas de participación del foro': { en: 'Forum participation rules' },
+  'Se aceptan una vez, al registrarte. Si un aporte las incumple, el técnico del MSP lo retira y te dice qué regla incumplió.': {
+    en: 'You accept them once, when you sign up. If a post breaks them, the MSP technician removes it and tells you which rule it broke.',
+  },
+  'Acepto los': { en: 'I accept the' },
+  'términos y condiciones': { en: 'terms and conditions' },
+  'de Hampi Yura.': { en: 'of Hampi Yura.' },
+  'Para calcular la altitud del huerto, la aplicación envía solo la latitud y la longitud del punto marcado al servicio de elevación Open-Meteo, sin tu nombre ni otros datos personales.':
+    {
+      en: 'To calculate the altitude of the garden, the app sends only the latitude and longitude of the marked point to the Open-Meteo elevation service, without your name or other personal data.',
+      qu: 'Chakrapak hawa kayta yupankapak, aplicacionka churashka pampapak latitud, longitud yupaykunallata Open-Meteoman kachan, kikinpak shutita mana kachanchu.', // qu: por revisar
+    },
+  'Calculando la altitud del punto…': { en: 'Calculating the altitude of the point…', qu: 'Kay pampapak hawa kayta yupachikun…' }, // qu: por revisar
+  'Calculada según el punto del mapa. Puedes corregirla.': {
+    en: 'Calculated from the point on the map. You can correct it.',
+    qu: 'Pampa rikuchikpi churashka pampamanta yupashka. Allichiy ushanki.', // qu: por revisar
+  },
+  'No se pudo calcular la altitud. Escríbela a mano.': {
+    en: 'The altitude could not be calculated. Type it in.',
+    qu: 'Hawa kayta mana yupay ushashkachu. Kikin killkay.', // qu: por revisar
+  },
+  'de los términos y condiciones.': { en: 'in the terms and conditions.', qu: 'hapinapak kamachikunapi.' }, // qu: por revisar
+  'Acepto las': { en: 'I accept the' },
+  'reglas de participación del foro': { en: 'forum participation rules' },
+  'Marca la casilla para aceptar los términos y condiciones: sin ella no se puede continuar.': {
+    en: 'Tick the box to accept the terms and conditions: you cannot continue without it.',
+  },
+  'Marca la casilla para aceptar las reglas de participación del foro: sin ella no se puede continuar.': {
+    en: 'You must accept the forum participation rules to continue.',
+  },
+  'Acepta los términos y condiciones para continuar.': { en: 'Accept the terms and conditions to continue.' },
+  'Acepta las reglas del foro para publicar.': { en: 'Accept the forum rules to post.' },
+  'Los términos y condiciones de Hampi Yura cambiaron. Para seguir usando tu panel, léelos y acéptalos.': {
+    en: 'The Hampi Yura terms and conditions have changed. To keep using your dashboard, read and accept them.',
+  },
+  'Las reglas del foro puedes aceptarlas ahora o cuando publiques por primera vez.': {
+    en: 'You can accept the forum rules now or when you post for the first time.',
+  },
+  'Aceptar y continuar': { en: 'Accept and continue', qu: 'Ari nishpa katina' }, // qu: por revisar
+  '. Solo te lo pedimos una vez.': { en: '. We only ask you once.' },
+  'Aporte retirado por moderación.': { en: 'Post removed by moderation.' },
+  'Incumple la regla {#}: «{t}»': { en: 'Breaks rule {#}: “{t}”' },
+  'Motivo: {n}': { en: 'Reason: {n}' },
+  'Regla que incumple': { en: 'Rule broken' },
+  'Elige la regla que incumple el aporte.': { en: 'Choose the rule the post breaks.' },
+  '{#}. {t}': { en: '{#}. {t}' },
+  'El aporte dejará de verse. La regla y el motivo quedan visibles para todas las personas.': {
+    en: 'The post will no longer be shown. The rule and the reason remain visible to everyone.',
+  },
+  'La regla y el motivo quedan visibles en lugar del aporte.': { en: 'The rule and the reason remain visible instead of the post.' },
+  'Sin cerca registrada': { en: 'No fence recorded' },
+  'Cerca viva': { en: 'Living fence' },
+  'Cerca de material natural': { en: 'Natural material fence' },
+  'Cerca de material reciclado': { en: 'Recycled material fence' },
+  'Cerca metálica': { en: 'Metal fence' },
+  'Cerca convencional': { en: 'Conventional fence' },
+  '¿Tu huerto tiene cerca? Regístrala en': { en: 'Does your garden have a fence? Record it in' },
+  'para verla en el dibujo.': { en: 'to see it in the drawing.' },
+  surcos: { en: 'furrows' },
+  camadas: { en: 'raised beds' },
+  camellones: { en: 'ridges' },
+  terrazas: { en: 'terraces' },
+  paredes: { en: 'walls' },
+  techos: { en: 'roofs' },
+  maceteros: { en: 'planters' },
+  botellas: { en: 'bottles' },
+  'llantas en patio': { en: 'tyres in the yard' },
+  'terraza (piso)': { en: 'terrace (floor)' },
+  gradas: { en: 'steps' },
+  balcones: { en: 'balconies' },
+  'filos de ventana': { en: 'window sills' },
+  // Leyenda del huerto virtual: «En tierra · surcos y terrazas». Del patrón más largo al más corto.
+  '{t} · {t}, {t} y {t}': { en: '{t} · {t}, {t} and {t}' },
+  '{t} · {t} y {t}': { en: '{t} · {t} and {t}' },
+  '{t} · {t}': { en: '{t} · {t}' },
+  // Textos armados en el código (novedades, bitácora, subtítulo del huerto), 19/12/2026.
+  'Tu huerto ganó {#} puntos.': { en: 'Your garden earned {#} points.' },
+  'Tu huerto ganó {#} puntos porque el MSP aprobó una evidencia.': {
+    en: 'Your garden earned {#} points because the MSP approved one piece of evidence.',
+  },
+  'Tu huerto ganó {#} puntos porque el MSP aprobó {#} evidencias.': {
+    en: 'Your garden earned {#} points because the MSP approved {#} pieces of evidence.',
+  },
+  'El MSP aprobó una evidencia.': { en: 'The MSP approved one piece of evidence.' },
+  'El MSP aprobó {#} evidencias.': { en: 'The MSP approved {#} pieces of evidence.' },
+  'misión «{n}»': { en: 'mission «{n}»' },
+  'El MSP no aprobó la evidencia de «{n}».': { en: 'The MSP did not approve the evidence for «{n}».' },
+  '{n}: +{#} puntos · nivel {t}': { en: '{n}: +{#} points · {t} level' },
+  'Filtrar la bitácora': { en: 'Filter the activity log' },
+  'Páginas de la bitácora': { en: 'Activity log pages' },
+  'Registro: {n}': { en: 'Record: {n}' },
+  'Huerto «{n}»': { en: 'Garden «{n}»' },
+  'Puntos otorgados: {#}': { en: 'Points awarded: {#}' },
+  'Cuenta nueva: {t}': { en: 'New account: {t}' },
+  'Creadas: {#}': { en: 'Created: {#}' },
+  'Actualizadas: {#}': { en: 'Updated: {#}' },
+  'Líneas con error: {#}': { en: 'Lines with errors: {#}' },
+  'Campos cambiados: {n}': { en: 'Changed fields: {n}' },
+  '{n} ({t})': { en: '{n} ({t})' },
+  Sí: { en: 'Yes' },
+  No: { en: 'No' },
+  'Segundo intento (50 %)': { en: 'Second attempt (50 %)' },
+  'Clave temporal': { en: 'Temporary password' },
+  'Ranking en piso': { en: 'On-floor ranking' },
+  'Ranking vertical': { en: 'Vertical ranking' },
+  'Ranking colgante': { en: 'Hanging ranking' },
+  '{n} · {t} ({t}) · {#} m': { en: '{n} · {t} ({t}) · {#} m' },
+  '{n} · {#} m': { en: '{n} · {#} m' },
+  '{t}, {t}': { en: '{t}, {t}' },
+  // Rueda de configuración (idioma y tema).
+  'Idioma y tema': { en: 'Language and theme' },
+  Tema: { en: 'Theme' },
+  Claro: { en: 'Light' },
+  Oscuro: { en: 'Dark' },
+  'Restaurar respaldo': { en: 'Restore backup' },
+  '¿Restaurar este respaldo?': { en: 'Restore this backup?' },
+  'Sí, restaurar': { en: 'Yes, restore' },
+  'Restaurando…': { en: 'Restoring…' },
+  'Se reemplazarán': { en: 'This will replace' },
+  'todos los datos actuales': { en: 'all current data' },
+  '(huertos, cuentas, actividades y bitácora) por los del archivo': {
+    en: '(gardens, accounts, activities and audit log) with those in the file',
+  },
+  '. No se puede deshacer. Las fotos y videos no cambian.': { en: '. This cannot be undone. Photos and videos do not change.' },
+  'Si el archivo no es un respaldo válido, no se cambia nada. Al terminar se cierra tu sesión.': {
+    en: 'If the file is not a valid backup, nothing changes. When it finishes, you will be signed out.',
+  },
+  'Las contraseñas temporales se envían por correo. Envía una prueba para comprobar que llegan.': {
+    en: 'Temporary passwords are sent by email. Send a test to check that they arrive.',
+  },
+  'Enviar a': { en: 'Send to' },
+  'Enviar correo de prueba': { en: 'Send test email' },
+  'No se pudo enviar el correo, así que no se guardó ningún cambio. Pide al administrador que revise el servidor de correo e inténtalo de nuevo.':
+    { en: 'The email could not be sent, so no changes were saved. Ask the administrator to check the mail server and try again.' },
+  'El respaldo está incompleto (el archivo termina antes de tiempo). Descárgalo de nuevo y no se cambió nada.': {
+    en: 'The backup is incomplete (the file ends too early). Download it again; nothing was changed.',
+  },
+  'Ya descargué un respaldo de los datos actuales.': { en: 'I already downloaded a backup of the current data.' },
+  'Respaldo restaurado. Vuelve a ingresar para seguir.': { en: 'Backup restored. Sign in again to continue.' },
+  'Elige el archivo .sql del respaldo.': { en: 'Choose the backup .sql file.' },
+  'El archivo no es un respaldo de Hampi Yura. Usa un archivo descargado con «Descargar respaldo».': {
+    en: 'The file is not a Hampi Yura backup. Use a file downloaded with “Download backup”.',
+  },
+  'No se pudo restaurar el respaldo y la base quedó como estaba. Revisa que el archivo esté completo.': {
+    en: 'The backup could not be restored and the database was left as it was. Check that the file is complete.',
+  },
+  'El respaldo trae una orden que no se permite en la línea {#}.': { en: 'The backup contains a command that is not allowed on line {#}.' },
+  'psql no está disponible en el servidor.': { en: 'psql is not available on the server.' },
+  'Restauró un respaldo de la base de datos': { en: 'Restored a database backup' },
+  'La nueva contraseña debe tener al menos {#} caracteres.': {
+    en: 'The new password must have at least {#} characters.',
+    qu: 'Mushuk pakalla shimika {#} killkakunatami charina.', // qu: por revisar
+  },
 };
+
+// Suma el kichwa del resto de la interfaz sin pisar el que ya está arriba.
+for (const [es, qu] of Object.entries(KICHWA)) {
+  const t = (DICCIONARIO[es] ??= {});
+  t.qu ??= qu;
+}

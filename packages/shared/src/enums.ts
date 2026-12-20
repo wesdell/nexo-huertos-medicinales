@@ -90,21 +90,11 @@ export type EstadoCiclo = Valores<typeof EstadoCiclo>;
 export const EstadoEvidencia = enumDe('PENDIENTE', 'APROBADA', 'RECHAZADA', 'SIN_EVIDENCIA');
 export type EstadoEvidencia = Valores<typeof EstadoEvidencia>;
 
-export const CausaFracaso = enumDe(
-  'HELADA',
-  'SEQUIA',
-  'EXCESO_LLUVIA',
-  'PLAGA',
-  'ENFERMEDAD',
-  'ANIMALES',
-  'DESCUIDO',
-  'ROBO_DANO',
-  'OTRA',
-);
+export const CausaFracaso = enumDe('HELADA', 'SEQUIA', 'EXCESO_LLUVIA', 'PLAGA', 'ENFERMEDAD', 'ANIMALES', 'DESCUIDO', 'ROBO_DANO', 'OTRA');
 export type CausaFracaso = Valores<typeof CausaFracaso>;
 
 export const CategoriaAporte = enumDe('PRACTICAS', 'SABERES', 'SENTIRES');
 export type CategoriaAporte = Valores<typeof CategoriaAporte>;
 
-/** HU-001: longitud mínima de la contraseña (la validan la interfaz y la API). */
+/** HU-039: longitud mínima de la contraseña (la validan la interfaz y la API). */
 export const CONTRASENA_MIN = 8;

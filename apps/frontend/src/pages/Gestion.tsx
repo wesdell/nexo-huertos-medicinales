@@ -38,6 +38,7 @@ import {
   useToast,
 } from '../ui';
 import { useHuerto } from './Panel';
+import { EscenaHuerto } from '../HuertoEscena';
 import { HuertoJuego, PistaPaso, type Resultado } from '../Juego';
 import { Espejo, type EspejoDatos } from './Publico';
 
@@ -180,6 +181,7 @@ export function Virtual() {
       />
       <Tarjeta className="space-y-4">
         <BarraProgreso valor={datos.progreso} etiqueta="Avance del huerto" />
+        {/* HU-059: el huerto se dibuja con su tipo y su cerca; dentro, las parcelas del juego. */}
         {activas.length ? (
           <HuertoJuego
             parcelas={activas.map((p) => ({
@@ -190,13 +192,22 @@ export function Virtual() {
               repetibles: p.repetibles,
             }))}
             onResultado={setResultado}
+            marco={(parcelas) => (
+              <EscenaHuerto huerto={datos} editable>
+                {parcelas}
+              </EscenaHuerto>
+            )}
           />
         ) : (
-          <EstadoVacio
-            titulo="No hay ciclos en curso"
-            texto="Empieza un ciclo con una de tus plantas para trabajar su parcela."
-            accion={<EnlaceBoton to="/panel/ciclos">Ir a actividades</EnlaceBoton>}
-          />
+          <EscenaHuerto huerto={datos} editable>
+            <div className="rounded-tarjeta bg-papel/95">
+              <EstadoVacio
+                titulo="No hay ciclos en curso"
+                texto="Empieza un ciclo con una de tus plantas para trabajar su parcela."
+                accion={<EnlaceBoton to="/panel/ciclos">Ir a actividades</EnlaceBoton>}
+              />
+            </div>
+          </EscenaHuerto>
         )}
         {resultado?.tipo === 'bien' && (
           <div className="aparecer flex flex-col gap-3 rounded-2xl bg-primary-50 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -214,7 +225,7 @@ export function Virtual() {
       {datos.plantas.length > activas.length && (
         <Tarjeta className="space-y-3">
           <h2 className="text-xl">Ciclos terminados</h2>
-          <Espejo espejo={{ ...datos, plantas: datos.plantas.filter((p) => p.estado !== 'ACTIVO') }} brota={brota} />
+          <Espejo espejo={{ ...datos, plantas: datos.plantas.filter((p) => p.estado !== 'ACTIVO') }} brota={brota} escena={false} />
         </Tarjeta>
       )}
     </div>
@@ -273,8 +284,9 @@ export function Misiones() {
           {m.datos.map((x) => (
             <li key={x.codigo}>
               <Tarjeta className={`h-full space-y-2 ${x.cumplida ? 'ring-2 ring-primary-600' : ''}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-lg">{x.nombre}</h3>
+                {/* flex-wrap: en tabletas la insignia baja de línea en vez de salirse de la tarjeta (RNF-014). */}
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="min-w-0 text-lg">{x.nombre}</h3>
                   {x.cumplida && (
                     <Chip tono="exito" Icono={Check}>
                       {x.insignia}
